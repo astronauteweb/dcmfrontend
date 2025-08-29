@@ -1,5 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
+import { vi, describe, test, expect } from 'vitest';
 import Button from '../components/ui/Button';
 
 describe('Button Component', () => {
@@ -44,7 +45,7 @@ describe('Button Component', () => {
   });
 
   test('calls onClick handler when clicked', () => {
-    const handleClick = jest.fn();
+    const handleClick = vi.fn();
     render(<Button onClick={handleClick}>Click Button</Button>);
     
     fireEvent.click(screen.getByText('Click Button'));
