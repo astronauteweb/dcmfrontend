@@ -3,13 +3,14 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { API_BASE_URL } from '../api';
-import { format, addDays, isWeekend } from 'date-fns';
+import { addDays, isWeekend } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { Calendar, Info, Clock, Euro, ChevronRight, Heart } from 'lucide-react';
 import DatePicker, { registerLocale } from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import Button from '../components/ui/Button';
-import { services, serviceCategories } from '../data/services';
+import { useServiceCategories } from '../hooks/useServiceCategories';
+import { useServicesByCategory } from '../hooks/useServices';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // Enregistrer la locale française
@@ -36,8 +37,12 @@ const reservationSchema = z.object({
 type ReservationForm = z.infer<typeof reservationSchema>;
 
 const Reservation: React.FC = () => {
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedCategorySlug, setSelectedCategorySlug] = useState<string | null>(null);
   const [showServices, setShowServices] = useState(false);
+  
+  // Fetch categories and services from API
+  const { categories, loading: categoriesLoading } = useServiceCategories();
+  const { services, loading: servicesLoading } = useServicesByCategory(selectedCategorySlug || '');
 
   const {
     register,
@@ -50,7 +55,7 @@ const Reservation: React.FC = () => {
   });
 
   const selectedService = watch('service');
-  const selectedServiceData = services.find(s => s.id === selectedService);
+  const selectedServiceData = services.find(s => s.id.toString() === selectedService);
 
   // Filtrer les dates disponibles (pas de week-end)
   const filterDate = (date: Date) => {
@@ -64,8 +69,8 @@ const Reservation: React.FC = () => {
     return hour >= 9 && hour < 17 && minutes % 30 === 0;
   };
 
-  const handleCategorySelect = (categoryId: string) => {
-    setSelectedCategory(categoryId);
+  const handleCategorySelect = (categorySlug: string) => {
+    setSelectedCategorySlug(categorySlug);
     setShowServices(true);
   };
 
@@ -85,7 +90,7 @@ const Reservation: React.FC = () => {
       if (!response.ok) {
         throw new Error('Erreur lors de la réservation');
       }
-      const result = await response.json();
+      await response.json();
       alert('Réservation envoyée avec succès !');
       // Vous pouvez ici reset le formulaire ou rediriger l'utilisateur
     } catch (error) {
@@ -116,41 +121,51 @@ const Reservation: React.FC = () => {
                 Choisissez votre catégorie de soin
               </label>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {serviceCategories.map((category) => (
-                  <motion.div
+                {categoriesLoading ? (
+                  <div className="col-span-full text-center py-8">
+                    <p className="text-gray-500">Chargement des catégories...</p>
+                  </div>
+                ) : categories.length === 0 ? (
+                  <div className="col-span-full text-center py-8">
+                    <p className="text-gray-500">Aucune catégorie disponible pour le moment.</p>
+                  </div>
+                ) : (
+                  categories.map((category) => (
+                    <motion.div
                     key={category.id}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                   >
                     <button
                       type="button"
-                      onClick={() => handleCategorySelect(category.id)}
+                      onClick={() => handleCategorySelect(category.slug)}
                       className={`w-full h-48 relative overflow-hidden rounded-2xl transition-all duration-300 group
-                        ${selectedCategory === category.id ? 'ring-4 ring-[#F7D9D9]' : 'hover:ring-2 hover:ring-[#F7D9D9]'}`}
+                        ${selectedCategorySlug === category.slug ? 'ring-4 ring-[#F7D9D9]' : 'hover:ring-2 hover:ring-[#F7D9D9]'}`}
                     >
                       <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/60" />
                       <div className="absolute inset-0 flex flex-col justify-end p-6 text-white">
                         <div className="flex items-center mb-2">
                           <Heart className="text-[#F7D9D9] mr-2" size={20} />
-                          <h3 className="font-playfair font-bold text-xl">{category.title}</h3>
+                          <h3 className="font-playfair font-bold text-xl">{category.name}</h3>
                         </div>
                         <p className="font-nunito text-sm opacity-90">{category.description}</p>
                         <ChevronRight 
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-300
-                            ${selectedCategory === category.id ? 'translate-x-0 opacity-100' : 'translate-x-4 opacity-0'}
+                            ${selectedCategorySlug === category.slug ? 'translate-x-0 opacity-100' : 'translate-x-4 opacity-0'}
                           `} 
                           size={24}
                         />
                       </div>
                     </button>
-                  </motion.div>
-                ))}
+                    </motion.div>
+                  ))
+                )}
               </div>
             </div>
 
             {/* Liste des services */}
             <AnimatePresence>
-              {showServices && selectedCategory && (
+              {showServices && selectedCategorySlug && (
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -161,14 +176,21 @@ const Reservation: React.FC = () => {
                     Sélectionnez votre soin
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {services
-                      .filter(service => service.category === selectedCategory)
-                      .map((service) => (
+                    {servicesLoading ? (
+                      <div className="col-span-full text-center py-8">
+                        <p className="text-gray-500">Chargement des services...</p>
+                      </div>
+                    ) : services.length === 0 ? (
+                      <div className="col-span-full text-center py-8">
+                        <p className="text-gray-500">Aucun service disponible dans cette catégorie.</p>
+                      </div>
+                    ) : (
+                      services.map((service) => (
                         <motion.label
                           key={service.id}
                           className={`
                             relative border-2 rounded-xl p-6 cursor-pointer transition-all
-                            ${watch('service') === service.id
+                            ${watch('service') === service.id.toString()
                               ? 'border-[#F7D9D9] bg-[#F7D9D9]/10'
                               : 'border-gray-200 hover:border-[#F7D9D9]'
                             }
@@ -178,44 +200,33 @@ const Reservation: React.FC = () => {
                         >
                           <input
                             type="radio"
-                            value={service.id}
+                            value={service.id.toString()}
                             {...register('service')}
                             className="sr-only"
                           />
                           <div className="flex flex-col h-full">
-                            <span className="font-playfair font-bold text-lg mb-2">{service.title}</span>
+                            <span className="font-playfair font-bold text-lg mb-2">{service.name}</span>
                             <div className="flex items-center space-x-4 text-sm text-gray-600 mb-2">
                               <div className="flex items-center">
                                 <Clock size={16} className="mr-1" />
-                                <span>{service.duration} min</span>
+                                <span>{service.duration_minutes} min</span>
                               </div>
                               <div className="flex items-center">
                                 <Euro size={16} className="mr-1" />
                                 <span>{service.price}€</span>
                               </div>
-                              {service.sessions && (
+                              {service.sessions_count && service.sessions_count > 1 && (
                                 <div className="flex items-center">
                                   <Calendar size={16} className="mr-1" />
-                                  <span>{service.sessions} séances</span>
+                                  <span>{service.sessions_count} séances</span>
                                 </div>
                               )}
                             </div>
                             <p className="text-sm text-gray-600 mb-4">{service.description}</p>
-                            <div className="mt-auto">
-                              <div className="flex flex-wrap gap-2">
-                                {service.benefits.slice(0, 2).map((benefit, index) => (
-                                  <span
-                                    key={index}
-                                    className="text-xs bg-[#F7D9D9]/20 text-gray-700 px-2 py-1 rounded-full"
-                                  >
-                                    {benefit}
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
                           </div>
                         </motion.label>
-                      ))}
+                      ))
+                    )}
                   </div>
                   {errors.service && (
                     <p className="text-red-500 text-sm text-center">{errors.service.message}</p>
@@ -328,7 +339,7 @@ const Reservation: React.FC = () => {
                 </div>
 
                 {/* Champs conditionnels selon le service */}
-                {selectedServiceData?.category === 'prenatal' && (
+                {selectedServiceData?.category?.slug === 'prenatal' && (
                   <div>
                     <label className="block font-playfair font-bold text-gray-800 mb-2">
                       Semaine de grossesse
@@ -345,7 +356,7 @@ const Reservation: React.FC = () => {
                   </div>
                 )}
 
-                {(selectedServiceData?.category === 'spa' || selectedServiceData?.category === 'bebe') && (
+                {(selectedServiceData?.category?.slug === 'spa' || selectedServiceData?.category?.slug === 'bebe') && (
                   <div>
                     <label className="block font-playfair font-bold text-gray-800 mb-2">
                       Âge du bébé
@@ -400,11 +411,11 @@ const Reservation: React.FC = () => {
                 <div className="bg-[#FFF8F4] rounded-xl p-4 flex items-start space-x-3">
                   <Info className="text-[#F7D9D9] flex-shrink-0" size={24} />
                   <p className="font-nunito text-gray-600 text-sm">
-                    {selectedServiceData?.category === 'prenatal' && 
+                    {selectedServiceData?.category?.slug === 'prenatal' && 
                       "Un certificat médical de non contre-indication est requis pour les massages prénatals."}
-                    {(selectedServiceData?.category === 'spa' || selectedServiceData?.category === 'bebe') && 
+                    {(selectedServiceData?.category?.slug === 'spa' || selectedServiceData?.category?.slug === 'bebe') && 
                       "Merci de prévoir le carnet de santé de votre enfant."}
-                    {selectedServiceData?.category === 'postnatal' && 
+                    {selectedServiceData?.category?.slug === 'postnatal' && 
                       "Un délai minimum de 6 semaines après l'accouchement est requis. En cas de césarienne, ce délai est de 8 semaines."}
                   </p>
                 </div>
@@ -416,7 +427,7 @@ const Reservation: React.FC = () => {
                       <div className="flex items-center space-x-4">
                         <div className="flex items-center">
                           <Clock className="text-[#F7D9D9] mr-2" size={20} />
-                          <span className="font-nunito">{selectedServiceData.duration} minutes</span>
+                          <span className="font-nunito">{selectedServiceData.duration_minutes} minutes</span>
                         </div>
                         <div className="flex items-center">
                           <Euro className="text-[#F7D9D9] mr-2" size={20} />

@@ -1,21 +1,25 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Clock, Euro, Users } from 'lucide-react';
+import { useServiceCategories } from '../../hooks/useServiceCategories';
+import { useServices } from '../../hooks/useServices';
 import type { BackendService } from '../../types/api';
 
 interface ServiceSelectorProps {
-  services: BackendService[];
   selectedServiceId: number | null;
   onServiceSelect: (serviceId: number) => void;
-  loading?: boolean;
+  categoryFilter?: number;
 }
 
 const ServiceSelector: React.FC<ServiceSelectorProps> = ({
-  services,
   selectedServiceId,
   onServiceSelect,
-  loading = false
+  categoryFilter
 }) => {
+  const { categories, loading: categoriesLoading } = useServiceCategories();
+  const { services, loading: servicesLoading } = useServices(categoryFilter);
+  const loading = categoriesLoading || servicesLoading;
+
   if (loading) {
     return (
       <div className="space-y-4">
