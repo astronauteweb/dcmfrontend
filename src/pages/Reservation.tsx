@@ -58,26 +58,31 @@ const Reservation: React.FC = () => {
 
   const onSubmit = async (data: ReservationForm) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/reservations/`, {
+      const response = await fetch(`${API_BASE_URL}/api/bookings`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: data.firstName + ' ' + data.lastName,
-          email: data.email,
-          service: data.service,
-          date: data.datetime,
+          service_id: parseInt(data.service),
+          start_time: data.datetime.toISOString(),
+          customer_name: `${data.firstName} ${data.lastName}`,
+          customer_email: data.email,
+          customer_phone: data.phone,
           notes: data.notes || ''
         })
       });
+      
       if (!response.ok) {
-        throw new Error('Erreur lors de la réservation');
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'Erreur lors de la réservation');
       }
-      await response.json();
-      alert('Réservation envoyée avec succès !');
+      
+      const result = await response.json();
+      alert('Réservation confirmée avec succès !');
+      console.log('Booking created:', result);
       // Vous pouvez ici reset le formulaire ou rediriger l'utilisateur
     } catch (error) {
       console.error('Erreur lors de la réservation:', error);
-      alert('Une erreur est survenue lors de la réservation.');
+      alert(`Une erreur est survenue : ${error.message}`);
     }
   };
 
