@@ -1,23 +1,59 @@
 import { API_BASE_URL } from '../api';
 import type { 
   BackendService, 
-  AvailableSlot, 
+  ServiceCategory, 
   BookingRequest, 
-  BookingResponse
+  BookingResponse,
+  AvailableSlot
 } from '../types/api';
+
+/**
+ * Récupère la liste des catégories de services depuis le backend
+ */
+export const getServiceCategories = async (): Promise<ServiceCategory[]> => {
+  const response = await fetch(`${API_BASE_URL}/api/categories`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch service categories');
+  }
+  return response.json();
+};
 
 /**
  * Récupère la liste des services depuis le backend
  */
-export async function getServices(): Promise<BackendService[]> {
-  const response = await fetch(`${API_BASE_URL}/api/services`);
+export const getServices = async (categoryId?: number): Promise<BackendService[]> => {
+  const url = categoryId 
+    ? `${API_BASE_URL}/api/services?category_id=${categoryId}`
+    : `${API_BASE_URL}/api/services`;
   
+  const response = await fetch(url);
   if (!response.ok) {
     throw new Error('Failed to fetch services');
   }
-  
   return response.json();
-}
+};
+
+/**
+ * Récupère la liste des services pour une catégorie donnée
+ */
+export const getServicesByCategorySlug = async (categorySlug: string): Promise<BackendService[]> => {
+  const response = await fetch(`${API_BASE_URL}/api/categories/${categorySlug}/services`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch services by category');
+  }
+  return response.json();
+};
+
+/**
+ * Récupère un service spécifique
+ */
+export const getService = async (serviceId: number): Promise<BackendService> => {
+  const response = await fetch(`${API_BASE_URL}/api/services/${serviceId}`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch service');
+  }
+  return response.json();
+};
 
 /**
  * Récupère les créneaux disponibles pour un service et une date

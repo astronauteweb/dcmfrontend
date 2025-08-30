@@ -1,18 +1,27 @@
 // Types pour l'API backend
-export interface BackendService {
+export interface ServiceCategory {
   id: number;
   name: string;
-  description: string | null;
+  slug: string;
+  description?: string;
+  is_active: boolean;
+  display_order: number;
+}
+
+export interface BackendService {
+  id: number;
+  category_id: number;
+  category: ServiceCategory;
+  name: string;
+  description?: string;
   duration_minutes: number;
   requires_practitioners: number;
   buffer_before_minutes: number;
   buffer_after_minutes: number;
   is_active: boolean;
-}
-
-export interface AvailableSlot {
-  start_time: string; // ISO string
-  end_time: string;   // ISO string
+  price?: number; // Prix en centimes
+  service_type?: string; // individual, duo, group
+  sessions_count: number;
 }
 
 export interface PractitionerInfo {
@@ -40,6 +49,12 @@ export interface BookingResponse {
   customer_phone?: string;
   notes?: string;
   created_at: string;
+  practitioners: PractitionerInfo[];
+}
+
+export interface AvailableSlot {
+  start_time: string;
+  end_time: string;
   practitioners: PractitionerInfo[];
 }
 
