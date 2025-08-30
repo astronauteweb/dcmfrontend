@@ -3,18 +3,12 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { API_BASE_URL } from '../api';
-import { addDays, isWeekend } from 'date-fns';
-import { fr } from 'date-fns/locale';
 import { Calendar, Info, Clock, Euro, ChevronRight, Heart } from 'lucide-react';
-import DatePicker, { registerLocale } from 'react-datepicker';
-import "react-datepicker/dist/react-datepicker.css";
+import TimeSlotSelector from '../components/reservation/TimeSlotSelector';
 import Button from '../components/ui/Button';
 import { useServiceCategories } from '../hooks/useServiceCategories';
 import { useServicesByCategory } from '../hooks/useServices';
 import { motion, AnimatePresence } from 'framer-motion';
-
-// Enregistrer la locale française
-registerLocale('fr', fr);
 
 const reservationSchema = z.object({
   service: z.string().min(1, "Veuillez choisir un service"),
@@ -56,18 +50,6 @@ const Reservation: React.FC = () => {
 
   const selectedService = watch('service');
   const selectedServiceData = services.find(s => s.id.toString() === selectedService);
-
-  // Filtrer les dates disponibles (pas de week-end)
-  const filterDate = (date: Date) => {
-    return !isWeekend(date);
-  };
-
-  // Générer les horaires disponibles
-  const filterTime = (time: Date) => {
-    const hour = time.getHours();
-    const minutes = time.getMinutes();
-    return hour >= 9 && hour < 17 && minutes % 30 === 0;
-  };
 
   const handleCategorySelect = (categorySlug: string) => {
     setSelectedCategorySlug(categorySlug);
@@ -241,30 +223,17 @@ const Reservation: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 className="space-y-8"
               >
-                {/* Date et Heure */}
+                {/* Sélection de créneaux */}
                 <div>
-                  <label className="block font-playfair font-bold text-gray-800 mb-2">
-                    <Calendar className="inline-block mr-2" size={20} />
-                    Date et Horaire
-                  </label>
                   <Controller
                     control={control}
                     name="datetime"
                     render={({ field }) => (
-                      <DatePicker
-                        selected={field.value}
-                        onChange={field.onChange}
-                        showTimeSelect
-                        timeFormat="HH:mm"
-                        timeIntervals={30}
-                        dateFormat="dd MMMM yyyy HH:mm"
-                        locale="fr"
-                        minDate={addDays(new Date(), 1)}
-                        maxDate={addDays(new Date(), 30)}
-                        filterDate={filterDate}
-                        filterTime={filterTime}
-                        placeholderText="Sélectionnez une date et un horaire"
-                        className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                      <TimeSlotSelector
+                        serviceId={selectedService ? parseInt(selectedService) : null}
+                        selectedDateTime={field.value}
+                        onDateTimeSelect={field.onChange}
+                        className="w-full"
                       />
                     )}
                   />
