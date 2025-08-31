@@ -58,17 +58,40 @@ const Reservation: React.FC = () => {
 
   const onSubmit = async (data: ReservationForm) => {
     try {
+      // Debug: Log des données avant envoi
+      console.log('=== DEBUG ONSUBMIT ===');
+      console.log('Data.datetime:', data.datetime);
+      console.log('Data.datetime.toISOString():', data.datetime.toISOString());
+      console.log('Data.datetime timezone offset:', data.datetime.getTimezoneOffset());
+      
+      // Créer une date locale sans conversion UTC - NOUVELLE APPROCHE
+      const year = data.datetime.getFullYear();
+      const month = data.datetime.getMonth();
+      const day = data.datetime.getDate();
+      const hours = data.datetime.getHours();
+      const minutes = data.datetime.getMinutes();
+      
+      // Format ISO local sans timezone (YYYY-MM-DDTHH:MM:SS)
+      const localISOString = `${year}-${(month + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}T${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:00`;
+      
+      console.log('Heure sélectionnée:', `${hours}:${minutes}`);
+      console.log('ISO local généré:', localISOString);
+      
+      const payload = {
+        service_id: parseInt(data.service),
+        start_time: localISOString,
+        customer_name: `${data.firstName} ${data.lastName}`,
+        customer_email: data.email,
+        customer_phone: data.phone,
+        notes: data.notes || ''
+      };
+      
+      console.log('Payload envoyé:', JSON.stringify(payload, null, 2));
+      
       const response = await fetch(`${API_BASE_URL}/api/bookings`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          service_id: parseInt(data.service),
-          start_time: data.datetime.toISOString(),
-          customer_name: `${data.firstName} ${data.lastName}`,
-          customer_email: data.email,
-          customer_phone: data.phone,
-          notes: data.notes || ''
-        })
+        body: JSON.stringify(payload)
       });
       
       if (!response.ok) {
@@ -82,7 +105,8 @@ const Reservation: React.FC = () => {
       // Vous pouvez ici reset le formulaire ou rediriger l'utilisateur
     } catch (error) {
       console.error('Erreur lors de la réservation:', error);
-      alert(`Une erreur est survenue : ${error.message}`);
+      const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
+      alert(`Une erreur est survenue : ${errorMessage}`);
     }
   };
 
