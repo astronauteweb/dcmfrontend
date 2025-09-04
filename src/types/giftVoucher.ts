@@ -1,0 +1,35 @@
+export interface GiftVoucher {
+  id: number;
+  voucher_number: string;
+  amount_cents: number;
+  status: 'pending' | 'paid' | 'validated' | 'used' | 'expired';
+  purchaser_name: string;
+  purchaser_email: string;
+  recipient_name?: string;
+  recipient_email?: string;
+  personal_message?: string;
+  validity_months: number;
+  created_at: string;
+  expires_at: string;
+  used_at?: string;
+  booking_id?: number;
+}
+
+export interface CreateGiftVoucherRequest {
+  amount_cents: number;
+  purchaser_name: string;
+  purchaser_email: string;
+  recipient_name?: string;
+  recipient_email?: string;
+  personal_message?: string;
+  validity_months?: number;
+}
+
+export interface GiftVoucherStats {
+  total_vouchers: number;
+  total_value_cents: number;
+  pending_count: number;
+  paid_count: number;
+  used_count: number;
+  expired_count: number;
+}

@@ -1,0 +1,311 @@
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Gift, Search, Plus, BarChart3 } from 'lucide-react';
+import GiftVoucherForm from '../components/gift-voucher/GiftVoucherForm';
+import GiftVoucherCard from '../components/gift-voucher/GiftVoucherCard';
+import Button from '../components/ui/Button';
+import { useGiftVoucherSearch, useGiftVoucherStats } from '../hooks/useGiftVouchers';
+import { giftVoucherService } from '../services/giftVoucherService';
+
+type ViewMode = 'home' | 'create' | 'search' | 'stats';
+
+const GiftVoucher: React.FC = () => {
+  const [viewMode, setViewMode] = useState<ViewMode>('home');
+  const [searchEmail, setSearchEmail] = useState('');
+  const [voucherNumber, setVoucherNumber] = useState('');
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const { vouchers, loading: searchLoading, error: searchError, searchByEmail } = useGiftVoucherSearch();
+  const { stats, loading: statsLoading, error: statsError } = useGiftVoucherStats();
+
+  const handleCreateSuccess = (createdVoucherNumber: string) => {
+    setSuccessMessage(`Bon cadeau créé avec succès ! Numéro : ${createdVoucherNumber}`);
+    setViewMode('home');
+    setTimeout(() => setSuccessMessage(null), 5000);
+  };
+
+  const handleSearch = async () => {
+    if (searchEmail.trim()) {
+      await searchByEmail(searchEmail.trim());
+    }
+  };
+
+  const handleValidateVoucher = async (voucherNum: string) => {
+    try {
+      await giftVoucherService.validate(voucherNum);
+      alert('Bon cadeau validé avec succès !');
+      // Rafraîchir la recherche si on est dans les résultats
+      if (searchEmail) {
+        await searchByEmail(searchEmail);
+      }
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Erreur lors de la validation');
+    }
+  };
+
+  const renderHomeView = () => (
+    <div className="space-y-8">
+      {/* Hero Section */}
+      <div className="text-center">
+        <div className="inline-flex items-center justify-center w-20 h-20 bg-[#F7D9D9] rounded-full mb-6">
+          <Gift className="text-[#D4A574]" size={40} />
+        </div>
+        <h1 className="font-playfair text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+          Bons Cadeaux
+        </h1>
+        <p className="font-nunito text-gray-600 max-w-2xl mx-auto text-lg">
+          Offrez un moment de bien-être à vos proches avec nos bons cadeaux personnalisables
+        </p>
+      </div>
+
+      {/* Message de succès */}
+      {successMessage && (
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-green-50 border border-green-200 rounded-xl p-4 text-center"
+        >
+          <p className="text-green-800 font-medium">{successMessage}</p>
+        </motion.div>
+      )}
+
+      {/* Actions principales */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+        <motion.button
+          onClick={() => setViewMode('create')}
+          className="bg-white rounded-2xl shadow-lg p-8 text-center hover:shadow-xl transition-all group"
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+        >
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-[#F7D9D9] rounded-full mb-4 group-hover:bg-[#D4A574] transition-colors">
+            <Plus className="text-white" size={32} />
+          </div>
+          <h3 className="font-playfair text-xl font-bold text-gray-800 mb-2">
+            Créer un bon cadeau
+          </h3>
+          <p className="text-gray-600 text-sm">
+            Créez un bon cadeau personnalisé pour offrir un moment de détente
+          </p>
+        </motion.button>
+
+        <motion.button
+          onClick={() => setViewMode('search')}
+          className="bg-white rounded-2xl shadow-lg p-8 text-center hover:shadow-xl transition-all group"
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+        >
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4 group-hover:bg-blue-500 transition-colors">
+            <Search className="text-blue-600 group-hover:text-white" size={32} />
+          </div>
+          <h3 className="font-playfair text-xl font-bold text-gray-800 mb-2">
+            Rechercher un bon
+          </h3>
+          <p className="text-gray-600 text-sm">
+            Retrouvez vos bons cadeaux existants par email
+          </p>
+        </motion.button>
+
+        <motion.button
+          onClick={() => setViewMode('stats')}
+          className="bg-white rounded-2xl shadow-lg p-8 text-center hover:shadow-xl transition-all group"
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+        >
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-purple-100 rounded-full mb-4 group-hover:bg-purple-500 transition-colors">
+            <BarChart3 className="text-purple-600 group-hover:text-white" size={32} />
+          </div>
+          <h3 className="font-playfair text-xl font-bold text-gray-800 mb-2">
+            Statistiques
+          </h3>
+          <p className="text-gray-600 text-sm">
+            Consultez les statistiques des bons cadeaux
+          </p>
+        </motion.button>
+      </div>
+
+      {/* Recherche rapide par numéro */}
+      <div className="max-w-md mx-auto">
+        <div className="bg-white rounded-2xl shadow-lg p-6">
+          <h3 className="font-playfair text-xl font-bold text-gray-800 mb-4 text-center">
+            Recherche rapide
+          </h3>
+          <div className="flex space-x-3">
+            <input
+              type="text"
+              value={voucherNumber}
+              onChange={(e) => setVoucherNumber(e.target.value)}
+              placeholder="Numéro du bon cadeau"
+              className="flex-1 p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+            />
+            <Button
+              variant="primary"
+              onClick={() => {
+                if (voucherNumber.trim()) {
+                  // Rediriger vers la recherche avec le numéro
+                  setSearchEmail('');
+                  setViewMode('search');
+                }
+              }}
+            >
+              <Search size={20} />
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderSearchView = () => (
+    <div className="space-y-8">
+      <div className="text-center">
+        <h2 className="font-playfair text-3xl font-bold text-gray-800 mb-4">
+          Rechercher vos bons cadeaux
+        </h2>
+        <p className="text-gray-600">
+          Entrez votre adresse email pour retrouver tous vos bons cadeaux
+        </p>
+      </div>
+
+      <div className="max-w-md mx-auto">
+        <div className="flex space-x-3">
+          <input
+            type="email"
+            value={searchEmail}
+            onChange={(e) => setSearchEmail(e.target.value)}
+            placeholder="votre@email.com"
+            className="flex-1 p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+            onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+          />
+          <Button
+            variant="primary"
+            onClick={handleSearch}
+            disabled={searchLoading}
+          >
+            {searchLoading ? 'Recherche...' : 'Rechercher'}
+          </Button>
+        </div>
+      </div>
+
+      {searchError && (
+        <div className="text-center text-red-600">
+          <p>{searchError}</p>
+        </div>
+      )}
+
+      {vouchers.length > 0 && (
+        <div className="space-y-6">
+          <h3 className="font-playfair text-2xl font-bold text-gray-800 text-center">
+            Vos bons cadeaux ({vouchers.length})
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {vouchers.map((voucher) => (
+              <GiftVoucherCard
+                key={voucher.id}
+                voucher={voucher}
+                onValidate={handleValidateVoucher}
+                showActions={true}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!searchLoading && vouchers.length === 0 && searchEmail && (
+        <div className="text-center text-gray-500">
+          <p>Aucun bon cadeau trouvé pour cette adresse email.</p>
+        </div>
+      )}
+    </div>
+  );
+
+  const renderStatsView = () => (
+    <div className="space-y-8">
+      <div className="text-center">
+        <h2 className="font-playfair text-3xl font-bold text-gray-800 mb-4">
+          Statistiques des bons cadeaux
+        </h2>
+      </div>
+
+      {statsLoading ? (
+        <div className="text-center">
+          <p className="text-gray-500">Chargement des statistiques...</p>
+        </div>
+      ) : statsError ? (
+        <div className="text-center text-red-600">
+          <p>{statsError}</p>
+        </div>
+      ) : stats ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="bg-white rounded-2xl shadow-lg p-6 text-center">
+            <div className="text-3xl font-bold text-[#D4A574] mb-2">
+              {stats.total_vouchers}
+            </div>
+            <div className="text-gray-600">Total des bons</div>
+          </div>
+          
+          <div className="bg-white rounded-2xl shadow-lg p-6 text-center">
+            <div className="text-3xl font-bold text-green-600 mb-2">
+              {(stats.total_value_cents / 100).toFixed(0)}€
+            </div>
+            <div className="text-gray-600">Valeur totale</div>
+          </div>
+          
+          <div className="bg-white rounded-2xl shadow-lg p-6 text-center">
+            <div className="text-3xl font-bold text-blue-600 mb-2">
+              {stats.used_count}
+            </div>
+            <div className="text-gray-600">Bons utilisés</div>
+          </div>
+          
+          <div className="bg-white rounded-2xl shadow-lg p-6 text-center">
+            <div className="text-3xl font-bold text-orange-600 mb-2">
+              {stats.pending_count}
+            </div>
+            <div className="text-gray-600">En attente</div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+
+  return (
+    <div className="pt-24 pb-16 bg-gray-50 min-h-screen">
+      <div className="container mx-auto px-4">
+        {/* Navigation */}
+        {viewMode !== 'home' && (
+          <div className="mb-8">
+            <Button
+              variant="secondary"
+              onClick={() => setViewMode('home')}
+            >
+              ← Retour à l'accueil
+            </Button>
+          </div>
+        )}
+
+        {/* Contenu principal */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={viewMode}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.3 }}
+          >
+            {viewMode === 'home' && renderHomeView()}
+            {viewMode === 'create' && (
+              <GiftVoucherForm
+                onSuccess={handleCreateSuccess}
+                onCancel={() => setViewMode('home')}
+              />
+            )}
+            {viewMode === 'search' && renderSearchView()}
+            {viewMode === 'stats' && renderStatsView()}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+};
+
+export default GiftVoucher;
