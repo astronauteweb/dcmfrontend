@@ -3,12 +3,19 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { API_BASE_URL } from '../api';
-import { Calendar, Info, Clock, Euro, ChevronRight, Heart } from 'lucide-react';
+import { Calendar, Info, Clock, Euro, ChevronRight, Heart, AlertTriangle, Gift as GiftIcon } from 'lucide-react';
+import BookingConfirmation from '../components/booking/BookingConfirmation';
 import TimeSlotSelector from '../components/reservation/TimeSlotSelector';
 import Button from '../components/ui/Button';
 import { useServiceCategories } from '../hooks/useServiceCategories';
 import { useServicesByCategory } from '../hooks/useServices';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useQuestionnaire, useQuestionnaireValidation } from '../hooks/useQuestionnaires';
+import { useDailyLimits } from '../hooks/useBookingConstraints';
+import { useGiftVoucher } from '../hooks/useGiftVouchers';
+import QuestionnaireForm from '../components/questionnaire/QuestionnaireForm';
+import QuestionnaireResult from '../components/questionnaire/QuestionnaireResult';
+import { giftVoucherService } from '../services/giftVoucherService';
 
 const reservationSchema = z.object({
   service: z.string().min(1, "Veuillez choisir un service"),
@@ -23,6 +30,7 @@ const reservationSchema = z.object({
   notes: z.string().optional(),
   pregnancy_week: z.string().optional(),
   baby_age: z.string().optional(),
+  gift_voucher_number: z.string().optional(),
   terms: z.literal(true, {
     errorMap: () => ({ message: "Vous devez accepter les conditions générales" })
   })
@@ -30,13 +38,26 @@ const reservationSchema = z.object({
 
 type ReservationForm = z.infer<typeof reservationSchema>;
 
+type ReservationStep = 'service' | 'questionnaire' | 'questionnaire-result' | 'booking' | 'payment' | 'confirmation';
+
 const Reservation: React.FC = () => {
   const [selectedCategorySlug, setSelectedCategorySlug] = useState<string | null>(null);
   const [showServices, setShowServices] = useState(false);
-  
+  const [currentStep, setCurrentStep] = useState<ReservationStep>('service');
+  const [tempBookingId, setTempBookingId] = useState<number | null>(null);
+  const [finalBooking, setFinalBooking] = useState<any>(null);
+  const [useGiftVoucherFlag, setUseGiftVoucher] = useState(false);
+  const [giftVoucherNumber, setGiftVoucherNumber] = useState('');
+  const [formData, setFormData] = useState<ReservationForm | null>(null);
+
   // Fetch categories and services from API
   const { categories, loading: categoriesLoading } = useServiceCategories();
   const { services, loading: servicesLoading } = useServicesByCategory(selectedCategorySlug || '');
+
+  // Force re-render when services change
+  React.useEffect(() => {
+    console.log('Services updated:', services.length, 'services loaded');
+  }, [services]);
 
   const {
     register,
@@ -50,59 +71,66 @@ const Reservation: React.FC = () => {
 
   const selectedService = watch('service');
   const selectedServiceData = services.find(s => s.id.toString() === selectedService);
+  const selectedDate = watch('datetime');
+
+  // Forcer le re-render quand un service est sélectionné
+  const [forceUpdate, setForceUpdate] = React.useState(0);
+  React.useEffect(() => {
+    if (selectedService) {
+      setForceUpdate(prev => prev + 1);
+    }
+  }, [selectedService]);
+  
+  // Hooks pour les nouvelles fonctionnalités
+  const { questionnaire } = useQuestionnaire(selectedServiceData?.name);
+  const { validation, submitQuestionnaire } = useQuestionnaireValidation();
+  const { limits: dailyLimits } = useDailyLimits(
+    selectedDate ? selectedDate.toISOString().split('T')[0] : undefined
+  );
+  const { voucher: giftVoucher } = useGiftVoucher(
+    useGiftVoucherFlag && giftVoucherNumber ? giftVoucherNumber : undefined
+  );
 
   const handleCategorySelect = (categorySlug: string) => {
     setSelectedCategorySlug(categorySlug);
     setShowServices(true);
   };
 
+  const handleServiceSelect = () => {
+    // Scroll vers la section des dates/horaires après sélection du service
+    // Utilise requestAnimationFrame pour s'assurer que le DOM est mis à jour
+    const scrollToDateTime = () => {
+      const dateTimeSection = document.querySelector('[data-section="datetime"]');
+      if (dateTimeSection) {
+        dateTimeSection.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'start',
+          inline: 'nearest'
+        });
+      } else {
+        // Si l'élément n'existe pas encore, réessayer au prochain frame
+        requestAnimationFrame(scrollToDateTime);
+      }
+    };
+    
+    // Attendre que React ait rendu le composant
+    setTimeout(() => {
+      requestAnimationFrame(scrollToDateTime);
+    }, 100);
+  };
+
   const onSubmit = async (data: ReservationForm) => {
     try {
-      // Debug: Log des données avant envoi
-      console.log('=== DEBUG ONSUBMIT ===');
-      console.log('Data.datetime:', data.datetime);
-      console.log('Data.datetime.toISOString():', data.datetime.toISOString());
-      console.log('Data.datetime timezone offset:', data.datetime.getTimezoneOffset());
-      
-      // Créer une date locale sans conversion UTC - NOUVELLE APPROCHE
-      const year = data.datetime.getFullYear();
-      const month = data.datetime.getMonth();
-      const day = data.datetime.getDate();
-      const hours = data.datetime.getHours();
-      const minutes = data.datetime.getMinutes();
-      
-      // Format ISO local sans timezone (YYYY-MM-DDTHH:MM:SS)
-      const localISOString = `${year}-${(month + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}T${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:00`;
-      
-      console.log('Heure sélectionnée:', `${hours}:${minutes}`);
-      console.log('ISO local généré:', localISOString);
-      
-      const payload = {
-        service_id: parseInt(data.service),
-        start_time: localISOString,
-        customer_name: `${data.firstName} ${data.lastName}`,
-        customer_email: data.email,
-        customer_phone: data.phone,
-        notes: data.notes || ''
-      };
-      
-      console.log('Payload envoyé:', JSON.stringify(payload, null, 2));
-      
-      const response = await fetch(`${API_BASE_URL}/api/bookings`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.detail || 'Erreur lors de la réservation');
+      // Vérifier si un questionnaire est requis et non encore rempli
+      if (questionnaire && currentStep === 'service') {
+        // Stocker les données du formulaire sans créer de réservation
+        setFormData(data);
+        setCurrentStep('questionnaire');
+        return;
       }
-      
-      const result = await response.json();
-      alert('Réservation confirmée avec succès !');
-      console.log('Booking created:', result);
-      // Vous pouvez ici reset le formulaire ou rediriger l'utilisateur
+
+      // Si on arrive ici, soit pas de questionnaire, soit questionnaire validé
+      await createFinalBooking();
     } catch (error) {
       console.error('Erreur lors de la réservation:', error);
       const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
@@ -110,22 +138,146 @@ const Reservation: React.FC = () => {
     }
   };
 
+  const createTempBooking = async (data: ReservationForm) => {
+    const year = data.datetime.getFullYear();
+    const month = data.datetime.getMonth();
+    const day = data.datetime.getDate();
+    const hours = data.datetime.getHours();
+    const minutes = data.datetime.getMinutes();
+    
+    const localISOString = `${year}-${(month + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}T${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:00`;
+    
+    const payload = {
+      service_id: parseInt(data.service),
+      start_time: localISOString,
+      customer_name: `${data.firstName} ${data.lastName}`,
+      customer_email: data.email,
+      customer_phone: data.phone,
+      notes: data.notes || '',
+      gift_voucher_number: data.gift_voucher_number || undefined
+    };
+    
+    const response = await fetch(`${API_BASE_URL}/api/bookings`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.detail || 'Erreur lors de la réservation');
+    }
+    
+    return response.json();
+  };
+
+  const createFinalBooking = async () => {
+    if (!tempBookingId) {
+      console.error('Aucun ID de réservation temporaire');
+      return;
+    }
+    
+    // Utiliser le bon cadeau si fourni
+    if (useGiftVoucherFlag && giftVoucherNumber && tempBookingId) {
+      await giftVoucherService.use(giftVoucherNumber, tempBookingId);
+    }
+    
+    // Récupérer les détails de la réservation et aller à la confirmation
+    const bookingResponse = await fetch(`${API_BASE_URL}/api/bookings/${tempBookingId}`);
+    const bookingData = await bookingResponse.json();
+    
+    // Debug: Afficher les données récupérées
+    console.log('Booking data from API:', bookingData);
+    console.log('API Response status:', bookingResponse.status);
+    
+    setFinalBooking(bookingData);
+    setCurrentStep('confirmation');
+  };
+
+  const createFinalBookingWithId = async (bookingId: number) => {
+    // Utiliser le bon cadeau si fourni
+    if (useGiftVoucherFlag && giftVoucherNumber && bookingId) {
+      await giftVoucherService.use(giftVoucherNumber, bookingId);
+    }
+    
+    // Récupérer les détails de la réservation et aller à la confirmation
+    const bookingResponse = await fetch(`${API_BASE_URL}/api/bookings/${bookingId}`);
+    const bookingData = await bookingResponse.json();
+    
+    // Debug: Afficher les données récupérées
+    console.log('Booking data from API:', bookingData);
+    console.log('API Response status:', bookingResponse.status);
+    
+    setFinalBooking(bookingData);
+    setCurrentStep('confirmation');
+  };
+
+  const handleQuestionnaireSubmit = async (responses: Record<string, boolean | string>) => {
+    if (!formData || !questionnaire) return;
+    
+    console.log('🔍 Debug questionnaire object:', questionnaire);
+    console.log('🔍 questionnaire.questionnaire_type:', questionnaire.questionnaire_type);
+    
+    try {
+      // Stocker les réponses du questionnaire sans créer de réservation
+      // La réservation sera créée lors du clic sur "Finaliser la réservation"
+      const mockBookingId = Date.now(); // ID temporaire pour le questionnaire
+      
+      // Soumettre le questionnaire avec un ID temporaire
+      await submitQuestionnaire(
+        mockBookingId,
+        questionnaire.questionnaire_type || 'spa_baby',
+        responses
+      );
+      
+      setCurrentStep('questionnaire-result');
+    } catch (error) {
+      console.error('Erreur questionnaire:', error);
+      alert('Erreur lors de la validation du questionnaire');
+    }
+  };
+
+  const handleQuestionnaireResult = async () => {
+    if (validation?.is_eligible) {
+      // Créer la réservation maintenant que le questionnaire est validé
+      try {
+        if (!formData) return;
+        
+        const tempBooking = await createTempBooking(formData);
+        setTempBookingId(tempBooking.id);
+        
+        // Finaliser directement la réservation avec l'ID récupéré
+        await createFinalBookingWithId(tempBooking.id);
+      } catch (error) {
+        console.error('Erreur lors de la finalisation:', error);
+        alert('Erreur lors de la finalisation de la réservation');
+      }
+    } else {
+      // Retour au début si non éligible - pas de réservation à supprimer
+      setCurrentStep('service');
+      setFormData(null);
+    }
+  };
+
   return (
     <div className="pt-24 pb-16 bg-white">
       <div className="container mx-auto px-4">
         {/* Hero Section */}
-        <div className="text-center mb-12">
-          <h1 className="font-playfair text-4xl md:text-5xl font-bold text-gray-800 mb-6">
-            Réservation
-          </h1>
-          <p className="font-nunito text-gray-600 max-w-2xl mx-auto text-lg">
-            Prenez rendez-vous pour l'un de nos services et offrez-vous un moment de détente et de bien-être.
-          </p>
-        </div>
+        {currentStep !== 'questionnaire' && currentStep !== 'questionnaire-result' && currentStep !== 'confirmation' && (
+          <div className="text-center mb-12">
+            <h1 className="font-playfair text-4xl md:text-5xl font-bold text-gray-800 mb-6">
+              Réservation
+            </h1>
+            <p className="font-nunito text-gray-600 max-w-2xl mx-auto text-lg">
+              Prenez rendez-vous pour l'un de nos services et offrez-vous un moment de détente et de bien-être.
+            </p>
+          </div>
+        )}
 
         {/* Formulaire de réservation */}
-        <div className="max-w-4xl mx-auto">
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+        {currentStep === 'service' && (
+          <div className="max-w-4xl mx-auto">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
             {/* Sélection de la catégorie */}
             <div className="space-y-4">
               <label className="block font-playfair font-bold text-gray-800 mb-6 text-center text-2xl">
@@ -212,7 +364,11 @@ const Reservation: React.FC = () => {
                           <input
                             type="radio"
                             value={service.id.toString()}
-                            {...register('service')}
+                            {...register('service', {
+                              onChange: () => {
+                                handleServiceSelect();
+                              }
+                            })}
                             className="sr-only"
                           />
                           <div className="flex flex-col h-full">
@@ -248,12 +404,13 @@ const Reservation: React.FC = () => {
 
             {selectedService && (
               <motion.div
+                key={`timeslot-${selectedService}-${forceUpdate}`}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="space-y-8"
               >
                 {/* Sélection de créneaux */}
-                <div>
+                <div data-section="datetime">
                   <Controller
                     control={control}
                     name="datetime"
@@ -371,6 +528,82 @@ const Reservation: React.FC = () => {
                   </div>
                 )}
 
+                {/* Bon cadeau */}
+                <div className="border-t pt-6">
+                  <div className="flex items-center space-x-3 mb-4">
+                    <input
+                      type="checkbox"
+                      id="use-gift-voucher"
+                      checked={useGiftVoucherFlag}
+                      onChange={(e) => setUseGiftVoucher(e.target.checked)}
+                      className="h-4 w-4 rounded border-gray-300 text-[#F7D9D9] focus:ring-[#F7D9D9]"
+                    />
+                    <label htmlFor="use-gift-voucher" className="flex items-center font-playfair font-bold text-gray-800">
+                      <GiftIcon className="mr-2" size={20} />
+                      J'ai un bon cadeau
+                    </label>
+                  </div>
+                  
+                  {useGiftVoucherFlag && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      className="space-y-3"
+                    >
+                      <div>
+                        <label className="block font-nunito text-gray-600 mb-2">
+                          Numéro du bon cadeau
+                        </label>
+                        <input
+                          type="text"
+                          value={giftVoucherNumber}
+                          onChange={(e) => setGiftVoucherNumber(e.target.value)}
+                          className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                          placeholder="ABCD-EFGH-IJKL"
+                        />
+                      </div>
+                      
+                      {giftVoucher && (
+                        <div className="bg-green-50 border border-green-200 rounded-xl p-4">
+                          <div className="flex items-center space-x-2 mb-2">
+                            <GiftIcon className="text-green-600" size={16} />
+                            <span className="font-semibold text-green-800">
+                              Bon cadeau valide : {(giftVoucher.amount_cents / 100).toFixed(2)}€
+                            </span>
+                          </div>
+                          <p className="text-green-700 text-sm">
+                            Ce bon cadeau sera utilisé pour votre réservation.
+                          </p>
+                        </div>
+                      )}
+                    </motion.div>
+                  )}
+                </div>
+
+                {/* Limites quotidiennes info */}
+                {dailyLimits && selectedServiceData && (
+                  <div className="bg-orange-50 border border-orange-200 rounded-xl p-4">
+                    <div className="flex items-start space-x-3">
+                      <AlertTriangle className="text-orange-600 flex-shrink-0 mt-0.5" size={20} />
+                      <div>
+                        <h3 className="font-semibold text-orange-800 mb-1">Disponibilité limitée</h3>
+                        <div className="text-orange-700 text-sm space-y-1">
+                          {selectedServiceData.category?.slug === 'spa' && (
+                            <p>
+                              Spa bébé : {dailyLimits.spa_baby_count}/{dailyLimits.spa_baby_limit} réservations aujourd'hui
+                            </p>
+                          )}
+                          {selectedServiceData.category?.slug === 'prenatal' && (
+                            <p>
+                              Massages : {dailyLimits.massage_count}/{dailyLimits.massage_limit} réservations aujourd'hui
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {/* Notes */}
                 <div>
                   <label className="block font-playfair font-bold text-gray-800 mb-2">
@@ -445,13 +678,93 @@ const Reservation: React.FC = () => {
                     disabled={isSubmitting}
                     className="w-full md:w-auto"
                   >
-                    {isSubmitting ? 'Envoi en cours...' : 'Confirmer la réservation'}
+                    {isSubmitting ? 'Envoi en cours...' : (questionnaire ? 'Continuer vers le questionnaire' : 'Confirmer la réservation')}
                   </Button>
                 </div>
               </motion.div>
             )}
           </form>
-        </div>
+          </div>
+        )}
+
+
+
+        {/* Questionnaire */}
+        {currentStep === 'questionnaire' && questionnaire && (
+            <QuestionnaireForm
+              questionnaire={questionnaire}
+              onSubmit={handleQuestionnaireSubmit}
+              onCancel={() => {
+                setCurrentStep('service');
+                setFormData(null);
+              }}
+              isSubmitting={isSubmitting}
+            />
+          )}
+
+        {/* Fallback si questionnaire requis mais pas chargé */}
+        {currentStep === 'questionnaire' && !questionnaire && (
+          <div className="max-w-2xl mx-auto text-center py-12">
+            <p className="text-gray-600">Chargement du questionnaire...</p>
+          </div>
+        )}
+
+          {/* Résultat du questionnaire */}
+          {currentStep === 'questionnaire-result' && validation && (
+            <QuestionnaireResult
+              validation={validation}
+              serviceName={selectedServiceData?.name}
+              onContinue={handleQuestionnaireResult}
+              onCancel={() => {
+                setCurrentStep('service');
+                setFormData(null);
+              }}
+            />
+          )}
+
+          {/* Finalisation de la réservation */}
+          {currentStep === 'booking' && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="max-w-2xl mx-auto"
+            >
+              <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
+                <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-6">
+                  <Info className="text-green-600" size={32} />
+                </div>
+                <h2 className="font-playfair text-3xl font-bold text-gray-800 mb-4">
+                  Questionnaire validé !
+                </h2>
+                <p className="text-gray-600 mb-8">
+                  Vous êtes éligible pour le service sélectionné. Vous pouvez maintenant finaliser votre réservation.
+                </p>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  onClick={createFinalBooking}
+                  className="w-full md:w-auto"
+                >
+                  Finaliser la réservation
+                </Button>
+              </div>
+            </motion.div>
+          )}
+
+          {/* Page de confirmation */}
+          {currentStep === 'confirmation' && finalBooking && (
+            <BookingConfirmation
+              booking={finalBooking}
+              onNewBooking={() => {
+                setCurrentStep('service');
+                setTempBookingId(null);
+                setFinalBooking(null);
+              }}
+              onGoHome={() => {
+                window.location.href = '/';
+              }}
+            />
+          )}
       </div>
     </div>
   );

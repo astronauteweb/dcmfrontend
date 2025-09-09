@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test API Questionnaire</title>
+</head>
+<body>
+    <h1>Test API Questionnaire</h1>
+    <button onclick="testQuestionnaire()">Test Spa bébé</button>
+    <div id="result"></div>
+
+    <script>
+        async function testQuestionnaire() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Testing...';
+            
+            try {
+                const url = 'http://localhost:8000/api/questionnaires/for-service/Spa%20b%C3%A9b%C3%A9';
+                console.log('🔍 Fetching from:', url);
+                
+                const response = await fetch(url);
+                console.log('📡 Response status:', response.status);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('✅ Data received:', data);
+                    console.log('📋 Questions count:', data?.questions?.length || 0);
+                    
+                    resultDiv.innerHTML = `
+                        <h3>Success!</h3>
+                        <p>Status: ${response.status}</p>
+                        <p>Questions: ${data?.questions?.length || 0}</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    const error = await response.text();
+                    console.error('❌ Error:', error);
+                    resultDiv.innerHTML = `<h3>Error ${response.status}</h3><p>${error}</p>`;
+                }
+            } catch (error) {
+                console.error('❌ Exception:', error);
+                resultDiv.innerHTML = `<h3>Exception</h3><p>${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -8,7 +8,7 @@ export const services: Service[] = [
     category: 'prenatal',
     type: 'individual',
     description: 'Un massage doux et adapté pour les futures mamans, procurant détente et soulagement pendant la grossesse.',
-    imageUrl: 'https://images.pexels.com/photos/3900816/pexels-photo-3900816.jpeg',
+    imageUrl: '/massage-prenatal.png',
     benefits: [
       'Soulage les douleurs lombaires',
       'Réduit les tensions musculaires',
@@ -24,7 +24,7 @@ export const services: Service[] = [
     category: 'prenatal',
     type: 'duo',
     description: 'Partagez un moment de détente en duo avec ce massage prénatal.',
-    imageUrl: 'https://images.pexels.com/photos/3900816/pexels-photo-3900816.jpeg',
+    imageUrl: '/massage-prenatal.png',
     benefits: [
       'Expérience partagée',
       'Moment de complicité',
@@ -41,7 +41,7 @@ export const services: Service[] = [
     type: 'individual',
     sessions: 3,
     description: 'Profitez d\'un pack de 3 massages prénatals à prix avantageux.',
-    imageUrl: 'https://images.pexels.com/photos/3900816/pexels-photo-3900816.jpeg',
+    imageUrl: '/massage-prenatal.png',
     benefits: [
       'Suivi régulier',
       'Prix avantageux',
@@ -227,7 +227,7 @@ export const services: Service[] = [
     category: 'pack',
     type: 'individual',
     description: 'Un massage prénatal suivi d\'un bain enveloppé.',
-    imageUrl: 'https://images.pexels.com/photos/3900816/pexels-photo-3900816.jpeg',
+    imageUrl: '/massage-prenatal.png',
     benefits: [
       'Accompagnement complet',
       'Prix avantageux',
@@ -243,7 +243,7 @@ export const services: Service[] = [
     category: 'pack',
     type: 'individual',
     description: 'Un massage prénatal et un massage postnatal.',
-    imageUrl: 'https://images.pexels.com/photos/3900816/pexels-photo-3900816.jpeg',
+    imageUrl: '/massage-prenatal.png',
     benefits: [
       'Suivi complet',
       'Prix avantageux',
