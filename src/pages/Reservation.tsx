@@ -48,6 +48,7 @@ const Reservation: React.FC = () => {
   const [finalBooking, setFinalBooking] = useState<any>(null);
   const [useGiftVoucherFlag, setUseGiftVoucher] = useState(false);
   const [giftVoucherNumber, setGiftVoucherNumber] = useState('');
+  const [formData, setFormData] = useState<ReservationForm | null>(null);
 
   // Fetch categories and services from API
   const { categories, loading: categoriesLoading } = useServiceCategories();
@@ -122,15 +123,14 @@ const Reservation: React.FC = () => {
     try {
       // Vérifier si un questionnaire est requis et non encore rempli
       if (questionnaire && currentStep === 'service') {
-        // Créer d'abord une réservation temporaire
-        const tempBooking = await createTempBooking(data);
-        setTempBookingId(tempBooking.id);
+        // Stocker les données du formulaire sans créer de réservation
+        setFormData(data);
         setCurrentStep('questionnaire');
         return;
       }
 
       // Si on arrive ici, soit pas de questionnaire, soit questionnaire validé
-      await createFinalBooking(data);
+      await createFinalBooking();
     } catch (error) {
       console.error('Erreur lors de la réservation:', error);
       const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
@@ -171,11 +171,10 @@ const Reservation: React.FC = () => {
     return response.json();
   };
 
-  const createFinalBooking = async (data?: ReservationForm) => {
-    // Si pas de tempBookingId, créer la réservation maintenant
-    if (!tempBookingId && data) {
-      const tempBooking = await createTempBooking(data);
-      setTempBookingId(tempBooking.id);
+  const createFinalBooking = async () => {
+    if (!tempBookingId) {
+      console.error('Aucun ID de réservation temporaire');
+      return;
     }
     
     // Utiliser le bon cadeau si fourni
@@ -186,20 +185,48 @@ const Reservation: React.FC = () => {
     // Récupérer les détails de la réservation et aller à la confirmation
     const bookingResponse = await fetch(`${API_BASE_URL}/api/bookings/${tempBookingId}`);
     const bookingData = await bookingResponse.json();
+    
+    // Debug: Afficher les données récupérées
+    console.log('Booking data from API:', bookingData);
+    console.log('API Response status:', bookingResponse.status);
+    
+    setFinalBooking(bookingData);
+    setCurrentStep('confirmation');
+  };
+
+  const createFinalBookingWithId = async (bookingId: number) => {
+    // Utiliser le bon cadeau si fourni
+    if (useGiftVoucherFlag && giftVoucherNumber && bookingId) {
+      await giftVoucherService.use(giftVoucherNumber, bookingId);
+    }
+    
+    // Récupérer les détails de la réservation et aller à la confirmation
+    const bookingResponse = await fetch(`${API_BASE_URL}/api/bookings/${bookingId}`);
+    const bookingData = await bookingResponse.json();
+    
+    // Debug: Afficher les données récupérées
+    console.log('Booking data from API:', bookingData);
+    console.log('API Response status:', bookingResponse.status);
+    
     setFinalBooking(bookingData);
     setCurrentStep('confirmation');
   };
 
   const handleQuestionnaireSubmit = async (responses: Record<string, boolean | string>) => {
-    if (!tempBookingId || !questionnaire) return;
+    if (!formData || !questionnaire) return;
     
     console.log('🔍 Debug questionnaire object:', questionnaire);
     console.log('🔍 questionnaire.questionnaire_type:', questionnaire.questionnaire_type);
     
     try {
+      // Stocker les réponses du questionnaire sans créer de réservation
+      // La réservation sera créée lors du clic sur "Finaliser la réservation"
+      const mockBookingId = Date.now(); // ID temporaire pour le questionnaire
+      
+      // Soumettre le questionnaire avec un ID temporaire
       await submitQuestionnaire(
-        tempBookingId,
-        questionnaire.questionnaire_type || 'spa_baby', // Fallback au cas où
+        mockBookingId,
+        questionnaire.questionnaire_type || 'spa_baby',
         responses
       );
       
@@ -212,17 +239,23 @@ const Reservation: React.FC = () => {
 
   const handleQuestionnaireResult = async () => {
     if (validation?.is_eligible) {
-      // Finaliser directement la réservation au lieu de passer par l'étape 'booking'
+      // Créer la réservation maintenant que le questionnaire est validé
       try {
-        await createFinalBooking();
+        if (!formData) return;
+        
+        const tempBooking = await createTempBooking(formData);
+        setTempBookingId(tempBooking.id);
+        
+        // Finaliser directement la réservation avec l'ID récupéré
+        await createFinalBookingWithId(tempBooking.id);
       } catch (error) {
         console.error('Erreur lors de la finalisation:', error);
         alert('Erreur lors de la finalisation de la réservation');
       }
     } else {
-      // Retour au début si non éligible
+      // Retour au début si non éligible - pas de réservation à supprimer
       setCurrentStep('service');
-      setTempBookingId(null);
+      setFormData(null);
     }
   };
 
@@ -663,7 +696,7 @@ const Reservation: React.FC = () => {
               onSubmit={handleQuestionnaireSubmit}
               onCancel={() => {
                 setCurrentStep('service');
-                setTempBookingId(null);
+                setFormData(null);
               }}
               isSubmitting={isSubmitting}
             />
@@ -684,7 +717,7 @@ const Reservation: React.FC = () => {
               onContinue={handleQuestionnaireResult}
               onCancel={() => {
                 setCurrentStep('service');
-                setTempBookingId(null);
+                setFormData(null);
               }}
             />
           )}

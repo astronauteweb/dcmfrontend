@@ -6,6 +6,7 @@ import About from './pages/About';
 import Reservation from './pages/Reservation';
 import Contact from './pages/Contact';
 import Legal from './pages/Legal';
+import AdminBookings from './pages/AdminBookings';
 import ProjectTracker from './utils/ProjectTracker';
 
 function App() {
@@ -17,6 +18,7 @@ function App() {
           <Route path="services" element={<Services />} />
           <Route path="a-propos" element={<About />} />
           <Route path="reservation" element={<Reservation />} />
+          <Route path="admin/bookings" element={<AdminBookings />} />
           <Route path="contact" element={<Contact />} />
           <Route path="mentions-legales" element={<Legal />} />
         </Route>

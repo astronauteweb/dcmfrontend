@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import { AlertTriangle, CheckCircle, XCircle, HelpCircle } from 'lucide-react';
@@ -20,6 +20,11 @@ const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
 }) => {
   const { register, handleSubmit, watch, formState: { errors } } = useForm();
   const [showHelp, setShowHelp] = useState<string | null>(null);
+
+  // Scroll automatiquement vers le haut lors de l'affichage du questionnaire
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const watchedValues = watch();
 
