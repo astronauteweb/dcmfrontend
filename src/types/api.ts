@@ -14,6 +14,9 @@ export interface BackendService {
   category: ServiceCategory;
   name: string;
   description?: string;
+  detailed_description?: string;
+  benefits?: string;
+  target_audience?: string;
   duration_minutes: number;
   requires_practitioners: number;
   buffer_before_minutes: number;

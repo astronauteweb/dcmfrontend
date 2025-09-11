@@ -18,10 +18,6 @@ export const navItems: NavItem[] = [
     path: '/reservation'
   },
   {
-    label: 'Gestion',
-    path: '/admin/bookings'
-  },
-  {
     label: 'Contact',
     path: '/contact'
   }
