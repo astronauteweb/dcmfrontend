@@ -3,7 +3,7 @@ import Button from './Button';
 
 const Hero: React.FC = () => {
   return (
-    <div className="relative overflow-hidden bg-[#FFF8F4] min-h-[85vh]">
+    <div className="relative overflow-hidden bg-[#FFF8F4] min-h-[60vh]">
       {/* Background gentle pattern */}
       <div className="absolute inset-0 opacity-20 pointer-events-none">
         <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -11,7 +11,7 @@ const Hero: React.FC = () => {
         </svg>
       </div>
       
-      <div className="container mx-auto px-4 py-16 sm:py-24 md:py-32 relative z-10">
+      <div className="container mx-auto px-4 py-8 sm:py-12 md:py-16 relative z-10">
         <div className="flex flex-col md:flex-row items-center">
           <div className="md:w-1/2 md:pr-8 mb-10 md:mb-0">
             <h1 className="font-playfair text-3xl sm:text-4xl md:text-5xl leading-tight text-gray-800 mb-4">

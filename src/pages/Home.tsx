@@ -1,8 +1,6 @@
 import React from 'react';
 import Hero from '../components/ui/Hero';
-import ServiceCard from '../components/ui/ServiceCard';
 import Button from '../components/ui/Button';
-import { services } from '../data/services';
 
 const Home: React.FC = () => {
   return (
@@ -10,70 +8,102 @@ const Home: React.FC = () => {
       {/* Hero Section */}
       <Hero />
       
-      {/* Services Section */}
-      <section className="py-16 bg-white" id="services">
+      {/* Pourquoi nous choisir */}
+      <section className="py-12 bg-white">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
+          <div className="text-center mb-8">
             <h2 className="font-playfair text-3xl md:text-4xl font-bold text-gray-800 mb-4">
-              Nos Services
+              Pourquoi choisir Doux ce Moman ?
             </h2>
             <p className="font-nunito text-gray-600 max-w-2xl mx-auto">
-              Découvrez notre gamme de services spécialement conçus pour accompagner les futures mamans 
-              et les nouveaux-nés dans cette période unique de la vie.
+              Une approche unique et bienveillante pour accompagner les futures mamans et leurs bébés
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {services.map((service) => (
-              <ServiceCard key={service.id} service={service} />
-            ))}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-[#F7D9D9] rounded-full flex items-center justify-center mx-auto mb-4">
+                <span className="text-2xl">👩‍⚕️</span>
+              </div>
+              <h3 className="font-playfair text-xl font-bold text-gray-800 mb-3">Expertise Professionnelle</h3>
+              <p className="font-nunito text-gray-600 text-sm">
+                Équipe formée aux techniques spécialisées pour futures mamans et nouveau-nés
+              </p>
+            </div>
+            
+            <div className="text-center">
+              <div className="w-16 h-16 bg-[#F7D9D9] rounded-full flex items-center justify-center mx-auto mb-4">
+                <span className="text-2xl">🏠</span>
+              </div>
+              <h3 className="font-playfair text-xl font-bold text-gray-800 mb-3">Cadre Apaisant</h3>
+              <p className="font-nunito text-gray-600 text-sm">
+                Environnement chaleureux et sécurisé, pensé pour votre bien-être
+              </p>
+            </div>
+            
+            <div className="text-center">
+              <div className="w-16 h-16 bg-[#F7D9D9] rounded-full flex items-center justify-center mx-auto mb-4">
+                <span className="text-2xl">💝</span>
+              </div>
+              <h3 className="font-playfair text-xl font-bold text-gray-800 mb-3">Approche Personnalisée</h3>
+              <p className="font-nunito text-gray-600 text-sm">
+                Chaque soin est adapté à vos besoins spécifiques et à votre situation
+              </p>
+            </div>
           </div>
           
-          <div className="text-center mt-12">
-            <Button variant="secondary" size="lg" to="/services">
-              Voir tous nos services
+          <div className="text-center">
+            <Button variant="primary" size="lg" to="/services">
+              Découvrir nos services
             </Button>
           </div>
         </div>
       </section>
-      
-      {/* Testimonial Section */}
-      <section className="py-16 bg-[#F0E5D8]/30">
+
+      {/* Nos catégories */}
+      <section className="py-12 bg-[#FFF8F4]">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
+          <div className="text-center mb-8">
             <h2 className="font-playfair text-3xl md:text-4xl font-bold text-gray-800 mb-4">
-              Ce que disent nos clients
+              Nos Spécialités
             </h2>
             <p className="font-nunito text-gray-600 max-w-2xl mx-auto">
-              Les témoignages de mamans qui ont vécu l'expérience Perle Périnatal.
+              Des services adaptés à chaque étape de votre parcours
             </p>
           </div>
           
-          <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-md p-8 md:p-12">
-            <div className="flex flex-col items-center text-center">
-              <div className="relative mb-6">
-                <div className="w-20 h-20 rounded-full overflow-hidden border-4 border-[#F7D9D9]">
-                  <img 
-                    src="https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2" 
-                    alt="Sophie Martin" 
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-[#F7D9D9] rounded-full flex items-center justify-center">
-                  <span className="text-white font-bold">"</span>
-                </div>
-              </div>
-              
-              <blockquote className="italic text-gray-600 font-nunito mb-6">
-                Les massages prénatals de Perle Périnatal ont été ma bouée de sauvetage pendant ma grossesse. 
-                J'ai ressenti un soulagement immédiat de mes douleurs lombaires et j'ai pu enfin retrouver un sommeil réparateur. 
-                Une équipe à l'écoute et des soins de qualité dans un cadre apaisant.
-              </blockquote>
-              
-              <cite className="font-playfair font-bold text-gray-800 not-italic">
-                Sophie Martin
-              </cite>
-              <p className="text-sm text-gray-500">Maman d'Emma, 3 mois</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="bg-white rounded-2xl p-8 text-center shadow-soft hover:shadow-lg transition-shadow">
+              <div className="text-6xl mb-4">👶</div>
+              <h3 className="font-playfair text-xl font-bold text-gray-800 mb-3">Pour Bébé</h3>
+              <p className="font-nunito text-gray-600 text-sm mb-4">
+                Spa bébé, massages et ateliers pour les tout-petits de la naissance à 18 mois
+              </p>
+              <Button variant="secondary" size="sm" to="/services#pour-bebe">
+                Voir les services
+              </Button>
+            </div>
+            
+            <div className="bg-white rounded-2xl p-8 text-center shadow-soft hover:shadow-lg transition-shadow">
+              <div className="text-6xl mb-4">🤱</div>
+              <h3 className="font-playfair text-xl font-bold text-gray-800 mb-3">Pour Moman</h3>
+              <p className="font-nunito text-gray-600 text-sm mb-4">
+                Massages prénatals pour accompagner les futures mamans en douceur
+              </p>
+              <Button variant="secondary" size="sm" to="/services#pour-moman">
+                Voir les services
+              </Button>
+            </div>
+            
+            <div className="bg-white rounded-2xl p-8 text-center shadow-soft hover:shadow-lg transition-shadow">
+              <div className="text-6xl mb-4">🧒</div>
+              <h3 className="font-playfair text-xl font-bold text-gray-800 mb-3">Pour Bambin</h3>
+              <p className="font-nunito text-gray-600 text-sm mb-4">
+                Kids spa pour initier les bambins de 18 mois à 6 ans à la détente
+              </p>
+              <Button variant="secondary" size="sm" to="/services#pour-bambin">
+                Voir les services
+              </Button>
             </div>
           </div>
         </div>
