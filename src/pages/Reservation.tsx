@@ -380,7 +380,7 @@ const Reservation: React.FC = () => {
                               </div>
                               <div className="flex items-center">
                                 <Euro size={16} className="mr-1" />
-                                <span>{service.price}€</span>
+                                <span>{service.price ? (service.price / 100).toFixed(0) : '0'}€</span>
                               </div>
                               {service.sessions_count && service.sessions_count > 1 && (
                                 <div className="flex items-center">
@@ -662,7 +662,7 @@ const Reservation: React.FC = () => {
                         </div>
                         <div className="flex items-center">
                           <Euro className="text-[#F7D9D9] mr-2" size={20} />
-                          <span className="font-nunito">{selectedServiceData.price}€</span>
+                          <span className="font-nunito">{selectedServiceData.price ? (selectedServiceData.price / 100).toFixed(0) : '0'}€</span>
                         </div>
                       </div>
                     </div>

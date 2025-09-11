@@ -20,8 +20,8 @@ const About: React.FC = () => {
           <div className="relative">
             <div className="rounded-2xl overflow-hidden shadow-lg">
               <img 
-                src="https://images.pexels.com/photos/5722158/pexels-photo-5722158.jpeg"
-                alt="Notre équipe"
+                src="/MarieMorgane.jpg"
+                alt="Marie et Morgane - Notre équipe"
                 className="w-full h-[400px] object-cover"
               />
             </div>
