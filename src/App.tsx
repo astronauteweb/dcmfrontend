@@ -13,11 +13,13 @@ import { BackofficeLayout } from './components/backoffice/BackofficeLayout';
 import { BackofficeLogin } from './pages/backoffice/Login';
 import { BackofficeDashboard } from './pages/backoffice/Dashboard';
 import BookingsCalendar from './pages/backoffice/BookingsCalendar';
+import ScrollToTop from './components/ScrollToTop';
 
 function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <ScrollToTop />
         <Routes>
           {/* Public routes */}
           <Route path="/" element={<Layout />}>

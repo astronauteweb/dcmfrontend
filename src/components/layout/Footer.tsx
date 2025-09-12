@@ -18,7 +18,7 @@ const Footer: React.FC = () => {
             </p>
             <div className="flex space-x-4">
               <a 
-                href="https://instagram.com" 
+                href="https://www.instagram.com/douxcemoman/" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-[#F7D9D9] flex items-center justify-center text-gray-800 hover:bg-[#f0c4c4] transition-colors duration-300"
@@ -26,7 +26,7 @@ const Footer: React.FC = () => {
                 <Instagram size={18} />
               </a>
               <a 
-                href="https://facebook.com" 
+                href="https://www.facebook.com/profile.php?id=61578749108434" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-[#F7D9D9] flex items-center justify-center text-gray-800 hover:bg-[#f0c4c4] transition-colors duration-300"
@@ -74,7 +74,7 @@ const Footer: React.FC = () => {
             <ul className="space-y-3">
               <li className="flex items-start">
                 <MapPin className="text-[#F7D9D9] mr-2 mt-1 flex-shrink-0" size={18} />
-                <span className="text-gray-600 font-nunito">123 Avenue de la Maternité, 75001 Paris</span>
+                <span className="text-gray-600 font-nunito">32 Rue Lyautey, 25870 Geneuille</span>
               </li>
               <li className="flex items-center">
                 <Phone className="text-[#F7D9D9] mr-2 flex-shrink-0" size={18} />

@@ -1,8 +1,35 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Hero from '../components/ui/Hero';
 import Button from '../components/ui/Button';
+import { getServiceCategories } from '../services/api';
+import type { ServiceCategory } from '../types/api';
 
 const Home: React.FC = () => {
+  const [categories, setCategories] = useState<ServiceCategory[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const data = await getServiceCategories();
+        setCategories(data);
+      } catch (error) {
+        console.error('Error fetching categories:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
+  // Mapping des emojis par slug de catégorie
+  const categoryEmojis: Record<string, string> = {
+    'pour-bebe': '👶',
+    'pour-moman': '🤱',
+    'pour-bambin': '🧒'
+  };
+
   return (
     <div>
       {/* Hero Section */}
@@ -72,40 +99,31 @@ const Home: React.FC = () => {
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-white rounded-2xl p-8 text-center shadow-soft hover:shadow-lg transition-shadow">
-              <div className="text-6xl mb-4">👶</div>
-              <h3 className="font-playfair text-xl font-bold text-gray-800 mb-3">Pour Bébé</h3>
-              <p className="font-nunito text-gray-600 text-sm mb-4">
-                Spa bébé, massages et ateliers pour les tout-petits de la naissance à 18 mois
-              </p>
-              <Button variant="secondary" size="sm" to="/services#pour-bebe">
-                Voir les services
-              </Button>
+          {loading ? (
+            <div className="text-center">
+              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#F7D9D9]"></div>
+              <p className="font-nunito text-gray-600 mt-2">Chargement des spécialités...</p>
             </div>
-            
-            <div className="bg-white rounded-2xl p-8 text-center shadow-soft hover:shadow-lg transition-shadow">
-              <div className="text-6xl mb-4">🤱</div>
-              <h3 className="font-playfair text-xl font-bold text-gray-800 mb-3">Pour Moman</h3>
-              <p className="font-nunito text-gray-600 text-sm mb-4">
-                Massages prénatals pour accompagner les futures mamans en douceur
-              </p>
-              <Button variant="secondary" size="sm" to="/services#pour-moman">
-                Voir les services
-              </Button>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {categories.map((category) => (
+                <div key={category.id} className="bg-white rounded-2xl p-8 text-center shadow-soft hover:shadow-lg transition-shadow">
+                  <div className="text-6xl mb-4">
+                    {categoryEmojis[category.slug] || '✨'}
+                  </div>
+                  <h3 className="font-playfair text-xl font-bold text-gray-800 mb-3">
+                    {category.name}
+                  </h3>
+                  <p className="font-nunito text-gray-600 text-sm mb-4">
+                    {category.description}
+                  </p>
+                  <Button variant="secondary" size="sm" to={`/services#${category.slug}`}>
+                    Voir les services
+                  </Button>
+                </div>
+              ))}
             </div>
-            
-            <div className="bg-white rounded-2xl p-8 text-center shadow-soft hover:shadow-lg transition-shadow">
-              <div className="text-6xl mb-4">🧒</div>
-              <h3 className="font-playfair text-xl font-bold text-gray-800 mb-3">Pour Bambin</h3>
-              <p className="font-nunito text-gray-600 text-sm mb-4">
-                Kids spa pour initier les bambins de 18 mois à 6 ans à la détente
-              </p>
-              <Button variant="secondary" size="sm" to="/services#pour-bambin">
-                Voir les services
-              </Button>
-            </div>
-          </div>
+          )}
         </div>
       </section>
       

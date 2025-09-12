@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
-import { AlertTriangle, CheckCircle, XCircle, HelpCircle } from 'lucide-react';
+import { AlertTriangle, HelpCircle } from 'lucide-react';
 import { Questionnaire } from '../../types/questionnaire';
 import Button from '../ui/Button';
 
@@ -45,16 +45,8 @@ const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
     const value = watchedValues[questionId];
     if (value === undefined || value === '') return null;
     
-    // Pour les questions booléennes, true = contre-indication
-    if (typeof value === 'boolean') {
-      return value ? (
-        <XCircle className="text-red-500" size={20} />
-      ) : (
-        <CheckCircle className="text-green-500" size={20} />
-      );
-    }
-    
-    return <CheckCircle className="text-blue-500" size={20} />;
+    // Pas d'icône colorée pour ne pas influencer le client
+    return null;
   };
 
   return (
@@ -155,9 +147,9 @@ const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
                             required: 'Cette question est obligatoire',
                             setValueAs: (value) => value === 'true'
                           })}
-                          className="w-4 h-4 text-green-600 border-gray-300 focus:ring-green-500"
+                          className="w-4 h-4 text-gray-600 border-gray-300 focus:ring-gray-500"
                         />
-                        <span className="text-green-700 font-medium">Non</span>
+                        <span className="text-gray-700 font-medium">Non</span>
                       </label>
                       <label className="flex items-center space-x-3 cursor-pointer">
                         <input
@@ -167,9 +159,9 @@ const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
                             required: 'Cette question est obligatoire',
                             setValueAs: (value) => value === 'true'
                           })}
-                          className="w-4 h-4 text-red-600 border-gray-300 focus:ring-red-500"
+                          className="w-4 h-4 text-gray-600 border-gray-300 focus:ring-gray-500"
                         />
-                        <span className="text-red-700 font-medium">Oui</span>
+                        <span className="text-gray-700 font-medium">Oui</span>
                       </label>
                     </div>
                   ) : question.type === 'select' && question.options ? (
