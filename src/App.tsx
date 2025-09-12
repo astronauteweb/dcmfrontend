@@ -6,24 +6,43 @@ import About from './pages/About';
 import Reservation from './pages/Reservation';
 import Contact from './pages/Contact';
 import Legal from './pages/Legal';
-import AdminBookings from './pages/AdminBookings';
 import ProjectTracker from './utils/ProjectTracker';
+import { AuthProvider } from './contexts/AuthContext';
+import { ProtectedRoute } from './components/backoffice/ProtectedRoute';
+import { BackofficeLayout } from './components/backoffice/BackofficeLayout';
+import { BackofficeLogin } from './pages/backoffice/Login';
+import { BackofficeDashboard } from './pages/backoffice/Dashboard';
+import BookingsCalendar from './pages/backoffice/BookingsCalendar';
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route path="services" element={<Services />} />
-          <Route path="a-propos" element={<About />} />
-          <Route path="reservation" element={<Reservation />} />
-          <Route path="admin/bookings" element={<AdminBookings />} />
-          <Route path="contact" element={<Contact />} />
-          <Route path="mentions-legales" element={<Legal />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Public routes */}
+          <Route path="/" element={<Layout />}>
+            <Route index element={<Home />} />
+            <Route path="services" element={<Services />} />
+            <Route path="a-propos" element={<About />} />
+            <Route path="reservation" element={<Reservation />} />
+            <Route path="contact" element={<Contact />} />
+            <Route path="mentions-legales" element={<Legal />} />
+          </Route>
+          
+          {/* Backoffice routes */}
+          <Route path="/backoffice/login" element={<BackofficeLogin />} />
+          <Route path="/backoffice" element={
+            <ProtectedRoute>
+              <BackofficeLayout />
+            </ProtectedRoute>
+          }>
+            <Route path="dashboard" element={<BackofficeDashboard />} />
+            <Route path="bookings" element={<BookingsCalendar />} />
+            <Route index element={<BackofficeDashboard />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 
