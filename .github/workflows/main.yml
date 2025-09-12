@@ -3,25 +3,36 @@ name: Deploy to VPS
 on:
   push:
     branches:
-      - prod
+      - prod  # Déclenche le déploiement uniquement sur la branche prod
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
+    env:
+      VPS_IP: ${{ secrets.VPS_IP }}           # IP ou hostname du VPS
+      VPS_USER: root                          # utilisateur SSH
+      VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}# clé privée SSH
+      REPO_PATH: /website/douxcemomanfrontend
+      DEPLOY_SCRIPT: deploy_script.sh
     steps:
+      # 1️⃣ Setup SSH key temporaire
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "$VPS_SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H "$VPS_IP" >> ~/.ssh/known_hosts
+          echo "✅ SSH key setup completed"
+
+      # 2️⃣ Déploiement sur le VPS
       - name: Deploy on VPS
         run: |
-          # Variables locales pour plus de clarté
-          VPS_USER="root"
-          VPS_HOST="${{ secrets.VPS_IP }}"
-          REPO_PATH="/website/douxcemomanfrontend"
-          DEPLOY_SCRIPT="deploy_script.sh"
-
-          # Connexion SSH et exécution des commandes sur le VPS
-          ssh -i <(echo "${{ secrets.VPS_SSH_KEY }}") -o StrictHostKeyChecking=no $VPS_USER@$VPS_HOST << EOF
-            cd $REPO_PATH
-            git checkout prod
+          echo "Connecting to $VPS_USER@$VPS_IP"
+          ssh -o StrictHostKeyChecking=no "$VPS_USER@$VPS_IP" << 'EOF'
+            echo "🚀 Starting deploy..."
+            cd /website/douxcemomanfrontend
+            git chekout prod
             git pull origin prod
-            bash $DEPLOY_SCRIPT
-            EOF
+            bash ./deploy_script.sh
+            echo "✅ Deployment finished"
+          EOF
