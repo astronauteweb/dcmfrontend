@@ -33,7 +33,7 @@ jobs:
       - name: Deploy on VPS
         run: |
           echo "Connecting to $VPS_USER@$VPS_IP"
-          ssh -o StrictHostKeyChecking=no "$VPS_USER@$VPS_IP" << 'EOF'
+          ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no $VPS_USER@$VPS_IP << EOF
             echo "🚀 Starting deploy..."
             cd /website/douxcemomanfrontend
             git chekout prod
