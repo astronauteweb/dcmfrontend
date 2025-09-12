@@ -1,0 +1,27 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches:
+      - prod
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy on VPS
+        run: |
+          # Variables locales pour plus de clarté
+          VPS_USER="root"
+          VPS_HOST="${{ secrets.VPS_IP }}"
+          REPO_PATH="/website/douxcemomanfrontend"
+          DEPLOY_SCRIPT="deploy_script.sh"
+
+          # Connexion SSH et exécution des commandes sur le VPS
+          ssh -i <(echo "${{ secrets.VPS_SSH_KEY }}") -o StrictHostKeyChecking=no $VPS_USER@$VPS_HOST << EOF
+            cd $REPO_PATH
+            git checkout prod
+            git pull origin prod
+            bash $DEPLOY_SCRIPT
+            EOF
