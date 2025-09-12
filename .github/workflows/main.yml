@@ -15,10 +15,6 @@ jobs:
       REPO_PATH: /website/douxcemomanfrontend
       DEPLOY_SCRIPT: deploy_script.sh
     steps:
-      - name: Check SSH key
-        run: |
-          echo "$VPS_SSH_KEY" | wc -l
-          head -n 3 ~/.ssh/id_rsa
       # 1️⃣ Setup SSH key temporaire
       - name: Setup SSH
         run: |
@@ -27,7 +23,12 @@ jobs:
           chmod 600 ~/.ssh/id_rsa
           ssh-keyscan -H "$VPS_IP" >> ~/.ssh/known_hosts
           echo "✅ SSH key setup completed"
-
+      
+      - name: Check SSH key
+        run: |
+          echo "$VPS_SSH_KEY" | wc -l
+          head -n 3 ~/.ssh/id_rsa
+          
       # 2️⃣ Déploiement sur le VPS
       - name: Deploy on VPS
         run: |
