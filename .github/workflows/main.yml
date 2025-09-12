@@ -1,42 +1,44 @@
-name: Deploy to VPS
+name: Deploy frontend to VPS
 
 on:
   push:
     branches:
-      - prod  # Déclenche le déploiement uniquement sur la branche prod
+      - prod  # Déploiement uniquement sur la branche prod
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
-      VPS_IP: ${{ secrets.VPS_IP }}           # IP ou hostname du VPS
-      VPS_USER: root                          # utilisateur SSH
-      VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}# clé privée SSH
+      VPS_USER: root
+      VPS_IP: ${{ secrets.VPS_IP }}
+      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
       REPO_PATH: /website/douxcemomanfrontend
       DEPLOY_SCRIPT: deploy_script.sh
+
     steps:
-      # 1️⃣ Setup SSH key temporaire
+      # 1️⃣ Setup SSH
       - name: Setup SSH
         run: |
           mkdir -p ~/.ssh
-          echo "$VPS_SSH_KEY" > ~/.ssh/id_rsa
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H "$VPS_IP" >> ~/.ssh/known_hosts
-          echo "✅ SSH key setup completed"
+          echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          echo "✅ SSH setup completed"
       
-      - name: Check SSH key
+      # 2️⃣ Test SSH connection
+      - name: Test SSH connection
+        run: ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=yes $VPS_USER@$VPS_IP "echo Connected!"
+      
+      # 3️⃣ Deploy frontend
+      - name: Deploy frontend
         run: |
-          cat ~/.ssh/id_rsa
-          
-      # 2️⃣ Déploiement sur le VPS
-      - name: Deploy on VPS
-        run: |
-          echo "Connecting to $VPS_USER@$VPS_IP"
-          ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no $VPS_USER@$VPS_IP << EOF
-            echo "🚀 Starting deploy..."
-            cd /website/douxcemomanfrontend
-            git chekout prod
+          ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=yes $VPS_USER@$VPS_IP << 'EOF'
+            echo "🚀 Starting frontend deployment..."
+            cd $REPO_PATH
+            git checkout prod
+            git reset --hard
             git pull origin prod
-            bash ./deploy_script.sh
-            echo "✅ Deployment finished"
+            bash $DEPLOY_SCRIPT
+            echo "✅ Frontend deployed"
           EOF
