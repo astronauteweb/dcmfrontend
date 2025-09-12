@@ -35,13 +35,11 @@ const Hero: React.FC = () => {
           <div className="md:w-1/2 relative">
             <div className="rounded-lg overflow-hidden shadow-xl transform rotate-2 hover:rotate-0 transition-transform duration-500">
               <img 
-                src="https://images.pexels.com/photos/4473870/pexels-photo-4473870.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2" 
-                alt="Femme enceinte détendue" 
+                src="/accueil_image.png" 
+                alt="Image d'accueil" 
                 className="w-full h-auto"
               />
             </div>
-            <div className="absolute -bottom-4 -left-4 w-32 h-32 bg-[#D7E5D1] rounded-full opacity-40 blur-md"></div>
-            <div className="absolute -top-4 -right-4 w-24 h-24 bg-[#F7D9D9] rounded-full opacity-40 blur-md"></div>
           </div>
         </div>
       </div>
