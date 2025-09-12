@@ -26,7 +26,7 @@ jobs:
       
       - name: Check SSH key
         run: |
-          print ~/.ssh/id_rsa
+          cat ~/.ssh/id_rsa
           
       # 2️⃣ Déploiement sur le VPS
       - name: Deploy on VPS
