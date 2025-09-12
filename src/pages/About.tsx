@@ -59,12 +59,11 @@ const About: React.FC = () => {
             <div className="relative">
               <div className="rounded-2xl overflow-hidden shadow-lg">
                 <img 
-                  src="https://images.pexels.com/photos/3875430/pexels-photo-3875430.jpeg"
-                  alt="Notre centre"
+                  src="/centre_geneuille.jpeg"
+                  alt="Notre centre à Geneuille"
                   className="w-full h-[300px] object-cover"
                 />
               </div>
-              <div className="absolute -top-4 -left-4 w-24 h-24 bg-[#D7E5D1] rounded-full opacity-40 blur-md"></div>
             </div>
           </div>
         </div>

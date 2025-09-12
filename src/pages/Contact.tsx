@@ -1,6 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { Heart, Mail, Phone, MapPin, Instagram, Facebook, Clock } from 'lucide-react';
+import { Heart, Mail, Phone, MapPin, Clock } from 'lucide-react';
 import Button from '../components/ui/Button';
 
 const Contact: React.FC = () => {
@@ -78,7 +77,7 @@ const Contact: React.FC = () => {
                 <div>
                   <h3 className="font-playfair font-bold text-gray-800 mb-1">Adresse</h3>
                   <p className="font-nunito text-gray-600">
-                    12 Rue des Fleurs<br />
+                    32 Rue Lyautey<br />
                     25870 Geneuille<br />
                     France
                   </p>
@@ -128,7 +127,7 @@ const Contact: React.FC = () => {
             </h2>
             <div className="relative h-[400px] rounded-2xl overflow-hidden">
               <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d21493.562091833166!2d6.075833!3d47.308611!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47923c1467f78e2d%3A0x409ce34b30ed750!2s25870%20Geneuille!5e0!3m2!1sfr!2sfr!4v1647889461252!5m2!1sfr!2sfr"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2765.8!2d6.0758!3d47.3086!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x479234c1467f78e2d%3A0x409ce34b30ed750!2s32%20Rue%20Lyautey%2C%2025870%20Geneuille!5e0!3m2!1sfr!2sfr!4v1726148130000!5m2!1sfr!2sfr"
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
