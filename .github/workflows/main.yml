@@ -19,15 +19,14 @@ jobs:
       - name: Setup SSH
         run: |
           mkdir -p ~/.ssh
-          printf "%s" "$VPS_SSH_KEY" > ~/.ssh/id_rsa
+          echo "$VPS_SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
           ssh-keyscan -H "$VPS_IP" >> ~/.ssh/known_hosts
           echo "✅ SSH key setup completed"
       
       - name: Check SSH key
         run: |
-          echo "$VPS_SSH_KEY" | wc -l
-          head -n 3 ~/.ssh/id_rsa
+          print ~/.ssh/id_rsa
           
       # 2️⃣ Déploiement sur le VPS
       - name: Deploy on VPS
