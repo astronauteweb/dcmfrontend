@@ -39,7 +39,7 @@ class BackofficeService {
     if (startDate) params.append('start_date', startDate);
     if (endDate) params.append('end_date', endDate);
     
-    const url = `${API_BASE_URL}/api/backoffice/bookings${params.toString() ? `?${params.toString()}` : ''}`;
+    const url = `${API_BASE_URL}/backoffice/bookings${params.toString() ? `?${params.toString()}` : ''}`;
     
     const response = await fetch(url, {
       method: 'GET',
@@ -57,7 +57,7 @@ class BackofficeService {
   async getBookingDetail(bookingId: number): Promise<BookingResponse> {
     const headers = await authService.getAuthHeaders();
     
-    const response = await fetch(`${API_BASE_URL}/api/backoffice/bookings/${bookingId}`, {
+    const response = await fetch(`${API_BASE_URL}/backoffice/bookings/${bookingId}`, {
       method: 'GET',
       headers,
     });
@@ -73,7 +73,7 @@ class BackofficeService {
   async updateBookingNotes(bookingId: number, notes: string): Promise<void> {
     const headers = await authService.getAuthHeaders();
     
-    const response = await fetch(`${API_BASE_URL}/api/backoffice/bookings/${bookingId}/notes`, {
+    const response = await fetch(`${API_BASE_URL}/backoffice/bookings/${bookingId}/notes`, {
       method: 'PUT',
       headers,
       body: JSON.stringify({ notes }),
@@ -91,7 +91,7 @@ class BackofficeService {
     const body: any = {};
     if (reason) body.reason = reason;
     
-    const response = await fetch(`${API_BASE_URL}/api/backoffice/bookings/${bookingId}`, {
+    const response = await fetch(`${API_BASE_URL}/backoffice/bookings/${bookingId}`, {
       method: 'DELETE',
       headers,
       body: JSON.stringify(body),
@@ -106,7 +106,7 @@ class BackofficeService {
   async getDashboardStats(): Promise<DashboardStats> {
     const headers = await authService.getAuthHeaders();
     
-    const response = await fetch(`${API_BASE_URL}/api/backoffice/dashboard/stats`, {
+    const response = await fetch(`${API_BASE_URL}/backoffice/dashboard/stats`, {
       method: 'GET',
       headers,
     });
