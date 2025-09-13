@@ -33,11 +33,10 @@ jobs:
       # 3️⃣ Deploy frontend
       - name: Deploy frontend
         run: |
-          ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=yes $VPS_USER@$VPS_IP << 'EOF'
+          ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=yes $VPS_USER@$VPS_IP << EOF
             echo "🚀 Starting frontend deployment..."
             cd $REPO_PATH
             git checkout prod
-            git reset --hard
             git pull origin prod
             bash $DEPLOY_SCRIPT
             echo "✅ Frontend deployed"
