@@ -15,10 +15,12 @@ import { BackofficeDashboard } from './pages/backoffice/Dashboard';
 import BookingsCalendar from './pages/backoffice/BookingsCalendar';
 import AvailabilityManager from './pages/backoffice/AvailabilityManager';
 import ScrollToTop from './components/ScrollToTop';
+import { GoogleAnalytics } from "./components/ui/GoogleAnalytics";
 
 function App() {
   return (
     <AuthProvider>
+      <GoogleAnalytics />
       <BrowserRouter>
         <ScrollToTop />
         <Routes>
