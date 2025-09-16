@@ -16,12 +16,30 @@ import BookingsCalendar from './pages/backoffice/BookingsCalendar';
 import AvailabilityManager from './pages/backoffice/AvailabilityManager';
 import ScrollToTop from './components/ScrollToTop';
 import { GoogleAnalytics } from "./components/ui/GoogleAnalytics";
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
+import { initGA, logPageView } from './utils/GA'; // <-- nouveau
+
+function AnalyticsTracker() {
+  const location = useLocation();
+
+  useEffect(() => {
+    initGA(); // Initialisation GA
+  }, []);
+
+  useEffect(() => {
+    logPageView(location.pathname); // Track chaque changement de route
+  }, [location.pathname]);
+
+  return null;
+}
+
 
 function App() {
   return (
     <AuthProvider>
-      <GoogleAnalytics />
       <BrowserRouter>
+        <AnalyticsTracker />
         <ScrollToTop />
         <Routes>
           {/* Public routes */}
