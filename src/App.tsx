@@ -13,6 +13,7 @@ import { BackofficeLayout } from './components/backoffice/BackofficeLayout';
 import { BackofficeLogin } from './pages/backoffice/Login';
 import { BackofficeDashboard } from './pages/backoffice/Dashboard';
 import BookingsCalendar from './pages/backoffice/BookingsCalendar';
+import AvailabilityManager from './pages/backoffice/AvailabilityManager';
 import ScrollToTop from './components/ScrollToTop';
 
 function App() {
@@ -39,7 +40,8 @@ function App() {
             </ProtectedRoute>
           }>
             <Route path="dashboard" element={<BackofficeDashboard />} />
-            <Route path="bookings" element={<BookingsCalendar />} />
+                        <Route path="bookings" element={<BookingsCalendar />} />
+            <Route path="availabilities" element={<AvailabilityManager />} />
             <Route index element={<BackofficeDashboard />} />
           </Route>
         </Routes>

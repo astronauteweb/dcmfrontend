@@ -8,7 +8,8 @@ import {
   LogOut, 
   User,
   Menu,
-  X
+  X,
+  Clock
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useState } from 'react';
@@ -29,6 +30,11 @@ const navItems: NavItem[] = [
     path: '/backoffice/bookings',
     label: 'Réservations',
     icon: <Calendar className="w-5 h-5" />
+  },
+  {
+    path: '/backoffice/availabilities',
+    label: 'Disponibilités',
+    icon: <Clock className="w-5 h-5" />
   },
   {
     path: '/backoffice/profile',
