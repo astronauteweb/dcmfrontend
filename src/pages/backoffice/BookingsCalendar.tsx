@@ -51,7 +51,9 @@ const BookingsCalendar: React.FC = () => {
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('calendar');
   const [currentWeek, setCurrentWeek] = useState(new Date());
   const [showModal, setShowModal] = useState(false);
-  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+    const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+  const [practitioners, setPractitioners] = useState<Array<{ id: number; name: string }>>([]);
+  const [selectedPractitioner, setSelectedPractitioner] = useState<string>('me');
 
   // Heures de 8h à 18h
   const timeSlots = Array.from({ length: 11 }, (_, i) => {
@@ -59,15 +61,36 @@ const BookingsCalendar: React.FC = () => {
     return `${hour.toString().padStart(2, '0')}:00`;
   });
 
+    useEffect(() => {
+    loadPractitioners();
+  }, []);
+
   useEffect(() => {
     loadBookings();
-  }, []);
+  }, [currentWeek, selectedPractitioner]);
+
+    const loadPractitioners = async () => {
+    try {
+      const data = await backofficeService.getPractitioners();
+      setPractitioners(data);
+    } catch (err) {
+      console.error('Error loading practitioners:', err);
+    }
+  };
 
   const loadBookings = async () => {
     try {
       setLoading(true);
       setError(null);
-      const data = await backofficeService.getBookings();
+            let practitionerIds: number[] = [];
+      if (selectedPractitioner === 'all') {
+        // No specific IDs needed, backend will handle 'all'
+      } else if (selectedPractitioner !== 'me') {
+        practitionerIds = [parseInt(selectedPractitioner, 10)];
+      }
+
+      const includeAll = selectedPractitioner === 'all';
+      const data = await backofficeService.getBookings(practitionerIds, undefined, undefined, includeAll);
       // Adapter les données du backend au format attendu
       const adaptedBookings = data.map((booking: any) => ({
         ...booking,
@@ -93,7 +116,6 @@ const BookingsCalendar: React.FC = () => {
 
     try {
       // TODO: Implémenter la suppression côté backend
-      console.log('Delete booking:', bookingId);
       setBookings(prev => prev.filter(b => b.id !== bookingId));
     } catch (err) {
       console.error('Error deleting booking:', err);
@@ -152,15 +174,6 @@ const BookingsCalendar: React.FC = () => {
           text: 'text-gray-800'
         };
     }
-  };
-
-  const getRoomIcon = (roomType?: string) => {
-    if (roomType === 'massage_room') {
-      return <User className="w-3 h-3" />;
-    } else if (roomType === 'spa_bath_room') {
-      return <Waves className="w-3 h-3" />;
-    }
-    return <Sparkles className="w-3 h-3" />;
   };
 
   const navigateWeek = (direction: 'prev' | 'next') => {
@@ -228,6 +241,24 @@ const BookingsCalendar: React.FC = () => {
               Calendrier
             </button>
           </div>
+
+          {/* Filtre de praticien */}
+          <div className="mt-4">
+            <label htmlFor="practitioner-filter" className="block text-sm font-medium text-gray-700">Afficher le planning de :</label>
+            <select
+              id="practitioner-filter"
+              value={selectedPractitioner}
+              onChange={(e) => setSelectedPractitioner(e.target.value)}
+              className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
+            >
+              <option value="me">Mon planning</option>
+              <option value="all">Tous les plannings</option>
+              {practitioners.map(p => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
+            </select>
+          </div>
+
         </div>
       </div>
 
@@ -302,18 +333,6 @@ const BookingsCalendar: React.FC = () => {
                             const isWaterRoom = roomType === 'spa_bath_room';
                             const colors = getBookingColors(roomType);
                             
-                            // Debug: afficher les informations de positionnement pour les premiers bookings
-                            if (booking.id <= 3) {
-                              console.log('Debug Booking:', {
-                                id: booking.id,
-                                service: booking.service?.name,
-                                serviceData: booking.service,
-                                roomType: roomType,
-                                isWaterRoom: isWaterRoom,
-                                colors: colors,
-                                fullBooking: booking
-                              });
-                            }
                             
                             return (
                               <div

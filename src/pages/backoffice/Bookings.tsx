@@ -1,38 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, Clock, User, MapPin, Phone, Mail, Trash2, CheckCircle, XCircle, ChevronLeft, ChevronRight, Grid, List, Waves, Sparkles } from 'lucide-react';
-import { format, parseISO, startOfWeek, addDays } from 'date-fns';
+import { Calendar, Clock, User, MapPin, Phone, Mail, Trash2, Eye, AlertTriangle, Search, Filter, X } from 'lucide-react';
+import { format, parseISO, startOfWeek, addDays, endOfWeek } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { backofficeService } from '../../services/backofficeService';
+import { motion } from 'framer-motion';
+import { backofficeService, BookingResponse } from '../../services/backofficeService';
 
-interface Booking {
-  id: number;
-  service_id: number;
-  service?: {
-    name: string;
-    duration_minutes: number;
-    price: number;
-    buffer_before_minutes?: number;
-    buffer_after_minutes?: number;
-  };
-  start_time: string;
-  end_time: string;
-  status: string;
-  customer_name: string;
-  customer_email: string;
-  customer_phone: string | null;
-  notes: string | null;
-  created_at: string;
-  practitioners: Array<{
-    id: number;
-    name: string;
-  }>;
-  room: {
-    id: number;
-    name: string;
-    type: string;
-    room_type?: string;
-  } | null;
-}
 
 const getStatusColor = (status: string) => {
   switch (status.toLowerCase()) {
@@ -153,27 +125,54 @@ const BookingCard: React.FC<BookingCardProps> = ({
 };
 
 export const BackofficeBookings: React.FC = () => {
-  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [bookings, setBookings] = useState<BookingResponse[]>([]);
   const [filteredBookings, setFilteredBookings] = useState<BookingResponse[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
-  const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
-  const [currentWeek, setCurrentWeek] = useState(new Date());
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [dateFilter, setDateFilter] = useState<string>('all');
+  const [selectedBooking, setSelectedBooking] = useState<BookingResponse | null>(null);
+  const [practitioners, setPractitioners] = useState<Array<{id: number, name: string}>>([]);
+  const [selectedPractitioner, setSelectedPractitioner] = useState<string>('me');
+
+  useEffect(() => {
+    loadPractitioners();
+    loadBookings();
+  }, []);
 
   useEffect(() => {
     loadBookings();
-  }, []);
+  }, [selectedPractitioner]);
 
   useEffect(() => {
     filterBookings();
   }, [bookings, searchTerm, statusFilter, dateFilter]);
 
+  const loadPractitioners = async () => {
+    try {
+      const data = await backofficeService.getPractitioners();
+      setPractitioners(data);
+    } catch (error) {
+      console.error('Failed to load practitioners:', error);
+    }
+  };
+
   const loadBookings = async (startDate?: string, endDate?: string) => {
     try {
       setIsLoading(true);
       setError(null);
-      const data = await backofficeService.getBookings(startDate, endDate);
+      
+      let practitionerIds: number[] = [];
+      let includeAll = false;
+      
+      if (selectedPractitioner === 'all') {
+        includeAll = true;
+      } else if (selectedPractitioner !== 'me') {
+        practitionerIds = [parseInt(selectedPractitioner, 10)];
+      }
+      
+      const data = await backofficeService.getBookings(practitionerIds, startDate, endDate, includeAll);
       setBookings(data);
     } catch (error) {
       console.error('Failed to load bookings:', error);
@@ -192,7 +191,7 @@ export const BackofficeBookings: React.FC = () => {
       filtered = filtered.filter(booking =>
         booking.customer_name.toLowerCase().includes(term) ||
         booking.customer_email.toLowerCase().includes(term) ||
-        booking.customer_phone.includes(term)
+        (booking.customer_phone || '').includes(term)
       );
     }
 
@@ -299,7 +298,23 @@ export const BackofficeBookings: React.FC = () => {
 
       {/* Filters */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          {/* Practitioner Filter */}
+          <div className="relative">
+            <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <select
+              value={selectedPractitioner}
+              onChange={(e) => setSelectedPractitioner(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 appearance-none"
+            >
+              <option value="me">Mon planning</option>
+              <option value="all">Tous les plannings</option>
+              {practitioners.map(p => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
+            </select>
+          </div>
+
           {/* Search */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />

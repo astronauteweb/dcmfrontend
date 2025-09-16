@@ -130,7 +130,9 @@ const Reservation: React.FC = () => {
       }
 
       // Si on arrive ici, soit pas de questionnaire, soit questionnaire validé
-      await createFinalBooking();
+      const tempBooking = await createTempBooking(data);
+      setTempBookingId(tempBooking.id);
+      await createFinalBookingWithId(tempBooking.id);
     } catch (error) {
       console.error('Erreur lors de la réservation:', error);
       const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
