@@ -32,12 +32,18 @@ export interface DashboardStats {
 }
 
 class BackofficeService {
-  async getBookings(startDate?: string, endDate?: string): Promise<BookingResponse[]> {
+    async getBookings(practitionerIds?: number[], startDate?: string, endDate?: string, includeAll?: boolean): Promise<BookingResponse[]> {
     const headers = await authService.getAuthHeaders();
     
-    const params = new URLSearchParams();
+        const params = new URLSearchParams();
     if (startDate) params.append('start_date', startDate);
     if (endDate) params.append('end_date', endDate);
+    if (practitionerIds && practitionerIds.length > 0) {
+      practitionerIds.forEach(id => params.append('practitioner_ids', id.toString()));
+    }
+    if (includeAll) {
+      params.append('include_all', 'true');
+    }
     
     const url = `${API_BASE_URL}/api/backoffice/bookings${params.toString() ? `?${params.toString()}` : ''}`;
     
@@ -117,6 +123,70 @@ class BackofficeService {
     }
 
     return response.json();
+  }
+
+  async getPractitioners(): Promise<Array<{ id: number; name: string }>> {
+    const headers = await authService.getAuthHeaders();
+    const response = await fetch(`${API_BASE_URL}/api/backoffice/practitioners`, {
+      method: 'GET',
+      headers,
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || 'Failed to fetch practitioners');
+    }
+
+    return response.json();
+  }
+
+  async createWeeklyAvailability(payload: any): Promise<any> {
+    const headers = await authService.getAuthHeaders();
+        const response = await fetch(`${API_BASE_URL}/api/slots/availability/weekly`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || 'Failed to create weekly availability');
+    }
+
+    return response.json();
+  }
+
+  async getAvailabilities(practitionerId?: number, startDate?: string, endDate?: string): Promise<any[]> {
+    const headers = await authService.getAuthHeaders();
+    const params = new URLSearchParams();
+    if (practitionerId) params.append('practitioner_id', practitionerId.toString());
+    if (startDate) params.append('start_date', startDate);
+    if (endDate) params.append('end_date', endDate);
+
+    const response = await fetch(`${API_BASE_URL}/api/backoffice/availabilities?${params.toString()}`, {
+      method: 'GET',
+      headers,
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || 'Failed to fetch availabilities');
+    }
+
+    return response.json();
+  }
+
+  async deleteAvailability(availabilityId: number): Promise<void> {
+    const headers = await authService.getAuthHeaders();
+    const response = await fetch(`${API_BASE_URL}/api/backoffice/availabilities/${availabilityId}`, {
+      method: 'DELETE',
+      headers,
+    });
+
+    if (!response.ok && response.status !== 204) {
+      const error = await response.json();
+      throw new Error(error.detail || 'Failed to delete availability');
+    }
   }
 }
 
