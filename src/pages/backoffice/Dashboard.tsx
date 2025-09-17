@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
   Calendar, 
@@ -6,9 +7,12 @@ import {
   TrendingUp, 
   AlertTriangle,
   Clock,
-  CheckCircle
+  CheckCircle,
+  Globe,
+  Server,
+  XCircle
 } from 'lucide-react';
-import { backofficeService, DashboardStats } from '../../services/backofficeService';
+import { backofficeService, DashboardStats, SystemStatus } from '../../services/backofficeService';
 
 interface StatCardProps {
   title: string;
@@ -43,9 +47,13 @@ export const BackofficeDashboard: React.FC = () => {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const [systemStatus, setSystemStatus] = useState<SystemStatus | null>(null);
+  const [systemLoading, setSystemLoading] = useState<boolean>(true);
 
   useEffect(() => {
     loadDashboardStats();
+    loadSystemStatus();
   }, []);
 
   const loadDashboardStats = async () => {
@@ -59,6 +67,19 @@ export const BackofficeDashboard: React.FC = () => {
       setError(error instanceof Error ? error.message : 'Erreur de chargement');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const loadSystemStatus = async () => {
+    try {
+      setSystemLoading(true);
+      const status = await backofficeService.getSystemStatus();
+      setSystemStatus(status);
+    } catch (e) {
+      // In case of failure, keep null; UI will show as unavailable
+      setSystemStatus(null);
+    } finally {
+      setSystemLoading(false);
     }
   };
 
@@ -156,7 +177,10 @@ export const BackofficeDashboard: React.FC = () => {
             Actions rapides
           </h3>
           <div className="space-y-3">
-            <button className="w-full flex items-center justify-between p-3 text-left bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors">
+            <button
+              onClick={() => navigate('/backoffice/bookings')}
+              className="w-full flex items-center justify-between p-3 text-left bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"
+            >
               <div className="flex items-center">
                 <Calendar className="w-5 h-5 text-gray-500 mr-3" />
                 <span className="text-sm font-medium text-gray-900">
@@ -166,11 +190,14 @@ export const BackofficeDashboard: React.FC = () => {
               <span className="text-xs text-gray-500">→</span>
             </button>
             
-            <button className="w-full flex items-center justify-between p-3 text-left bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors">
+            <button
+              onClick={() => navigate('/backoffice/availabilities')}
+              className="w-full flex items-center justify-between p-3 text-left bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"
+            >
               <div className="flex items-center">
                 <Users className="w-5 h-5 text-gray-500 mr-3" />
                 <span className="text-sm font-medium text-gray-900">
-                  Gérer mon profil
+                  Gérer les disponibilités
                 </span>
               </div>
               <span className="text-xs text-gray-500">→</span>
@@ -189,34 +216,57 @@ export const BackofficeDashboard: React.FC = () => {
             État du système
           </h3>
           <div className="space-y-3">
+            {/* Public site */}
             <div className="flex items-center justify-between">
               <div className="flex items-center">
-                <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
-                <span className="text-sm text-gray-900">Système opérationnel</span>
+                <Globe className={`w-5 h-5 mr-3 ${systemStatus?.publicSiteLive ? 'text-green-500' : 'text-red-500'}`} />
+                <span className="text-sm text-gray-900">Site public</span>
               </div>
-              <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full">
-                En ligne
-              </span>
+              {systemLoading ? (
+                <span className="text-xs text-gray-600 bg-gray-100 px-2 py-1 rounded-full">Vérification…</span>
+              ) : systemStatus?.publicSiteLive ? (
+                <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full">Accessible</span>
+              ) : (
+                <span className="text-xs text-red-600 bg-red-100 px-2 py-1 rounded-full">Indisponible</span>
+              )}
             </div>
-            
+
+            {/* API status */}
             <div className="flex items-center justify-between">
               <div className="flex items-center">
-                <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
-                <span className="text-sm text-gray-900">Réservations actives</span>
+                {systemStatus?.apiLive ? (
+                  <Server className="w-5 h-5 text-green-500 mr-3" />
+                ) : (
+                  <Server className="w-5 h-5 text-red-500 mr-3" />
+                )}
+                <span className="text-sm text-gray-900">API</span>
               </div>
-              <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full">
-                Fonctionnel
-              </span>
+              {systemLoading ? (
+                <span className="text-xs text-gray-600 bg-gray-100 px-2 py-1 rounded-full">Vérification…</span>
+              ) : systemStatus?.apiLive ? (
+                <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full">OK</span>
+              ) : (
+                <span className="text-xs text-red-600 bg-red-100 px-2 py-1 rounded-full">Hors ligne</span>
+              )}
             </div>
-            
+
+            {/* Slots availability */}
             <div className="flex items-center justify-between">
               <div className="flex items-center">
-                <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
-                <span className="text-sm text-gray-900">Notifications</span>
+                {systemStatus?.slotsAvailableToday ? (
+                  <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
+                ) : (
+                  <XCircle className="w-5 h-5 text-red-500 mr-3" />
+                )}
+                <span className="text-sm text-gray-900">Créneaux disponibles aujourd'hui</span>
               </div>
-              <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full">
-                Actives
-              </span>
+              {systemLoading ? (
+                <span className="text-xs text-gray-600 bg-gray-100 px-2 py-1 rounded-full">Vérification…</span>
+              ) : systemStatus?.slotsAvailableToday ? (
+                <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full">Oui</span>
+              ) : (
+                <span className="text-xs text-red-600 bg-red-100 px-2 py-1 rounded-full">Aucun</span>
+              )}
             </div>
           </div>
         </motion.div>

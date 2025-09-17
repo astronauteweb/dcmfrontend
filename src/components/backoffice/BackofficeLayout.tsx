@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { 
   Calendar, 
   BarChart3, 
-  Settings, 
   LogOut, 
   User,
   Menu,
@@ -36,16 +35,7 @@ const navItems: NavItem[] = [
     label: 'Disponibilités',
     icon: <Clock className="w-5 h-5" />
   },
-  {
-    path: '/backoffice/profile',
-    label: 'Profil',
-    icon: <User className="w-5 h-5" />
-  },
-  {
-    path: '/backoffice/settings',
-    label: 'Paramètres',
-    icon: <Settings className="w-5 h-5" />
-  }
+  
 ];
 
 export const BackofficeLayout: React.FC = () => {
