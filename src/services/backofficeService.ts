@@ -31,6 +31,12 @@ export interface DashboardStats {
   practitioner_name: string;
 }
 
+export interface SystemStatus {
+  apiLive: boolean;
+  slotsAvailableToday: boolean;
+  publicSiteLive: boolean;
+}
+
 class BackofficeService {
     async getBookings(practitionerIds?: number[], startDate?: string, endDate?: string, includeAll?: boolean): Promise<BookingResponse[]> {
     const headers = await authService.getAuthHeaders();
@@ -187,6 +193,68 @@ class BackofficeService {
       const error = await response.json();
       throw new Error(error.detail || 'Failed to delete availability');
     }
+  }
+
+  async getSystemStatus(): Promise<SystemStatus> {
+    const result: SystemStatus = { apiLive: false, slotsAvailableToday: false, publicSiteLive: false };
+
+    // Helper timeout for fetch using Promise.race
+    const withTimeout = async <T>(promise: Promise<T>, ms = 6000): Promise<T> => {
+      return Promise.race([
+        promise,
+        new Promise<T>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
+      ]) as Promise<T>;
+    };
+
+    // 1) Check API live
+    try {
+      const tryDocs = fetch(`${API_BASE_URL}/api/docs`, { method: 'GET' });
+      const tryServices = fetch(`${API_BASE_URL}/api/services`, { method: 'GET' });
+      let resp = await withTimeout(tryDocs);
+      if (!resp.ok) {
+        resp = await withTimeout(tryServices);
+      }
+      result.apiLive = resp.ok;
+    } catch (_) {
+      result.apiLive = false;
+    }
+
+    // 2) Check if at least one slot available today for any service
+    try {
+      // get services
+      const servicesResp = await fetch(`${API_BASE_URL}/api/services`, { method: 'GET' });
+      if (servicesResp.ok) {
+        const services: Array<{ id: number } & Record<string, unknown>> = await servicesResp.json();
+        // pick first service id if present
+        if (services.length > 0 && services[0].id) {
+          const serviceId = services[0].id;
+          const today = new Date();
+          const yyyy = today.getFullYear();
+          const mm = String(today.getMonth() + 1).padStart(2, '0');
+          const dd = String(today.getDate()).padStart(2, '0');
+          const dateStr = `${yyyy}-${mm}-${dd}`;
+          const slotsResp = await fetch(`${API_BASE_URL}/api/slots?service_id=${serviceId}&date=${dateStr}`);
+          if (slotsResp.ok) {
+            const slots: unknown[] = await slotsResp.json();
+            result.slotsAvailableToday = Array.isArray(slots) && slots.length > 0;
+          }
+        }
+      }
+    } catch (_) {
+      // ignore, keep default false
+    }
+
+    // 3) Check public site availability (best-effort, no-cors)
+    try {
+      const publicUrl = (import.meta as any)?.env?.VITE_PUBLIC_SITE_URL || 'https://douxcemoman.fr/';
+      await withTimeout(fetch(publicUrl, { mode: 'no-cors' }), 4000);
+      // If fetch resolves (even opaque), consider site reachable
+      result.publicSiteLive = true;
+    } catch (_) {
+      result.publicSiteLive = false;
+    }
+
+    return result;
   }
 }
 

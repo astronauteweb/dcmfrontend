@@ -50,6 +50,28 @@ const Reservation: React.FC = () => {
   const [giftVoucherNumber, setGiftVoucherNumber] = useState('');
   const [formData, setFormData] = useState<ReservationForm | null>(null);
 
+  // Scroll automatique vers la section pertinente lors des changements d'étape
+  React.useEffect(() => {
+    let selector: string | null = null;
+    if (currentStep === 'questionnaire-result') selector = '[data-section="questionnaire-result"]';
+    if (currentStep === 'confirmation') selector = '[data-section="confirmation"]';
+
+    if (!selector) return;
+
+    const tryScroll = () => {
+      const el = document.querySelector(selector!);
+      if (el && 'scrollIntoView' in el) {
+        (el as HTMLElement).scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+      } else {
+        // Réessayer au prochain frame si le DOM n'est pas prêt
+        requestAnimationFrame(tryScroll);
+      }
+    };
+
+    // Donner un léger délai pour s'assurer que le DOM a rendu la section
+    setTimeout(() => requestAnimationFrame(tryScroll), 50);
+  }, [currentStep]);
+
   // Fetch categories and services from API
   const { categories, loading: categoriesLoading } = useServiceCategories();
   const { services, loading: servicesLoading } = useServicesByCategory(selectedCategorySlug || '');
@@ -711,8 +733,9 @@ const Reservation: React.FC = () => {
           </div>
         )}
 
-          {/* Résultat du questionnaire */}
-          {currentStep === 'questionnaire-result' && validation && (
+        {/* Résultat du questionnaire */}
+        {currentStep === 'questionnaire-result' && validation && (
+          <div data-section="questionnaire-result" className="scroll-mt-24 md:scroll-mt-28">
             <QuestionnaireResult
               validation={validation}
               serviceName={selectedServiceData?.name}
@@ -722,7 +745,8 @@ const Reservation: React.FC = () => {
                 setFormData(null);
               }}
             />
-          )}
+          </div>
+        )}
 
           {/* Finalisation de la réservation */}
           {currentStep === 'booking' && (
@@ -755,17 +779,19 @@ const Reservation: React.FC = () => {
 
           {/* Page de confirmation */}
           {currentStep === 'confirmation' && finalBooking && (
-            <BookingConfirmation
-              booking={finalBooking}
-              onNewBooking={() => {
-                setCurrentStep('service');
-                setTempBookingId(null);
-                setFinalBooking(null);
-              }}
-              onGoHome={() => {
-                window.location.href = '/';
-              }}
-            />
+            <div data-section="confirmation" className="scroll-mt-24 md:scroll-mt-28">
+              <BookingConfirmation
+                booking={finalBooking}
+                onNewBooking={() => {
+                  setCurrentStep('service');
+                  setTempBookingId(null);
+                  setFinalBooking(null);
+                }}
+                onGoHome={() => {
+                  window.location.href = '/';
+                }}
+              />
+            </div>
           )}
       </div>
     </div>
