@@ -8,8 +8,8 @@ export const initGA = () => {
   ReactGA.initialize(GA_ID);
 };
 
-export const logPageView = (path: string) => {
+export const logPageView = (path: string, title?: string) => {
   if (!GA_ID) return;
-  ReactGA.send({ hitType: "pageview", page: path });
+  ReactGA.send({ hitType: "pageview", page: path, title });
 };
 
