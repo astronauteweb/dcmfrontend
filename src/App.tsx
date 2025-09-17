@@ -15,21 +15,33 @@ import { BackofficeDashboard } from './pages/backoffice/Dashboard';
 import BookingsCalendar from './pages/backoffice/BookingsCalendar';
 import AvailabilityManager from './pages/backoffice/AvailabilityManager';
 import ScrollToTop from './components/ScrollToTop';
-import { GoogleAnalytics } from "./components/ui/GoogleAnalytics";
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
-import { initGA, logPageView } from './utils/GA'; // <-- nouveau
+import { useLocation } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { initGA, logPageView } from './utils/GA';
 
 function AnalyticsTracker() {
   const location = useLocation();
+  const didInitRef = useRef(false);
+  const lastPathRef = useRef<string>('');
 
+  // Initialize GA once
   useEffect(() => {
-    initGA(); // Initialisation GA
+    if (!didInitRef.current) {
+      initGA();
+      didInitRef.current = true;
+    }
   }, []);
 
+  // Track SPA route changes (pathname + search), include title
   useEffect(() => {
-    logPageView(location.pathname); // Track chaque changement de route
-  }, [location.pathname]);
+    const path = location.pathname + location.search;
+    // Prevent duplicate sends in React 18 StrictMode during development
+    if (import.meta.env.DEV && lastPathRef.current === path) {
+      return;
+    }
+    lastPathRef.current = path;
+    logPageView(path, typeof document !== 'undefined' ? document.title : undefined);
+  }, [location.pathname, location.search]);
 
   return null;
 }
