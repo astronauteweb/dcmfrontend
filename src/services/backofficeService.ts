@@ -28,6 +28,17 @@ export interface DashboardStats {
   week_bookings: number;
   month_bookings: number;
   canceled_bookings: number;
+  valid_vouchers: number;
+  used_vouchers_month: number;
+  expired_vouchers_month: number;
+  upcoming_bookings: Array<{
+    id: number;
+    customer_name: string;
+    service_name: string;
+    start_time: string;
+    date: string;
+    time: string;
+  }>;
   practitioner_name: string;
 }
 

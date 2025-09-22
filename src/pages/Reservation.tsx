@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { useSearchParams } from 'react-router-dom';
 import { API_BASE_URL } from '../api';
-import { Calendar, Info, Clock, Euro, ChevronRight, Heart, AlertTriangle, Gift as GiftIcon } from 'lucide-react';
+import { Calendar, Clock, Euro, ChevronRight, Heart, Gift as GiftIcon } from 'lucide-react';
 import BookingConfirmation from '../components/booking/BookingConfirmation';
 import TimeSlotSelector from '../components/reservation/TimeSlotSelector';
 import Button from '../components/ui/Button';
@@ -11,8 +12,6 @@ import { useServiceCategories } from '../hooks/useServiceCategories';
 import { useServicesByCategory } from '../hooks/useServices';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuestionnaire, useQuestionnaireValidation } from '../hooks/useQuestionnaires';
-import { useDailyLimits } from '../hooks/useBookingConstraints';
-import { useGiftVoucher } from '../hooks/useGiftVouchers';
 import QuestionnaireForm from '../components/questionnaire/QuestionnaireForm';
 import QuestionnaireResult from '../components/questionnaire/QuestionnaireResult';
 import { giftVoucherService } from '../services/giftVoucherService';
@@ -41,6 +40,7 @@ type ReservationForm = z.infer<typeof reservationSchema>;
 type ReservationStep = 'service' | 'questionnaire' | 'questionnaire-result' | 'booking' | 'payment' | 'confirmation';
 
 const Reservation: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const [selectedCategorySlug, setSelectedCategorySlug] = useState<string | null>(null);
   const [showServices, setShowServices] = useState(false);
   const [currentStep, setCurrentStep] = useState<ReservationStep>('service');
@@ -49,6 +49,11 @@ const Reservation: React.FC = () => {
   const [useGiftVoucherFlag, setUseGiftVoucher] = useState(false);
   const [giftVoucherNumber, setGiftVoucherNumber] = useState('');
   const [formData, setFormData] = useState<ReservationForm | null>(null);
+  const [preselectedServiceId, setPreselectedServiceId] = useState<string | null>(null);
+  const [giftVoucherInfo, setGiftVoucherInfo] = useState<any>(null);
+  const [giftVoucherLoading, setGiftVoucherLoading] = useState(false);
+  const [isGiftVoucherExpanded, setIsGiftVoucherExpanded] = useState(false);
+  const [categoryUpdateKey, setCategoryUpdateKey] = useState(0);
 
   // Scroll automatique vers la section pertinente lors des changements d'étape
   React.useEffect(() => {
@@ -76,24 +81,91 @@ const Reservation: React.FC = () => {
   const { categories, loading: categoriesLoading } = useServiceCategories();
   const { services, loading: servicesLoading } = useServicesByCategory(selectedCategorySlug || '');
 
-  // Force re-render when services change
+  // Gestion des paramètres URL pour pré-sélection de service et expansion bon cadeau
   React.useEffect(() => {
-    console.log('Services updated:', services.length, 'services loaded');
-  }, [services]);
+    const serviceParam = searchParams.get('service');
+    const categoryParam = searchParams.get('category');
+    const expandGiftVoucher = searchParams.get('expand_gift_voucher');
+
+    // Déplier l'encart bon cadeau si demandé
+    if (expandGiftVoucher === 'true') {
+      setIsGiftVoucherExpanded(true);
+    }
+
+    // Si on a service + catégorie dans l'URL, appliquer immédiatement, sans attendre les catégories
+    if (serviceParam && categoryParam) {
+      setSelectedCategorySlug(categoryParam);
+      setShowServices(true);
+      setPreselectedServiceId(serviceParam);
+      return;
+    }
+
+    if (serviceParam && categories.length > 0) {
+      setSelectedCategorySlug('');
+      setShowServices(false);
+      setPreselectedServiceId(null);
+
+      const findServiceCategory = async () => {
+        let foundCategory: string | null = null;
+        let foundService: any = null;
+
+        for (const category of categories) {
+          try {
+            const categoryServices = await fetch(`${API_BASE_URL}/api/services?category=${category.slug}`).then(r => r.json());
+            const service = categoryServices.find((s: any) => s.id.toString() === serviceParam);
+            if (service) {
+              foundCategory = category.slug;
+              foundService = service;
+              break;
+            }
+          } catch (error) {
+            console.error('Error checking category:', category.slug, error);
+          }
+        }
+
+        if (foundCategory && foundService) {
+          setTimeout(() => {
+            setSelectedCategorySlug(foundCategory);
+            setShowServices(true);
+            setCategoryUpdateKey(prev => prev + 1);
+            setTimeout(() => {
+              setPreselectedServiceId(serviceParam);
+            }, 500);
+          }, 100);
+        }
+      };
+
+      findServiceCategory();
+    }
+  }, [searchParams, categories]);
+
 
   const {
     register,
     handleSubmit,
     watch,
     control,
+    setValue,
     formState: { errors, isSubmitting }
   } = useForm<ReservationForm>({
     resolver: zodResolver(reservationSchema)
   });
 
+  // Pré-sélectionner le service quand il est trouvé
+  React.useEffect(() => {
+    if (preselectedServiceId && services.length > 0 && !servicesLoading && selectedCategorySlug) {
+      const foundService = services.find(s => s.id.toString() === preselectedServiceId);
+      if (foundService) {
+        setValue('service', preselectedServiceId);
+        setTimeout(() => {
+          handleServiceSelect();
+        }, 500);
+      }
+    }
+  }, [preselectedServiceId, services, servicesLoading, selectedCategorySlug, setValue]);
+
   const selectedService = watch('service');
   const selectedServiceData = services.find(s => s.id.toString() === selectedService);
-  const selectedDate = watch('datetime');
 
   // Forcer le re-render quand un service est sélectionné
   const [forceUpdate, setForceUpdate] = React.useState(0);
@@ -106,16 +178,46 @@ const Reservation: React.FC = () => {
   // Hooks pour les nouvelles fonctionnalités
   const { questionnaire } = useQuestionnaire(selectedServiceData?.name);
   const { validation, submitQuestionnaire } = useQuestionnaireValidation();
-  const { limits: dailyLimits } = useDailyLimits(
-    selectedDate ? selectedDate.toISOString().split('T')[0] : undefined
-  );
-  const { voucher: giftVoucher } = useGiftVoucher(
-    useGiftVoucherFlag && giftVoucherNumber ? giftVoucherNumber : undefined
-  );
 
   const handleCategorySelect = (categorySlug: string) => {
     setSelectedCategorySlug(categorySlug);
     setShowServices(true);
+  };
+
+  const handleGiftVoucherCheck = async () => {
+    if (!giftVoucherNumber.trim()) return;
+    
+    setGiftVoucherLoading(true);
+    try {
+      const result = await giftVoucherService.getWithService(giftVoucherNumber);
+      
+      if (result.found && result.service && result.is_valid) {
+        // Pré-remplir le service
+        setGiftVoucherInfo(result.service);
+        
+        // Trouver la catégorie du service
+        for (const category of categories) {
+          const categoryServices = await fetch(`${API_BASE_URL}/api/services?category=${category.slug}`).then(r => r.json());
+          const foundService = categoryServices.find((s: any) => s.id === result.service!.id);
+          if (foundService) {
+            setSelectedCategorySlug(category.slug);
+            setShowServices(true);
+            setValue('service', result.service.id.toString());
+            break;
+          }
+        }
+        
+        // Activer le flag du bon cadeau
+        setUseGiftVoucher(true);
+      } else {
+        alert(result.error || 'Bon cadeau non valide');
+      }
+    } catch (error) {
+      console.error('Erreur lors de la vérification du bon cadeau:', error);
+      alert('Erreur lors de la vérification du bon cadeau');
+    } finally {
+      setGiftVoucherLoading(false);
+    }
   };
 
   const handleServiceSelect = () => {
@@ -140,6 +242,7 @@ const Reservation: React.FC = () => {
       requestAnimationFrame(scrollToDateTime);
     }, 100);
   };
+
 
   const onSubmit = async (data: ReservationForm) => {
     try {
@@ -302,12 +405,98 @@ const Reservation: React.FC = () => {
         {currentStep === 'service' && (
           <div className="max-w-4xl mx-auto">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+            
+            {/* Section Bon Cadeau */}
+            <div className="bg-gradient-to-r from-[#F7D9D9]/20 to-[#E8C5C5]/20 rounded-2xl p-6 border border-[#F7D9D9]/30 mb-8">
+              <button
+                type="button"
+                onClick={() => setIsGiftVoucherExpanded(!isGiftVoucherExpanded)}
+                className="w-full flex items-center justify-center py-2 hover:opacity-80 transition-opacity"
+              >
+                <GiftIcon className="text-[#F7D9D9] mr-3" size={24} />
+                <h3 className="font-playfair font-bold text-xl text-gray-800">
+                  Vous avez un bon cadeau ?
+                </h3>
+                <ChevronRight 
+                  className={`ml-3 text-[#F7D9D9] transition-transform duration-300 ${
+                    isGiftVoucherExpanded ? 'rotate-90' : ''
+                  }`} 
+                  size={20} 
+                />
+              </button>
+              
+              <AnimatePresence>
+                {isGiftVoucherExpanded && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="flex flex-col md:flex-row gap-4 items-center max-w-2xl mx-auto mb-4">
+                <div className="flex-1">
+                  <input
+                    type="text"
+                    value={giftVoucherNumber}
+                    onChange={(e) => setGiftVoucherNumber(e.target.value.toUpperCase())}
+                    className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                    placeholder="XXXX-XXXX-XXXX"
+                  />
+                </div>
+                <Button
+                  type="button"
+                  variant="primary"
+                  onClick={handleGiftVoucherCheck}
+                  disabled={!giftVoucherNumber.trim() || giftVoucherLoading}
+                  className="whitespace-nowrap"
+                >
+                  {giftVoucherLoading ? 'Vérification...' : 'Vérifier'}
+                </Button>
+              </div>
+              
+              {giftVoucherInfo && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mt-4 p-4 bg-green-50 border border-green-200 rounded-xl"
+                >
+                  <div className="flex items-center space-x-2 mb-2">
+                    <GiftIcon className="text-green-600" size={16} />
+                    <span className="font-semibold text-green-800">
+                      Bon cadeau valide !
+                    </span>
+                  </div>
+                  <p className="text-green-700 text-sm">
+                    Service pré-sélectionné : <strong>{giftVoucherInfo.name}</strong>
+                    {giftVoucherInfo.category_name && ` (${giftVoucherInfo.category_name})`}
+                  </p>
+                </motion.div>
+              )}
+
+                    <div className="text-center mt-4 pt-4 border-t border-[#F7D9D9]/20">
+                      <Button
+                        variant="secondary"
+                        to="/bons-cadeaux"
+                        className="inline-flex items-center text-sm"
+                      >
+                        <GiftIcon className="mr-2" size={14} />
+                        Acheter un bon cadeau
+                      </Button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
             {/* Sélection de la catégorie */}
-            <div className="space-y-4">
+            {!giftVoucherInfo && (
+              <>
+                <div className="space-y-4">
               <label className="block font-playfair font-bold text-gray-800 mb-6 text-center text-2xl">
                 Choisissez votre catégorie de soin
               </label>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div key={categoryUpdateKey} className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {categoriesLoading ? (
                   <div className="col-span-full text-center py-8">
                     <p className="text-gray-500">Chargement des catégories...</p>
@@ -326,21 +515,26 @@ const Reservation: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleCategorySelect(category.slug)}
-                      className={`w-full h-48 relative overflow-hidden rounded-2xl transition-all duration-300 group
-                        ${selectedCategorySlug === category.slug ? 'ring-4 ring-[#F7D9D9]' : 'hover:ring-2 hover:ring-[#F7D9D9]'}`}
+                      disabled={!!giftVoucherInfo}
+                      className={`w-full h-32 relative overflow-hidden rounded-xl transition-all duration-200 group border-2
+                        ${selectedCategorySlug === category.slug 
+                          ? 'bg-[#F7D9D9] text-white ring-2 ring-[#F7D9D9] shadow-lg border-[#F7D9D9]' 
+                          : 'bg-white border-gray-200 hover:border-[#F7D9D9] hover:bg-[#F7D9D9]/10'
+                        }`}
                     >
-                      <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/60" />
-                      <div className="absolute inset-0 flex flex-col justify-end p-6 text-white">
+                      <div className="absolute inset-0 flex flex-col justify-center items-center p-4">
                         <div className="flex items-center mb-2">
-                          <Heart className="text-[#F7D9D9] mr-2" size={20} />
-                          <h3 className="font-playfair font-bold text-xl">{category.name}</h3>
+                          <Heart className={`mr-2 ${selectedCategorySlug === category.slug ? 'text-white' : 'text-[#F7D9D9]'}`} size={24} />
+                          <h3 className={`font-playfair font-bold text-lg ${selectedCategorySlug === category.slug ? 'text-white' : 'text-gray-800'}`}>{category.name}</h3>
                         </div>
-                        <p className="font-nunito text-sm opacity-90">{category.description}</p>
+                        <p className={`font-nunito text-sm text-center ${selectedCategorySlug === category.slug ? 'text-white/90' : 'text-gray-600'}`}>{category.description}</p>
                         <ChevronRight 
-                          className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-300
-                            ${selectedCategorySlug === category.slug ? 'translate-x-0 opacity-100' : 'translate-x-4 opacity-0'}
-                          `} 
-                          size={24}
+                          className={`absolute right-4 top-1/2 -translate-y-1/2 transition-all duration-300 
+                            ${selectedCategorySlug === category.slug 
+                              ? 'translate-x-0 opacity-100 text-white' 
+                              : 'translate-x-2 opacity-60 text-[#F7D9D9]'
+                            }`} 
+                          size={20}
                         />
                       </div>
                     </button>
@@ -376,28 +570,30 @@ const Reservation: React.FC = () => {
                         <motion.label
                           key={service.id}
                           className={`
-                            relative border-2 rounded-xl p-6 cursor-pointer transition-all
+                            relative border-2 rounded-xl p-6 transition-all duration-200
+                            ${giftVoucherInfo ? 'cursor-not-allowed bg-gray-100' : 'cursor-pointer'}
                             ${watch('service') === service.id.toString()
-                              ? 'border-[#F7D9D9] bg-[#F7D9D9]/10'
-                              : 'border-gray-200 hover:border-[#F7D9D9]'
+                              ? 'bg-[#F7D9D9] text-white ring-2 ring-[#F7D9D9] shadow-lg border-[#F7D9D9]'
+                              : 'bg-white border-gray-200 hover:border-[#F7D9D9] hover:bg-[#F7D9D9]/10'
                             }
                           `}
-                          whileHover={{ scale: 1.02 }}
-                          whileTap={{ scale: 0.98 }}
+                          whileHover={!giftVoucherInfo ? { scale: 1.02 } : {}}
+                          whileTap={!giftVoucherInfo ? { scale: 0.98 } : {}}
                         >
                           <input
                             type="radio"
                             value={service.id.toString()}
                             {...register('service', {
                               onChange: () => {
-                                handleServiceSelect();
+                                if (!giftVoucherInfo) handleServiceSelect();
                               }
                             })}
+                            disabled={!!giftVoucherInfo}
                             className="sr-only"
                           />
                           <div className="flex flex-col h-full">
-                            <span className="font-playfair font-bold text-lg mb-2">{service.name}</span>
-                            <div className="flex items-center space-x-4 text-sm text-gray-600 mb-2">
+                            <span className={`font-playfair font-bold text-lg mb-2 ${watch('service') === service.id.toString() ? 'text-white' : 'text-gray-800'}`}>{service.name}</span>
+                            <div className={`flex items-center space-x-4 text-sm mb-2 ${watch('service') === service.id.toString() ? 'text-white/90' : 'text-gray-600'}`}>
                               <div className="flex items-center">
                                 <Clock size={16} className="mr-1" />
                                 <span>{service.duration_minutes} min</span>
@@ -413,7 +609,7 @@ const Reservation: React.FC = () => {
                                 </div>
                               )}
                             </div>
-                            <p className="text-sm text-gray-600 mb-4">{service.description}</p>
+                            <p className={`text-sm mb-4 ${watch('service') === service.id.toString() ? 'text-white/80' : 'text-gray-600'}`}>{service.description}</p>
                           </div>
                         </motion.label>
                       ))
@@ -425,6 +621,8 @@ const Reservation: React.FC = () => {
                 </motion.div>
               )}
             </AnimatePresence>
+              </>
+            )}
 
             {selectedService && (
               <motion.div
@@ -552,82 +750,6 @@ const Reservation: React.FC = () => {
                   </div>
                 )}
 
-                {/* Bon cadeau */}
-                <div className="border-t pt-6">
-                  <div className="flex items-center space-x-3 mb-4">
-                    <input
-                      type="checkbox"
-                      id="use-gift-voucher"
-                      checked={useGiftVoucherFlag}
-                      onChange={(e) => setUseGiftVoucher(e.target.checked)}
-                      className="h-4 w-4 rounded border-gray-300 text-[#F7D9D9] focus:ring-[#F7D9D9]"
-                    />
-                    <label htmlFor="use-gift-voucher" className="flex items-center font-playfair font-bold text-gray-800">
-                      <GiftIcon className="mr-2" size={20} />
-                      J'ai un bon cadeau
-                    </label>
-                  </div>
-                  
-                  {useGiftVoucherFlag && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      className="space-y-3"
-                    >
-                      <div>
-                        <label className="block font-nunito text-gray-600 mb-2">
-                          Numéro du bon cadeau
-                        </label>
-                        <input
-                          type="text"
-                          value={giftVoucherNumber}
-                          onChange={(e) => setGiftVoucherNumber(e.target.value)}
-                          className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
-                          placeholder="ABCD-EFGH-IJKL"
-                        />
-                      </div>
-                      
-                      {giftVoucher && (
-                        <div className="bg-green-50 border border-green-200 rounded-xl p-4">
-                          <div className="flex items-center space-x-2 mb-2">
-                            <GiftIcon className="text-green-600" size={16} />
-                            <span className="font-semibold text-green-800">
-                              Bon cadeau valide : {(giftVoucher.amount_cents / 100).toFixed(2)}€
-                            </span>
-                          </div>
-                          <p className="text-green-700 text-sm">
-                            Ce bon cadeau sera utilisé pour votre réservation.
-                          </p>
-                        </div>
-                      )}
-                    </motion.div>
-                  )}
-                </div>
-
-                {/* Limites quotidiennes info */}
-                {dailyLimits && selectedServiceData && (
-                  <div className="bg-orange-50 border border-orange-200 rounded-xl p-4">
-                    <div className="flex items-start space-x-3">
-                      <AlertTriangle className="text-orange-600 flex-shrink-0 mt-0.5" size={20} />
-                      <div>
-                        <h3 className="font-semibold text-orange-800 mb-1">Disponibilité limitée</h3>
-                        <div className="text-orange-700 text-sm space-y-1">
-                          {selectedServiceData.category?.slug === 'spa' && (
-                            <p>
-                              Spa bébé : {dailyLimits.spa_baby_count}/{dailyLimits.spa_baby_limit} réservations aujourd'hui
-                            </p>
-                          )}
-                          {selectedServiceData.category?.slug === 'prenatal' && (
-                            <p>
-                              Massages : {dailyLimits.massage_count}/{dailyLimits.massage_limit} réservations aujourd'hui
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
                 {/* Notes */}
                 <div>
                   <label className="block font-playfair font-bold text-gray-800 mb-2">
@@ -662,18 +784,6 @@ const Reservation: React.FC = () => {
                   <p className="text-red-500 text-sm">{errors.terms.message}</p>
                 )}
 
-                {/* Information importante */}
-                <div className="bg-[#FFF8F4] rounded-xl p-4 flex items-start space-x-3">
-                  <Info className="text-[#F7D9D9] flex-shrink-0" size={24} />
-                  <p className="font-nunito text-gray-600 text-sm">
-                    {selectedServiceData?.category?.slug === 'prenatal' && 
-                      "Un certificat médical de non contre-indication est requis pour les massages prénatals."}
-                    {(selectedServiceData?.category?.slug === 'spa' || selectedServiceData?.category?.slug === 'bebe') && 
-                      "Merci de prévoir le carnet de santé de votre enfant."}
-                    {selectedServiceData?.category?.slug === 'postnatal' && 
-                      "Un délai minimum de 6 semaines après l'accouchement est requis. En cas de césarienne, ce délai est de 8 semaines."}
-                  </p>
-                </div>
 
                 {/* Prix et durée */}
                 {selectedServiceData && (
@@ -757,7 +867,7 @@ const Reservation: React.FC = () => {
             >
               <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
                 <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-6">
-                  <Info className="text-green-600" size={32} />
+                  <Heart className="text-green-600" size={32} />
                 </div>
                 <h2 className="font-playfair text-3xl font-bold text-gray-800 mb-4">
                   Questionnaire validé !
