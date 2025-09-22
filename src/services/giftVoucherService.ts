@@ -11,8 +11,18 @@ export const giftVoucherService = {
     });
     
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || 'Erreur lors de la création du bon cadeau');
+      let detail = 'Erreur lors de la création du bon cadeau';
+      try {
+        const error = await response.json();
+        if (error && (error.detail || error.message)) {
+          detail = error.detail || error.message;
+        }
+      } catch (_) {
+        // Fallback: read text (e.g., Internal Server Error HTML/plain text)
+        const text = await response.text();
+        if (text) detail = text;
+      }
+      throw new Error(detail);
     }
     
     return response.json();
@@ -23,8 +33,17 @@ export const giftVoucherService = {
     const response = await fetch(`${API_BASE_URL}/api/gift-vouchers/${voucherNumber}`);
     
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || 'Bon cadeau non trouvé');
+      let detail = 'Bon cadeau non trouvé';
+      try {
+        const error = await response.json();
+        if (error && (error.detail || error.message)) {
+          detail = error.detail || error.message;
+        }
+      } catch (_) {
+        const text = await response.text();
+        if (text) detail = text;
+      }
+      throw new Error(detail);
     }
     
     return response.json();
@@ -47,8 +66,17 @@ export const giftVoucherService = {
     const response = await fetch(`${API_BASE_URL}/api/gift-vouchers/${voucherNumber}/with-service`);
     
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || 'Erreur lors de la récupération du bon cadeau');
+      let detail = 'Erreur lors de la récupération du bon cadeau';
+      try {
+        const error = await response.json();
+        if (error && (error.detail || error.message)) {
+          detail = error.detail || error.message;
+        }
+      } catch (_) {
+        const text = await response.text();
+        if (text) detail = text;
+      }
+      throw new Error(detail);
     }
     
     return response.json();
@@ -59,8 +87,17 @@ export const giftVoucherService = {
     const response = await fetch(`${API_BASE_URL}/api/gift-vouchers/search?email=${encodeURIComponent(email)}`);
     
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || 'Erreur lors de la recherche');
+      let detail = 'Erreur lors de la recherche';
+      try {
+        const error = await response.json();
+        if (error && (error.detail || error.message)) {
+          detail = error.detail || error.message;
+        }
+      } catch (_) {
+        const text = await response.text();
+        if (text) detail = text;
+      }
+      throw new Error(detail);
     }
     
     return response.json();
@@ -73,8 +110,17 @@ export const giftVoucherService = {
     });
     
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || 'Erreur lors de la validation');
+      let detail = 'Erreur lors de la validation';
+      try {
+        const error = await response.json();
+        if (error && (error.detail || error.message)) {
+          detail = error.detail || error.message;
+        }
+      } catch (_) {
+        const text = await response.text();
+        if (text) detail = text;
+      }
+      throw new Error(detail);
     }
     
     return response.json();
@@ -89,8 +135,17 @@ export const giftVoucherService = {
     });
     
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || 'Erreur lors de l\'utilisation du bon');
+      let detail = "Erreur lors de l'utilisation du bon";
+      try {
+        const error = await response.json();
+        if (error && (error.detail || error.message)) {
+          detail = error.detail || error.message;
+        }
+      } catch (_) {
+        const text = await response.text();
+        if (text) detail = text;
+      }
+      throw new Error(detail);
     }
     
     return response.json();
@@ -101,8 +156,17 @@ export const giftVoucherService = {
     const response = await fetch(`${API_BASE_URL}/api/gift-vouchers/stats`);
     
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || 'Erreur lors de la récupération des statistiques');
+      let detail = 'Erreur lors de la récupération des statistiques';
+      try {
+        const error = await response.json();
+        if (error && (error.detail || error.message)) {
+          detail = error.detail || error.message;
+        }
+      } catch (_) {
+        const text = await response.text();
+        if (text) detail = text;
+      }
+      throw new Error(detail);
     }
     
     return response.json();
