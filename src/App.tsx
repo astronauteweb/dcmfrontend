@@ -7,6 +7,7 @@ import Reservation from './pages/Reservation';
 import Contact from './pages/Contact';
 import Legal from './pages/Legal';
 import GiftVouchers from './pages/GiftVouchers';
+import Faq from './pages/Faq';
 import ProjectTracker from './utils/ProjectTracker';
 import { AuthProvider } from './contexts/AuthContext';
 import { ProtectedRoute } from './components/backoffice/ProtectedRoute';
@@ -62,6 +63,7 @@ function App() {
             <Route path="a-propos" element={<About />} />
             <Route path="reservation" element={<Reservation />} />
             <Route path="bons-cadeaux" element={<GiftVouchers />} />
+            <Route path="faq" element={<Faq />} />
             <Route path="contact" element={<Contact />} />
             <Route path="mentions-legales" element={<Legal />} />
           </Route>
