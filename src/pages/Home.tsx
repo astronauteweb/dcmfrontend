@@ -147,9 +147,12 @@ const Home: React.FC = () => {
                   Réservez dès maintenant votre séance et laissez-vous porter par nos soins experts. 
                   Votre bien-être et celui de votre bébé sont notre priorité.
                 </p>
-                <div>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <Button variant="primary" size="lg" to="/reservation">
                     Prendre rendez-vous
+                  </Button>
+                  <Button variant="secondary" size="lg" to="/bons-cadeaux">
+                    Offrir un bon cadeau
                   </Button>
                 </div>
               </div>

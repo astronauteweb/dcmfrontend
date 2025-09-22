@@ -139,7 +139,7 @@ const TimeSlotSelector: React.FC<TimeSlotSelectorProps> = ({
                 <div className="text-xs uppercase tracking-wide mb-1">
                   {format(day, 'EEE', { locale: fr })}
                 </div>
-                <div className={`text-lg font-bold ${isToday ? 'text-[#F7D9D9]' : ''}`}>
+                <div className={`text-lg font-bold ${isToday && !isSelected ? 'text-[#F7D9D9]' : ''}`}>
                   {format(day, 'd')}
                 </div>
               </motion.button>

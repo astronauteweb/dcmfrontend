@@ -4,7 +4,7 @@ import { GiftVoucher, CreateGiftVoucherRequest, GiftVoucherStats } from '../type
 export const giftVoucherService = {
   // Créer un bon cadeau
   async create(data: CreateGiftVoucherRequest): Promise<GiftVoucher> {
-    const response = await fetch(`${API_BASE_URL}/api/gift-vouchers/`, {
+    const response = await fetch(`${API_BASE_URL}/api/gift-vouchers`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
@@ -25,6 +25,30 @@ export const giftVoucherService = {
     if (!response.ok) {
       const error = await response.json();
       throw new Error(error.detail || 'Bon cadeau non trouvé');
+    }
+    
+    return response.json();
+  },
+
+  // Récupérer un bon cadeau avec les informations du service
+  async getWithService(voucherNumber: string): Promise<{
+    found: boolean;
+    error?: string;
+    voucher?: GiftVoucher;
+    service?: {
+      id: number;
+      name: string;
+      price?: number;
+      duration_minutes: number;
+      category_name?: string;
+    };
+    is_valid: boolean;
+  }> {
+    const response = await fetch(`${API_BASE_URL}/api/gift-vouchers/${voucherNumber}/with-service`);
+    
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || 'Erreur lors de la récupération du bon cadeau');
     }
     
     return response.json();
