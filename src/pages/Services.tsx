@@ -168,7 +168,7 @@ const Services: React.FC = () => {
                       <Button 
                         variant="primary" 
                         size="sm" 
-                        to={`/reservation?service=${service.id}`}
+                        to={`/reservation?service=${service.id}&category=${category.slug}`}
                         className="w-full"
                       >
                         Réserver

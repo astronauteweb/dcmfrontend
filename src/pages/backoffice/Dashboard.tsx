@@ -10,7 +10,10 @@ import {
   CheckCircle,
   Globe,
   Server,
-  XCircle
+  XCircle,
+  Gift,
+  CreditCard,
+  CalendarDays
 } from 'lucide-react';
 import { backofficeService, DashboardStats, SystemStatus } from '../../services/backofficeService';
 
@@ -129,44 +132,116 @@ export const BackofficeDashboard: React.FC = () => {
         </p>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <StatCard
-          title="Aujourd'hui"
-          value={stats?.today_bookings || 0}
-          icon={<Clock className="w-6 h-6 text-white" />}
-          color="bg-gradient-to-r from-blue-500 to-blue-600"
-          trend="Réservations du jour"
-        />
-        
-        <StatCard
-          title="Cette semaine"
-          value={stats?.week_bookings || 0}
-          icon={<Calendar className="w-6 h-6 text-white" />}
-          color="bg-gradient-to-r from-green-500 to-green-600"
-          trend="Réservations hebdomadaires"
-        />
-        
-        <StatCard
-          title="Ce mois"
-          value={stats?.month_bookings || 0}
-          icon={<TrendingUp className="w-6 h-6 text-white" />}
-          color="bg-gradient-to-r from-purple-500 to-purple-600"
-          trend="Réservations mensuelles"
-        />
-        
-        <StatCard
-          title="Annulations"
-          value={stats?.canceled_bookings || 0}
-          icon={<AlertTriangle className="w-6 h-6 text-white" />}
-          color="bg-gradient-to-r from-red-500 to-red-600"
-          trend="Ce mois"
-        />
+      {/* Stats Grid - Réservations */}
+      <div className="mb-6">
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">Réservations</h2>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard
+            title="Aujourd'hui"
+            value={stats?.today_bookings || 0}
+            icon={<Clock className="w-6 h-6 text-white" />}
+            color="bg-gradient-to-r from-blue-500 to-blue-600"
+            trend="Réservations du jour"
+          />
+          
+          <StatCard
+            title="Cette semaine"
+            value={stats?.week_bookings || 0}
+            icon={<Calendar className="w-6 h-6 text-white" />}
+            color="bg-gradient-to-r from-green-500 to-green-600"
+            trend="Réservations hebdomadaires"
+          />
+          
+          <StatCard
+            title="Ce mois"
+            value={stats?.month_bookings || 0}
+            icon={<TrendingUp className="w-6 h-6 text-white" />}
+            color="bg-gradient-to-r from-purple-500 to-purple-600"
+            trend="Réservations mensuelles"
+          />
+          
+          <StatCard
+            title="Annulations"
+            value={stats?.canceled_bookings || 0}
+            icon={<AlertTriangle className="w-6 h-6 text-white" />}
+            color="bg-gradient-to-r from-red-500 to-red-600"
+            trend="Ce mois"
+          />
+        </div>
       </div>
 
-      {/* Quick Actions */}
+      {/* Stats Grid - Bons Cadeaux */}
+      <div className="mb-8">
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">Bons Cadeaux</h2>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <StatCard
+            title="En attente de RDV"
+            value={stats?.valid_vouchers || 0}
+            icon={<Gift className="w-6 h-6 text-white" />}
+            color="bg-gradient-to-r from-orange-500 to-orange-600"
+            trend="Bons cadeaux valides"
+          />
+          
+          <StatCard
+            title="Utilisés ce mois"
+            value={stats?.used_vouchers_month || 0}
+            icon={<CreditCard className="w-6 h-6 text-white" />}
+            color="bg-gradient-to-r from-emerald-500 to-emerald-600"
+            trend="Bons cadeaux convertis"
+          />
+          
+          <StatCard
+            title="Expirés ce mois"
+            value={stats?.expired_vouchers_month || 0}
+            icon={<AlertTriangle className="w-6 h-6 text-white" />}
+            color="bg-gradient-to-r from-gray-500 to-gray-600"
+            trend="Bons cadeaux perdus"
+          />
+        </div>
+      </div>
+
+      {/* Quick Actions and Upcoming Bookings */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Recent Activity */}
+        {/* Upcoming Bookings */}
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.2 }}
+          className="bg-white rounded-xl shadow-sm border border-gray-200 p-6"
+        >
+          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+            <CalendarDays className="w-5 h-5 mr-2" />
+            Prochaines réservations
+          </h3>
+          {stats?.upcoming_bookings && stats.upcoming_bookings.length > 0 ? (
+            <div className="space-y-3">
+              {stats.upcoming_bookings.map((booking) => (
+                <div key={booking.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-gray-900">
+                        {booking.customer_name}
+                      </span>
+                      <span className="text-xs text-gray-500">
+                        {booking.date} à {booking.time}
+                      </span>
+                    </div>
+                    <p className="text-xs text-gray-600 mt-1">
+                      {booking.service_name}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-4">
+              <Calendar className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+              <p className="text-sm text-gray-500">Aucune réservation à venir</p>
+            </div>
+          )}
+        </motion.div>
+
+        {/* Quick Actions */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}

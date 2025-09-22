@@ -6,16 +6,20 @@ export const navItems: NavItem[] = [
     path: '/'
   },
   {
-    label: 'Services',
-    path: '/services'
-  },
-  {
     label: 'À Propos',
     path: '/a-propos'
   },
   {
+    label: 'Services',
+    path: '/services'
+  },
+  {
     label: 'Réservation',
     path: '/reservation'
+  },
+  {
+    label: 'Bons Cadeaux',
+    path: '/bons-cadeaux'
   },
   {
     label: 'Contact',

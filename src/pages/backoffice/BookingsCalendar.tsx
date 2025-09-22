@@ -13,6 +13,7 @@ import {
   X
 } from 'lucide-react';
 import { backofficeService } from '../../services/backofficeService';
+import { useAuth } from '../../contexts/AuthContext';
 
 interface Booking {
   id: number;
@@ -51,9 +52,11 @@ const BookingsCalendar: React.FC = () => {
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('calendar');
   const [currentWeek, setCurrentWeek] = useState(new Date());
   const [showModal, setShowModal] = useState(false);
-    const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const [practitioners, setPractitioners] = useState<Array<{ id: number; name: string }>>([]);
   const [selectedPractitioner, setSelectedPractitioner] = useState<string>('me');
+  const { user } = useAuth();
+  const myPractitionerId = user?.practitioner?.id;
 
   // Heures de 8h à 18h
   const timeSlots = Array.from({ length: 11 }, (_, i) => {
@@ -332,6 +335,7 @@ const BookingsCalendar: React.FC = () => {
                             // Détecter le type de salle selon les enum du backend
                             const isWaterRoom = roomType === 'spa_bath_room';
                             const colors = getBookingColors(roomType);
+                            const isMine = selectedPractitioner === 'all' && myPractitionerId && booking.practitioners?.some(p => p.id === myPractitionerId);
                             
                             
                             return (
@@ -340,11 +344,11 @@ const BookingsCalendar: React.FC = () => {
                                 onClick={() => openModal(booking)}
                                 className={`absolute top-1 cursor-pointer rounded-md p-2 shadow-sm hover:shadow-md transition-all duration-200 ${
                                   colors.bg
-                                } ${colors.border} border`}
+                                } ${colors.border} border ${isMine ? 'ring-2 ring-pink-500 ring-offset-1' : ''}`}
                                 style={{
                                   left: isWaterRoom ? '50%' : '2px',
                                   width: 'calc(50% - 4px)',
-                                  zIndex: 10
+                                  zIndex: isMine ? 20 : 10
                                 }}
                               >
                                 <div className={`text-xs font-medium ${colors.text} truncate`}>
@@ -358,6 +362,11 @@ const BookingsCalendar: React.FC = () => {
                                 <div className="text-xs text-gray-500">
                                   {format(parseISO(booking.start_time), 'HH:mm')}
                                 </div>
+                                {isMine && (
+                                  <div className="absolute -top-2 -right-2 bg-pink-500 text-white text-[10px] px-1 py-0.5 rounded">
+                                    Moi
+                                  </div>
+                                )}
                               </div>
                             );
                           }
@@ -380,8 +389,10 @@ const BookingsCalendar: React.FC = () => {
               Aucune réservation trouvée
             </div>
           ) : (
-            bookings.map((booking) => (
-              <div key={booking.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            bookings.map((booking) => {
+              const isMine = selectedPractitioner === 'all' && myPractitionerId && booking.practitioners?.some(p => p.id === myPractitionerId);
+              return (
+              <div key={booking.id} className={`rounded-lg shadow-sm border p-6 ${isMine ? 'border-pink-300 ring-1 ring-pink-200 bg-pink-50' : 'bg-white border-gray-200'}`}>
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center space-x-3 mb-3">
@@ -395,6 +406,11 @@ const BookingsCalendar: React.FC = () => {
                       }`}>
                         {booking.status}
                       </span>
+                      {isMine && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pink-100 text-pink-700">
+                          Moi
+                        </span>
+                      )}
                     </div>
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-600">
@@ -449,7 +465,8 @@ const BookingsCalendar: React.FC = () => {
                   </div>
                 </div>
               </div>
-            ))
+            );
+            })
           )}
         </div>
       )}
