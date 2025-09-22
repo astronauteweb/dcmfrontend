@@ -52,6 +52,7 @@ const Reservation: React.FC = () => {
   const [preselectedServiceId, setPreselectedServiceId] = useState<string | null>(null);
   const [giftVoucherInfo, setGiftVoucherInfo] = useState<any>(null);
   const [giftVoucherLoading, setGiftVoucherLoading] = useState(false);
+  const [giftVoucherError, setGiftVoucherError] = useState<string | null>(null);
   const [isGiftVoucherExpanded, setIsGiftVoucherExpanded] = useState(false);
   const [categoryUpdateKey, setCategoryUpdateKey] = useState(0);
 
@@ -188,6 +189,9 @@ const Reservation: React.FC = () => {
     if (!giftVoucherNumber.trim()) return;
     
     setGiftVoucherLoading(true);
+    setGiftVoucherError(null);
+    setGiftVoucherInfo(null);
+
     try {
       const result = await giftVoucherService.getWithService(giftVoucherNumber);
       
@@ -210,11 +214,12 @@ const Reservation: React.FC = () => {
         // Activer le flag du bon cadeau
         setUseGiftVoucher(true);
       } else {
-        alert(result.error || 'Bon cadeau non valide');
+        setGiftVoucherError(result.error || 'Bon cadeau non valide ou expiré.');
       }
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Une erreur inconnue est survenue.';
+      setGiftVoucherError(errorMessage);
       console.error('Erreur lors de la vérification du bon cadeau:', error);
-      alert('Erreur lors de la vérification du bon cadeau');
     } finally {
       setGiftVoucherLoading(false);
     }
@@ -281,7 +286,7 @@ const Reservation: React.FC = () => {
       customer_email: data.email,
       customer_phone: data.phone,
       notes: data.notes || '',
-      gift_voucher_number: data.gift_voucher_number || undefined
+      voucher_number: giftVoucherNumber || undefined
     };
     
     const response = await fetch(`${API_BASE_URL}/api/bookings`, {
@@ -454,6 +459,16 @@ const Reservation: React.FC = () => {
                   {giftVoucherLoading ? 'Vérification...' : 'Vérifier'}
                 </Button>
               </div>
+              
+              {giftVoucherError && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mt-4 p-4 bg-red-50 border border-red-200 rounded-xl text-center"
+                >
+                  <p className="text-red-700 text-sm font-semibold">{giftVoucherError}</p>
+                </motion.div>
+              )}
               
               {giftVoucherInfo && (
                 <motion.div

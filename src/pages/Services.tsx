@@ -181,40 +181,17 @@ const Services: React.FC = () => {
           );
         })}
 
-        {/* FAQ Section */}
-        <div className="bg-[#FFF8F4] rounded-2xl p-8 md:p-12 mt-16">
-          <h2 className="font-playfair text-2xl md:text-3xl font-bold text-gray-800 mb-8 text-center">
-            Questions Fréquentes
+        {/* Call to action FAQ */}
+        <div className="bg-[#FFF8F4] rounded-2xl p-8 md:p-12 mt-20 text-center">
+          <h2 className="font-playfair text-2xl md:text-3xl font-bold text-gray-800 mb-4">
+            Vous avez des questions ?
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {[
-              {
-                question: "À partir de quel mois de grossesse puis-je commencer les massages ?",
-                answer: "Les massages prénatals peuvent commencer à partir du 4ème mois de grossesse, après accord de votre sage-femme ou médecin."
-              },
-              {
-                question: "Quel est l'âge idéal pour le spa bébé ?",
-                answer: "Le spa bébé est adapté dès la naissance jusqu'à 9 mois, avec des protocoles spécifiques selon l'âge de votre bébé."
-              },
-              {
-                question: "Les séances sont-elles remboursées ?",
-                answer: "Certaines mutuelles peuvent prendre en charge une partie des soins. N'hésitez pas à vous renseigner auprès de votre assurance."
-              },
-              {
-                question: "Comment se déroule la première consultation ?",
-                answer: "La première consultation comprend un entretien approfondi pour comprendre vos besoins et adapter nos soins en conséquence."
-              }
-            ].map((faq, index) => (
-              <div key={index} className="bg-white p-6 rounded-xl shadow-soft">
-                <h3 className="font-playfair font-bold text-gray-800 mb-3">
-                  {faq.question}
-                </h3>
-                <p className="font-nunito text-gray-600">
-                  {faq.answer}
-                </p>
-              </div>
-            ))}
-          </div>
+          <p className="font-nunito text-gray-600 max-w-xl mx-auto mb-8">
+            Consultez notre page FAQ pour trouver des réponses détaillées sur nos services, les contre-indications et les informations pratiques.
+          </p>
+          <Button to="/faq" variant="primary" size="lg">
+            Consulter la FAQ
+          </Button>
         </div>
       </div>
     </div>
