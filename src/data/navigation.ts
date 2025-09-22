@@ -22,6 +22,10 @@ export const navItems: NavItem[] = [
     path: '/bons-cadeaux'
   },
   {
+    label: 'FAQ',
+    path: '/faq'
+  },
+  {
     label: 'Contact',
     path: '/contact'
   }
