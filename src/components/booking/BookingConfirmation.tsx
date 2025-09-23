@@ -213,7 +213,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
           
           <div className="space-y-2 text-blue-700 text-sm">
             <p>• Merci d'arriver 10 minutes avant votre rendez-vous</p>
-            <p>• En cas d'empêchement, prévenez-nous au moins 24h à l'avance</p>
+            <p>• En cas d'empêchement, prévenez-nous au moins 48h à l'avance</p>
             {booking.customer_email && (
               <p>• Un email de confirmation vous a été envoyé à {booking.customer_email}</p>
             )}
