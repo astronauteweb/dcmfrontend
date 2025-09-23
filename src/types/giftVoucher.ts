@@ -3,6 +3,8 @@ export interface GiftVoucher {
   voucher_number: string;
   amount_cents: number;
   status: 'pending' | 'paid' | 'validated' | 'used' | 'expired';
+  payment_status?: 'pending' | 'paid' | 'failed';
+  stripe_payment_intent_id?: string;
   purchaser_name: string;
   purchaser_email: string;
   recipient_name?: string;

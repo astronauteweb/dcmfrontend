@@ -28,6 +28,51 @@ export const giftVoucherService = {
     return response.json();
   },
 
+  // Marquer un bon cadeau comme payé
+  async markPaid(voucherId: number, stripePaymentIntentId: string): Promise<{ success: boolean; voucher_id: number; payment_status: string; stripe_payment_intent_id: string; }> {
+    const url = new URL(`${API_BASE_URL}/api/gift-vouchers/${voucherId}/mark-paid`);
+    url.searchParams.set('stripe_payment_intent_id', stripePaymentIntentId);
+
+    const response = await fetch(url.toString(), {
+      method: 'PUT',
+    });
+
+    if (!response.ok) {
+      let detail = 'Erreur lors de la confirmation du paiement du bon cadeau';
+      try {
+        const error = await response.json();
+        if (error && (error.detail || error.message)) {
+          detail = error.detail || error.message;
+        }
+      } catch (_) {
+        const text = await response.text();
+        if (text) detail = text;
+      }
+      throw new Error(detail);
+    }
+
+    return response.json();
+  },
+
+  // Récupérer un bon cadeau par ID
+  async getById(voucherId: number): Promise<GiftVoucher> {
+    const response = await fetch(`${API_BASE_URL}/api/gift-vouchers/by-id/${voucherId}`);
+    if (!response.ok) {
+      let detail = 'Bon cadeau non trouvé';
+      try {
+        const error = await response.json();
+        if (error && (error.detail || error.message)) {
+          detail = error.detail || error.message;
+        }
+      } catch (_) {
+        const text = await response.text();
+        if (text) detail = text;
+      }
+      throw new Error(detail);
+    }
+    return response.json();
+  },
+
   // Récupérer un bon cadeau par numéro
   async getByNumber(voucherNumber: string): Promise<GiftVoucher> {
     const response = await fetch(`${API_BASE_URL}/api/gift-vouchers/${voucherNumber}`);

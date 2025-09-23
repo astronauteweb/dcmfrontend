@@ -8,7 +8,8 @@ import {
   User,
   Menu,
   X,
-  Clock
+  Clock,
+  CreditCard
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useState } from 'react';
@@ -34,6 +35,11 @@ const navItems: NavItem[] = [
     path: '/backoffice/availabilities',
     label: 'Disponibilités',
     icon: <Clock className="w-5 h-5" />
+  },
+  {
+    path: '/backoffice/payments',
+    label: 'Paiements',
+    icon: <CreditCard className="w-5 h-5" />
   },
   
 ];

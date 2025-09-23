@@ -156,12 +156,6 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
           <p className="text-neutral-body text-lg mb-2">
             Votre rendez-vous a été enregistré avec succès
           </p>
-          
-          <div className="inline-flex items-center px-4 py-2 bg-accent-rose rounded-full">
-            <span className="text-brand font-semibold">
-              Réservation n° {booking.id}
-            </span>
-          </div>
         </div>
 
         {/* Détails de la réservation */}
