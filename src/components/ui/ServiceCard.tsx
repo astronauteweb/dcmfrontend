@@ -17,12 +17,12 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
         />
       </div>
       <div className="p-6">
-        <h3 className="text-xl font-playfair font-bold text-gray-800 mb-2">{service.title}</h3>
-        <p className="text-gray-600 mb-4 font-nunito">{service.description}</p>
+        <h3 className="text-xl font-playfair font-bold text-neutral-ink mb-2">{service.title}</h3>
+        <p className="text-neutral-body mb-4 font-nunito">{service.description}</p>
         <ul className="mb-4 space-y-1">
           {service.benefits.slice(0, 2).map((benefit, index) => (
-            <li key={index} className="text-sm text-gray-600 font-nunito flex items-start">
-              <span className="text-[#D7E5D1] mr-2">•</span>
+            <li key={index} className="text-sm text-neutral-body font-nunito flex items-start">
+              <span className="text-accent-sage mr-2">•</span>
               {benefit}
             </li>
           ))}

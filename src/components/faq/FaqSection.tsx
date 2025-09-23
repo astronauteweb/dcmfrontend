@@ -9,15 +9,15 @@ type Props = {
 
 const AccordionItem: React.FC<{ q: string; a: string; isOpen: boolean; onClick: () => void }> = ({ q, a, isOpen, onClick }) => {
   return (
-    <div className="border-b border-gray-200 py-6">
+    <div className="border-b border-neutral-line py-6">
       <button
         onClick={onClick}
         className="w-full flex justify-between items-start text-left gap-4"
         aria-expanded={isOpen}
       >
-        <h3 className="font-playfair font-semibold text-gray-800 text-xl flex-1">{q}</h3>
+        <h3 className="font-playfair font-semibold text-neutral-ink text-xl flex-1">{q}</h3>
         <motion.div
-          className="mt-1 text-[#E8C5C5]"
+          className="mt-1 text-accent-sage"
           animate={{ rotate: isOpen ? 180 : 0 }}
           transition={{ duration: 0.3 }}
         >
@@ -33,7 +33,7 @@ const AccordionItem: React.FC<{ q: string; a: string; isOpen: boolean; onClick: 
             transition={{ duration: 0.3, ease: 'easeInOut' }}
             className="overflow-hidden"
           >
-            <div className="font-nunito text-gray-600 whitespace-pre-wrap pr-8">{a}</div>
+            <div className="font-nunito text-neutral-body whitespace-pre-wrap pr-8">{a}</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -50,7 +50,7 @@ export const FaqSection: React.FC<Props> = ({ category }) => {
 
   return (
     <section id={category.id} className="mb-16">
-      <h2 className="font-playfair text-3xl md:text-4xl font-bold text-gray-800 mb-4 text-center">
+      <h2 className="font-playfair text-3xl md:text-4xl font-bold text-neutral-ink mb-4 text-center">
         {category.title}
       </h2>
       

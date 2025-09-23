@@ -34,7 +34,7 @@ const Navbar: React.FC = () => {
   return (
     <nav 
       className={`fixed w-full z-50 transition-all duration-300 ${
-        isScrolled ? 'bg-white/95 shadow-md py-2' : 'bg-transparent py-4'
+        isScrolled ? 'bg-neutral-offwhite/95 shadow-md py-2' : 'bg-transparent py-4'
       }`}
     >
       <div className="container mx-auto px-4">
@@ -42,9 +42,9 @@ const Navbar: React.FC = () => {
           {/* Logo */}
           <Link 
             to="/" 
-            className="flex items-center text-gray-800 font-playfair text-xl font-bold"
+            className="flex items-center text-neutral-ink font-playfair text-xl font-bold"
           >
-            <Heart className="text-[#F7D9D9] mr-2" size={24} />
+            <Heart className="text-accent-sage mr-2" size={24} />
             <span>Doux ce Moman</span>
           </Link>
           
@@ -56,8 +56,8 @@ const Navbar: React.FC = () => {
                 to={item.path}
                 className={`font-nunito transition-colors duration-300 ${
                   location.pathname === item.path
-                    ? 'text-[#F7D9D9] font-semibold'
-                    : 'text-gray-600 hover:text-[#F7D9D9]'
+                    ? 'text-brand font-semibold'
+                    : 'text-neutral-body hover:text-brand'
                 }`}
               >
                 {item.label}
@@ -70,7 +70,7 @@ const Navbar: React.FC = () => {
           
           {/* Mobile menu button */}
           <button 
-            className="md:hidden text-gray-700 focus:outline-none" 
+            className="md:hidden text-neutral-ink focus:outline-none" 
             onClick={() => setIsOpen(!isOpen)}
           >
             {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -80,7 +80,7 @@ const Navbar: React.FC = () => {
       
       {/* Mobile menu */}
       <div 
-        className={`md:hidden absolute top-full left-0 right-0 bg-white shadow-md transition-all duration-300 overflow-hidden ${
+        className={`md:hidden absolute top-full left-0 right-0 bg-neutral-offwhite shadow-md transition-all duration-300 overflow-hidden ${
           isOpen ? 'max-h-96' : 'max-h-0'
         }`}
       >
@@ -92,8 +92,8 @@ const Navbar: React.FC = () => {
                 to={item.path}
                 className={`font-nunito transition-colors duration-300 block py-2 ${
                   location.pathname === item.path
-                    ? 'text-[#F7D9D9] font-semibold'
-                    : 'text-gray-600'
+                    ? 'text-brand font-semibold'
+                    : 'text-neutral-body'
                 }`}
               >
                 {item.label}
