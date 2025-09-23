@@ -73,13 +73,13 @@ const GiftVoucherForm: React.FC<GiftVoucherFormProps> = ({ onSuccess, onCancel }
     >
       <div className="bg-white rounded-2xl shadow-lg p-8">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-[#F7D9D9] rounded-full mb-4">
-            <Gift className="text-[#D4A574]" size={32} />
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-brand rounded-full mb-4">
+            <Gift className="text-neutral-offwhite" size={32} />
           </div>
-          <h2 className="font-playfair text-3xl font-bold text-gray-800 mb-2">
+          <h2 className="font-playfair text-3xl font-bold text-neutral-ink mb-2">
             Créer un Bon Cadeau
           </h2>
-          <p className="text-gray-600">
+          <p className="text-neutral-body">
             Offrez un moment de bien-être à vos proches
           </p>
         </div>
@@ -87,7 +87,7 @@ const GiftVoucherForm: React.FC<GiftVoucherFormProps> = ({ onSuccess, onCancel }
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* Montant */}
           <div>
-            <label className="block font-playfair font-bold text-gray-800 mb-4">
+            <label className="block font-playfair font-bold text-neutral-ink mb-4">
               Montant du bon cadeau
             </label>
             
@@ -103,8 +103,8 @@ const GiftVoucherForm: React.FC<GiftVoucherFormProps> = ({ onSuccess, onCancel }
                   }}
                   className={`p-3 rounded-xl border-2 transition-all font-nunito font-semibold
                     ${selectedAmount === amount * 100
-                      ? 'border-[#F7D9D9] bg-[#F7D9D9]/10 text-[#D4A574]'
-                      : 'border-gray-200 hover:border-[#F7D9D9] text-gray-600'
+                      ? 'border-brand bg-brand/10 text-brand-dark'
+                      : 'border-neutral-line hover:border-brand text-neutral-body'
                     }`}
                 >
                   {amount}€
@@ -119,9 +119,9 @@ const GiftVoucherForm: React.FC<GiftVoucherFormProps> = ({ onSuccess, onCancel }
                 id="custom-amount"
                 checked={customAmount}
                 onChange={(e) => setCustomAmount(e.target.checked)}
-                className="rounded border-gray-300 text-[#F7D9D9] focus:ring-[#F7D9D9]"
+                className="rounded border-neutral-line text-brand focus:ring-brand"
               />
-              <label htmlFor="custom-amount" className="font-nunito text-gray-600">
+              <label htmlFor="custom-amount" className="font-nunito text-neutral-body">
                 Montant personnalisé
               </label>
             </div>
@@ -136,10 +136,10 @@ const GiftVoucherForm: React.FC<GiftVoucherFormProps> = ({ onSuccess, onCancel }
                   {...register('amount_cents', { 
                     setValueAs: (value) => parseInt(value) * 100 
                   })}
-                  className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none pr-8"
+                  className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none pr-8"
                   placeholder="Montant en euros"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">€</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-body">€</span>
               </div>
             )}
             
@@ -151,14 +151,14 @@ const GiftVoucherForm: React.FC<GiftVoucherFormProps> = ({ onSuccess, onCancel }
           {/* Informations acheteur */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block font-playfair font-bold text-gray-800 mb-2">
+              <label className="block font-playfair font-bold text-neutral-ink mb-2">
                 <User className="inline mr-2" size={18} />
                 Votre nom
               </label>
               <input
                 type="text"
                 {...register('purchaser_name')}
-                className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                 placeholder="Votre nom complet"
               />
               {errors.purchaser_name && (
@@ -167,14 +167,14 @@ const GiftVoucherForm: React.FC<GiftVoucherFormProps> = ({ onSuccess, onCancel }
             </div>
 
             <div>
-              <label className="block font-playfair font-bold text-gray-800 mb-2">
+              <label className="block font-playfair font-bold text-neutral-ink mb-2">
                 <Mail className="inline mr-2" size={18} />
                 Votre email
               </label>
               <input
                 type="email"
                 {...register('purchaser_email')}
-                className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                 placeholder="votre@email.com"
               />
               {errors.purchaser_email && (
@@ -185,31 +185,31 @@ const GiftVoucherForm: React.FC<GiftVoucherFormProps> = ({ onSuccess, onCancel }
 
           {/* Informations bénéficiaire (optionnel) */}
           <div className="border-t pt-6">
-            <h3 className="font-playfair font-bold text-gray-800 mb-4">
+            <h3 className="font-playfair font-bold text-neutral-ink mb-4">
               Bénéficiaire du bon cadeau (optionnel)
             </h3>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block font-nunito text-gray-600 mb-2">
+                <label className="block font-nunito text-neutral-body mb-2">
                   Nom du bénéficiaire
                 </label>
                 <input
                   type="text"
                   {...register('recipient_name')}
-                  className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                  className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                   placeholder="Nom du bénéficiaire"
                 />
               </div>
 
               <div>
-                <label className="block font-nunito text-gray-600 mb-2">
+                <label className="block font-nunito text-neutral-body mb-2">
                   Email du bénéficiaire
                 </label>
                 <input
                   type="email"
                   {...register('recipient_email')}
-                  className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                  className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                   placeholder="email@beneficiaire.com"
                 />
                 {errors.recipient_email && (
@@ -221,13 +221,13 @@ const GiftVoucherForm: React.FC<GiftVoucherFormProps> = ({ onSuccess, onCancel }
 
           {/* Message personnel */}
           <div>
-            <label className="block font-playfair font-bold text-gray-800 mb-2">
+            <label className="block font-playfair font-bold text-neutral-ink mb-2">
               <MessageSquare className="inline mr-2" size={18} />
               Message personnel (optionnel)
             </label>
             <textarea
               {...register('personal_message')}
-              className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+              className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
               rows={3}
               placeholder="Votre message personnel..."
             />
@@ -238,13 +238,13 @@ const GiftVoucherForm: React.FC<GiftVoucherFormProps> = ({ onSuccess, onCancel }
 
           {/* Validité */}
           <div>
-            <label className="block font-playfair font-bold text-gray-800 mb-2">
+            <label className="block font-playfair font-bold text-neutral-ink mb-2">
               <Calendar className="inline mr-2" size={18} />
               Durée de validité
             </label>
             <select
               {...register('validity_months', { valueAsNumber: true })}
-              className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+              className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
             >
               <option value={6}>6 mois</option>
               <option value={12}>12 mois</option>
@@ -252,8 +252,8 @@ const GiftVoucherForm: React.FC<GiftVoucherFormProps> = ({ onSuccess, onCancel }
           </div>
 
           {/* Information importante */}
-          <div className="bg-[#FFF8F4] rounded-xl p-4">
-            <p className="font-nunito text-gray-600 text-sm">
+          <div className="bg-neutral-offwhite rounded-xl p-4">
+            <p className="font-nunito text-neutral-body text-sm">
               <strong>Important :</strong> Après création, vous recevrez le bon cadeau par email. 
               Le paiement devra être effectué avant que le bon ne soit utilisable.
             </p>

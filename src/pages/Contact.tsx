@@ -8,10 +8,10 @@ const Contact: React.FC = () => {
       <div className="container mx-auto px-4">
         {/* Hero Section */}
         <div className="text-center mb-16">
-          <h1 className="font-playfair text-4xl md:text-5xl font-bold text-gray-800 mb-6">
+          <h1 className="font-playfair text-4xl md:text-5xl font-bold text-neutral-ink mb-6">
             Contactez-nous
           </h1>
-          <p className="font-nunito text-gray-600 max-w-2xl mx-auto text-lg">
+          <p className="font-nunito text-neutral-body max-w-2xl mx-auto text-lg">
             Notre équipe est à votre écoute pour répondre à toutes vos questions et vous accompagner dans votre parcours de bien-être.
           </p>
         </div>
@@ -19,47 +19,47 @@ const Contact: React.FC = () => {
         {/* Notre équipe */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
           {/* Laura */}
-          <div className="bg-[#FFF8F4] rounded-2xl p-6 md:p-8">
+          <div className="bg-neutral-offwhite rounded-2xl p-6 md:p-8">
             <div className="flex flex-col items-center text-center mb-6">
-              <div className="w-32 h-32 rounded-full overflow-hidden mb-4 border-4 border-[#F7D9D9]">
+              <div className="w-32 h-32 rounded-full overflow-hidden mb-4 border-4 border-accent-rose">
                 <img 
                   src="https://images.pexels.com/photos/5722158/pexels-photo-5722158.jpeg"
                   alt="Laura Lambert"
                   className="w-full h-full object-cover"
                 />
               </div>
-              <h3 className="font-playfair text-xl font-bold text-gray-800 mb-2">
+              <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-2">
                 Laura Lambert
               </h3>
-              <p className="font-nunito text-gray-600 mb-4">
+              <p className="font-nunito text-neutral-body mb-4">
                 Infirmière DE & Praticienne en massage prénatal
               </p>
               <div className="flex justify-center space-x-2">
-                <Heart className="text-[#F7D9D9]" size={20} />
-                <span className="font-nunito text-gray-600">Spécialiste du massage prénatal</span>
+                <Heart className="text-brand" size={20} />
+                <span className="font-nunito text-neutral-body">Spécialiste du massage prénatal</span>
               </div>
             </div>
           </div>
 
           {/* Sophie */}
-          <div className="bg-[#FFF8F4] rounded-2xl p-6 md:p-8">
+          <div className="bg-neutral-offwhite rounded-2xl p-6 md:p-8">
             <div className="flex flex-col items-center text-center mb-6">
-              <div className="w-32 h-32 rounded-full overflow-hidden mb-4 border-4 border-[#F7D9D9]">
+              <div className="w-32 h-32 rounded-full overflow-hidden mb-4 border-4 border-accent-rose">
                 <img 
                   src="https://images.pexels.com/photos/5723926/pexels-photo-5723926.jpeg"
                   alt="Sophie Martin"
                   className="w-full h-full object-cover"
                 />
               </div>
-              <h3 className="font-playfair text-xl font-bold text-gray-800 mb-2">
+              <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-2">
                 Sophie Martin
               </h3>
-              <p className="font-nunito text-gray-600 mb-4">
+              <p className="font-nunito text-neutral-body mb-4">
                 Infirmière DE & Experte en spa bébé
               </p>
               <div className="flex justify-center space-x-2">
-                <Heart className="text-[#F7D9D9]" size={20} />
-                <span className="font-nunito text-gray-600">Spécialiste du spa bébé</span>
+                <Heart className="text-brand" size={20} />
+                <span className="font-nunito text-neutral-body">Spécialiste du spa bébé</span>
               </div>
             </div>
           </div>
@@ -68,15 +68,15 @@ const Contact: React.FC = () => {
         {/* Informations de contact */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start mb-16">
           <div>
-            <h2 className="font-playfair text-2xl md:text-3xl font-bold text-gray-800 mb-8">
+            <h2 className="font-playfair text-2xl md:text-3xl font-bold text-neutral-ink mb-8">
               Nos Coordonnées
             </h2>
             <div className="space-y-6">
               <div className="flex items-start space-x-4">
-                <MapPin className="text-[#F7D9D9] flex-shrink-0 mt-1" size={24} />
+                <MapPin className="text-brand flex-shrink-0 mt-1" size={24} />
                 <div>
-                  <h3 className="font-playfair font-bold text-gray-800 mb-1">Adresse</h3>
-                  <p className="font-nunito text-gray-600">
+                  <h3 className="font-playfair font-bold text-neutral-ink mb-1">Adresse</h3>
+                  <p className="font-nunito text-neutral-body">
                     32 Rue Lyautey<br />
                     25870 Geneuille<br />
                     France
@@ -85,26 +85,26 @@ const Contact: React.FC = () => {
               </div>
 
               <div className="flex items-start space-x-4">
-                <Phone className="text-[#F7D9D9] flex-shrink-0 mt-1" size={24} />
+                <Phone className="text-brand flex-shrink-0 mt-1" size={24} />
                 <div>
-                  <h3 className="font-playfair font-bold text-gray-800 mb-1">Téléphone</h3>
-                  <p className="font-nunito text-gray-600">03 81 12 34 56</p>
+                  <h3 className="font-playfair font-bold text-neutral-ink mb-1">Téléphone</h3>
+                  <p className="font-nunito text-neutral-body">03 81 12 34 56</p>
                 </div>
               </div>
 
               <div className="flex items-start space-x-4">
-                <Mail className="text-[#F7D9D9] flex-shrink-0 mt-1" size={24} />
+                <Mail className="text-brand flex-shrink-0 mt-1" size={24} />
                 <div>
-                  <h3 className="font-playfair font-bold text-gray-800 mb-1">Email</h3>
-                  <p className="font-nunito text-gray-600">contact@douxcemoman.fr</p>
+                  <h3 className="font-playfair font-bold text-neutral-ink mb-1">Email</h3>
+                  <p className="font-nunito text-neutral-body">contact@douxcemoman.fr</p>
                 </div>
               </div>
 
               <div className="flex items-start space-x-4">
-                <Clock className="text-[#F7D9D9] flex-shrink-0 mt-1" size={24} />
+                <Clock className="text-brand flex-shrink-0 mt-1" size={24} />
                 <div>
-                  <h3 className="font-playfair font-bold text-gray-800 mb-1">Horaires d'ouverture</h3>
-                  <div className="font-nunito text-gray-600">
+                  <h3 className="font-playfair font-bold text-neutral-ink mb-1">Horaires d'ouverture</h3>
+                  <div className="font-nunito text-neutral-body">
                     <p>Lundi - Vendredi : 9h00 - 17h00</p>
                     <p>Samedi : Sur rendez-vous</p>
                     <p>Dimanche : Fermé</p>
@@ -122,7 +122,7 @@ const Contact: React.FC = () => {
 
           {/* Carte */}
           <div>
-            <h2 className="font-playfair text-2xl md:text-3xl font-bold text-gray-800 mb-8">
+            <h2 className="font-playfair text-2xl md:text-3xl font-bold text-neutral-ink mb-8">
               Notre Localisation
             </h2>
             <div className="relative h-[400px] rounded-2xl overflow-hidden">
@@ -140,8 +140,8 @@ const Contact: React.FC = () => {
         </div>
 
         {/* FAQ rapide */}
-        <div className="bg-[#FFF8F4] rounded-2xl p-8 md:p-12">
-          <h2 className="font-playfair text-2xl md:text-3xl font-bold text-gray-800 mb-8 text-center">
+        <div className="bg-neutral-offwhite rounded-2xl p-8 md:p-12">
+          <h2 className="font-playfair text-2xl md:text-3xl font-bold text-neutral-ink mb-8 text-center">
             Questions Fréquentes
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -163,11 +163,11 @@ const Contact: React.FC = () => {
                 answer: "Oui, vous pouvez modifier votre rendez-vous jusqu'à 24h avant la séance prévue."
               }
             ].map((faq, index) => (
-              <div key={index} className="bg-white p-6 rounded-xl shadow-soft">
-                <h3 className="font-playfair font-bold text-gray-800 mb-3">
+              <div key={index} className="bg-white p-6 rounded-2xl shadow-soft">
+                <h3 className="font-playfair font-bold text-neutral-ink mb-3">
                   {faq.question}
                 </h3>
-                <p className="font-nunito text-gray-600">
+                <p className="font-nunito text-neutral-body">
                   {faq.answer}
                 </p>
               </div>
