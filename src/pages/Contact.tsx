@@ -160,7 +160,7 @@ const Contact: React.FC = () => {
               },
               {
                 question: "Puis-je annuler ou reporter mon rendez-vous ?",
-                answer: "Oui, vous pouvez modifier votre rendez-vous jusqu'à 24h avant la séance prévue."
+                answer: "Oui, vous pouvez modifier votre rendez-vous jusqu'à 48h avant la séance prévue."
               }
             ].map((faq, index) => (
               <div key={index} className="bg-white p-6 rounded-2xl shadow-soft">
