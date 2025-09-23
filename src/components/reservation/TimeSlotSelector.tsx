@@ -87,7 +87,7 @@ const TimeSlotSelector: React.FC<TimeSlotSelectorProps> = ({
       {/* Sélection de date */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-playfair font-bold text-lg text-gray-800 flex items-center">
+          <h3 className="font-playfair font-bold text-lg text-neutral-ink flex items-center">
             <Calendar className="mr-2" size={20} />
             Choisissez une date
           </h3>
@@ -95,17 +95,17 @@ const TimeSlotSelector: React.FC<TimeSlotSelectorProps> = ({
             <button
               type="button"
               onClick={() => navigateWeek('prev')}
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              className="p-2 rounded-lg hover:bg-neutral-offwhite transition-colors"
             >
               <ChevronLeft size={20} />
             </button>
-            <span className="font-nunito text-sm text-gray-600 min-w-[120px] text-center">
+            <span className="font-nunito text-sm text-neutral-body min-w-[120px] text-center">
               {format(currentWeekStart, 'MMM yyyy', { locale: fr })}
             </span>
             <button
               type="button"
               onClick={() => navigateWeek('next')}
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              className="p-2 rounded-lg hover:bg-neutral-offwhite transition-colors"
             >
               <ChevronRight size={20} />
             </button>
@@ -127,10 +127,10 @@ const TimeSlotSelector: React.FC<TimeSlotSelectorProps> = ({
                 className={`
                   p-3 rounded-xl text-center transition-all duration-200 font-nunito
                   ${isPast 
-                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
+                    ? 'bg-neutral-offwhite text-neutral-body/50 cursor-not-allowed' 
                     : isSelected
-                      ? 'bg-[#F7D9D9] text-gray-800 ring-2 ring-[#F7D9D9]'
-                      : 'bg-white border-2 border-gray-200 hover:border-[#F7D9D9] hover:bg-[#F7D9D9]/10'
+                      ? 'bg-brand text-neutral-offwhite ring-2 ring-brand'
+                      : 'bg-white border-2 border-neutral-line hover:border-brand hover:bg-brand/10'
                   }
                 `}
                 whileHover={!isPast ? { scale: 1.02 } : {}}
@@ -139,7 +139,7 @@ const TimeSlotSelector: React.FC<TimeSlotSelectorProps> = ({
                 <div className="text-xs uppercase tracking-wide mb-1">
                   {format(day, 'EEE', { locale: fr })}
                 </div>
-                <div className={`text-lg font-bold ${isToday && !isSelected ? 'text-[#F7D9D9]' : ''}`}>
+                <div className={`text-lg font-bold ${isToday && !isSelected ? 'text-brand' : ''}`}>
                   {format(day, 'd')}
                 </div>
               </motion.button>
@@ -157,17 +157,17 @@ const TimeSlotSelector: React.FC<TimeSlotSelectorProps> = ({
             exit={{ opacity: 0, y: 20 }}
             className="space-y-4"
           >
-            <h3 className="font-playfair font-bold text-lg text-gray-800 flex items-center">
+            <h3 className="font-playfair font-bold text-lg text-neutral-ink flex items-center">
               <Clock className="mr-2" size={20} />
               Choisissez un horaire
-              <span className="ml-2 text-sm font-normal text-gray-600">
+              <span className="ml-2 text-sm font-normal text-neutral-body">
                 ({format(selectedDate, 'dd MMMM yyyy', { locale: fr })})
               </span>
             </h3>
 
             {loading ? (
               <div className="flex justify-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#F7D9D9]"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand"></div>
               </div>
             ) : error ? (
               <div className="text-center py-8 text-red-500">
@@ -188,10 +188,10 @@ const TimeSlotSelector: React.FC<TimeSlotSelectorProps> = ({
                       className={`
                         p-3 rounded-xl text-center transition-all duration-200 font-nunito font-medium
                         ${!isAvailable
-                          ? 'bg-gray-100 text-gray-400 cursor-not-allowed opacity-50'
+                          ? 'bg-neutral-offwhite text-neutral-body/50 cursor-not-allowed opacity-50'
                           : isSelected
-                            ? 'bg-[#F7D9D9] text-white ring-2 ring-[#F7D9D9] shadow-lg'
-                            : 'bg-white border-2 border-gray-200 hover:border-[#F7D9D9] hover:bg-[#F7D9D9]/10 hover:shadow-md'
+                            ? 'bg-brand text-neutral-offwhite ring-2 ring-brand shadow-lg'
+                            : 'bg-white border-2 border-neutral-line hover:border-brand hover:bg-brand/10 hover:shadow-md'
                         }
                       `}
                       whileHover={isAvailable ? { scale: 1.05 } : {}}
@@ -212,17 +212,17 @@ const TimeSlotSelector: React.FC<TimeSlotSelectorProps> = ({
             )}
 
             {/* Légende */}
-            <div className="flex items-center justify-center space-x-6 text-sm text-gray-600 pt-4 border-t border-gray-200">
+            <div className="flex items-center justify-center space-x-6 text-sm text-neutral-body pt-4 border-t border-neutral-line">
               <div className="flex items-center space-x-2">
-                <div className="w-4 h-4 bg-[#F7D9D9] rounded"></div>
+                <div className="w-4 h-4 bg-brand rounded"></div>
                 <span>Sélectionné</span>
               </div>
               <div className="flex items-center space-x-2">
-                <div className="w-4 h-4 bg-white border-2 border-gray-200 rounded"></div>
+                <div className="w-4 h-4 bg-white border-2 border-neutral-line rounded"></div>
                 <span>Disponible</span>
               </div>
               <div className="flex items-center space-x-2">
-                <div className="w-4 h-4 bg-gray-100 rounded opacity-50"></div>
+                <div className="w-4 h-4 bg-neutral-offwhite rounded opacity-50"></div>
                 <span>Indisponible</span>
               </div>
             </div>
@@ -231,7 +231,7 @@ const TimeSlotSelector: React.FC<TimeSlotSelectorProps> = ({
       </AnimatePresence>
 
       {!serviceId && (
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-8 text-neutral-body">
           <Clock className="mx-auto mb-2" size={32} />
           <p>Sélectionnez d'abord un service pour voir les créneaux disponibles</p>
         </div>

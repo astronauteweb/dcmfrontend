@@ -149,46 +149,46 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
             <CheckCircle className="text-green-600" size={40} />
           </motion.div>
           
-          <h2 className="font-playfair text-3xl font-bold text-gray-800 mb-4">
+          <h2 className="font-playfair text-3xl font-bold text-neutral-ink mb-4">
             Réservation confirmée !
           </h2>
           
-          <p className="text-gray-600 text-lg mb-2">
+          <p className="text-neutral-body text-lg mb-2">
             Votre rendez-vous a été enregistré avec succès
           </p>
           
-          <div className="inline-flex items-center px-4 py-2 bg-[#F7D9D9] rounded-full">
-            <span className="text-[#D4A574] font-semibold">
+          <div className="inline-flex items-center px-4 py-2 bg-accent-rose rounded-full">
+            <span className="text-brand font-semibold">
               Réservation n° {booking.id}
             </span>
           </div>
         </div>
 
         {/* Détails de la réservation */}
-        <div className="bg-gray-50 rounded-xl p-6 mb-8">
-          <h3 className="font-playfair font-bold text-gray-800 mb-6 text-xl">
+        <div className="bg-neutral-offwhite rounded-xl p-6 mb-8">
+          <h3 className="font-playfair font-bold text-neutral-ink mb-6 text-xl">
             Détails de votre rendez-vous
           </h3>
           
           <div className="space-y-4">
             {/* Service */}
             <div className="flex items-start space-x-3">
-              <div className="w-8 h-8 bg-[#D4A574] rounded-full flex items-center justify-center flex-shrink-0">
+              <div className="w-8 h-8 bg-brand rounded-full flex items-center justify-center flex-shrink-0">
                 <span className="text-white text-sm">✨</span>
               </div>
               <div>
-                <p className="font-semibold text-gray-800">{serviceName}</p>
+                <p className="font-semibold text-neutral-ink">{serviceName}</p>
               </div>
             </div>
 
             {/* Date */}
             <div className="flex items-start space-x-3">
-              <Calendar className="text-[#D4A574] mt-1" size={20} />
+              <Calendar className="text-brand mt-1" size={20} />
               <div>
-                <p className="font-semibold text-gray-800">
+                <p className="font-semibold text-neutral-ink">
                   {formatDate(booking.start_time)}
                 </p>
-                <p className="text-gray-600 text-sm">
+                <p className="text-neutral-body text-sm">
                   {formatTime(booking.start_time)} - {formatTime(booking.end_time)}
                 </p>
               </div>
@@ -196,10 +196,10 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
 
             {/* Lieu */}
             <div className="flex items-start space-x-3">
-              <MapPin className="text-[#D4A574] mt-1" size={20} />
+              <MapPin className="text-brand mt-1" size={20} />
               <div>
-                <p className="font-semibold text-gray-800">Doux ce Moman</p>
-                <p className="text-gray-600 text-sm">Institut de bien-être</p>
+                <p className="font-semibold text-neutral-ink">Doux ce Moman</p>
+                <p className="text-neutral-body text-sm">Institut de bien-être</p>
               </div>
             </div>
           </div>
@@ -257,15 +257,15 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
         </div>
 
         {/* Contact */}
-        <div className="mt-8 pt-6 border-t border-gray-200 text-center">
-          <p className="text-gray-600 text-sm mb-4">
+        <div className="mt-8 pt-6 border-t border-neutral-line text-center">
+          <p className="text-neutral-body text-sm mb-4">
             Une question ? Contactez-nous
           </p>
           
           <div className="flex justify-center space-x-6 text-sm">
             <a 
               href="tel:+33123456789" 
-              className="flex items-center space-x-1 text-[#D4A574] hover:underline"
+              className="flex items-center space-x-1 text-brand hover:underline"
             >
               <Phone size={16} />
               <span>01 23 45 67 89</span>
@@ -273,7 +273,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
             
             <a 
               href="mailto:contact@douxcemoman.fr" 
-              className="flex items-center space-x-1 text-[#D4A574] hover:underline"
+              className="flex items-center space-x-1 text-brand hover:underline"
             >
               <Mail size={16} />
               <span>contact@douxcemoman.fr</span>

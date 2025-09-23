@@ -12,20 +12,21 @@ describe('Button Component', () => {
   test('renders button with primary variant by default', () => {
     render(<Button>Primary Button</Button>);
     const button = screen.getByText('Primary Button');
-    expect(button).toHaveClass('bg-[#F7D9D9]');
+    expect(button).toHaveClass('bg-brand');
   });
 
   test('renders button with secondary variant', () => {
     render(<Button variant="secondary">Secondary Button</Button>);
     const button = screen.getByText('Secondary Button');
-    expect(button).toHaveClass('bg-[#D7E5D1]');
+    expect(button).toHaveClass('bg-accent-rose');
   });
 
   test('renders button with outline variant', () => {
     render(<Button variant="outline">Outline Button</Button>);
     const button = screen.getByText('Outline Button');
     expect(button).toHaveClass('border-2');
-    expect(button).toHaveClass('border-[#F7D9D9]');
+    expect(button).toHaveClass('border-brand');
+    expect(button).toHaveClass('text-brand');
   });
 
   test('renders button with different sizes', () => {

@@ -61,10 +61,10 @@ const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
           <div className="inline-flex items-center justify-center w-16 h-16 bg-orange-100 rounded-full mb-4">
             <AlertTriangle className="text-orange-600" size={32} />
           </div>
-          <h2 className="font-playfair text-3xl font-bold text-gray-800 mb-2">
+          <h2 className="font-playfair text-3xl font-bold text-neutral-ink mb-2">
             {questionnaire.title}
           </h2>
-          <p className="text-gray-600 max-w-2xl mx-auto">
+          <p className="text-neutral-body max-w-2xl mx-auto">
             {questionnaire.description}
           </p>
         </div>
@@ -92,15 +92,15 @@ const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: index * 0.1 }}
-                className="border border-gray-200 rounded-xl p-6"
+                className="border border-neutral-line rounded-xl p-6"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex-1">
                     <div className="flex items-center space-x-3 mb-2">
-                      <span className="inline-flex items-center justify-center w-8 h-8 bg-[#F7D9D9] text-[#D4A574] rounded-full text-sm font-bold">
+                      <span className="inline-flex items-center justify-center w-8 h-8 bg-accent-rose text-brand rounded-full text-sm font-bold">
                         {index + 1}
                       </span>
-                      <h3 className="font-playfair font-semibold text-gray-800">
+                      <h3 className="font-playfair font-semibold text-neutral-ink">
                         {question.text}
                       </h3>
                       {question.required && (
@@ -114,7 +114,7 @@ const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowHelp(showHelp === question.id ? null : question.id)}
-                      className="text-gray-400 hover:text-gray-600 transition-colors"
+                      className="text-neutral-body hover:text-neutral-ink transition-colors"
                     >
                       <HelpCircle size={20} />
                     </button>
@@ -147,9 +147,9 @@ const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
                             required: 'Cette question est obligatoire',
                             setValueAs: (value) => value === 'true'
                           })}
-                          className="w-4 h-4 text-gray-600 border-gray-300 focus:ring-gray-500"
+                          className="w-4 h-4 text-brand border-neutral-line focus:ring-brand"
                         />
-                        <span className="text-gray-700 font-medium">Non</span>
+                        <span className="text-neutral-body font-medium">Non</span>
                       </label>
                       <label className="flex items-center space-x-3 cursor-pointer">
                         <input
@@ -159,9 +159,9 @@ const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
                             required: 'Cette question est obligatoire',
                             setValueAs: (value) => value === 'true'
                           })}
-                          className="w-4 h-4 text-gray-600 border-gray-300 focus:ring-gray-500"
+                          className="w-4 h-4 text-brand border-neutral-line focus:ring-brand"
                         />
-                        <span className="text-gray-700 font-medium">Oui</span>
+                        <span className="text-neutral-body font-medium">Oui</span>
                       </label>
                     </div>
                   ) : question.type === 'select' && question.options ? (
@@ -169,7 +169,7 @@ const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
                       {...register(question.id, { 
                         required: question.required ? 'Cette question est obligatoire' : false 
                       })}
-                      className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                      className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                     >
                       <option value="">Sélectionnez une option</option>
                       {question.options.map((option) => (
@@ -183,7 +183,7 @@ const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
                       {...register(question.id, { 
                         required: question.required ? 'Cette question est obligatoire' : false 
                       })}
-                      className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                      className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                       rows={3}
                       placeholder="Votre réponse..."
                     />

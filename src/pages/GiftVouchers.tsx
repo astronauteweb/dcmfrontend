@@ -111,7 +111,7 @@ const GiftVouchers: React.FC = () => {
 
   if (createdVoucher) {
     return (
-      <div className="pt-24 pb-16 bg-white">
+      <div className="pt-24 pb-16 bg-neutral-offwhite">
         <div className="container mx-auto px-4">
           <div className="max-w-2xl mx-auto text-center">
             <motion.div
@@ -123,11 +123,11 @@ const GiftVouchers: React.FC = () => {
                 <Gift className="text-green-600" size={32} />
               </div>
               
-              <h2 className="font-playfair text-3xl font-bold text-gray-800 mb-4">
+              <h2 className="font-playfair text-3xl font-bold text-neutral-ink mb-4">
                 Bon cadeau créé !
               </h2>
               
-              <p className="font-nunito text-gray-600 mb-8">
+              <p className="font-nunito text-neutral-body mb-8">
                 Votre bon cadeau a été créé avec succès. Vous pouvez le télécharger ou en créer un autre.
               </p>
 
@@ -174,14 +174,14 @@ const GiftVouchers: React.FC = () => {
   }
 
   return (
-    <div className="pt-24 pb-16 bg-white">
+    <div className="pt-24 pb-16 bg-neutral-offwhite">
       <div className="container mx-auto px-4">
         {/* Hero Section */}
         <div className="text-center mb-12">
-          <h1 className="font-playfair text-4xl md:text-5xl font-bold text-gray-800 mb-6">
+          <h1 className="font-playfair text-4xl md:text-5xl font-bold text-neutral-ink mb-6">
             Bons Cadeaux
           </h1>
-          <p className="font-nunito text-gray-600 max-w-2xl mx-auto text-lg">
+          <p className="font-nunito text-neutral-body max-w-2xl mx-auto text-lg">
             Offrez un moment de détente et de bien-être avec nos bons cadeaux personnalisés.
           </p>
         </div>
@@ -189,14 +189,14 @@ const GiftVouchers: React.FC = () => {
         <div className="max-w-4xl mx-auto">
           
           {/* Section Vérification Bon Cadeau */}
-          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-200 mb-8">
+          <div className="bg-gradient-to-r from-accent-rose/20 to-accent-sand/20 rounded-2xl p-6 border border-brand/30 mb-8">
             <div className="flex items-center justify-center mb-4">
-              <Gift className="text-blue-600 mr-3" size={24} />
-              <h3 className="font-playfair font-bold text-xl text-gray-800">
+              <Gift className="text-brand mr-3" size={24} />
+              <h3 className="font-playfair font-bold text-xl text-neutral-ink">
                 Vous avez déjà un bon cadeau ?
               </h3>
             </div>
-            <p className="text-center text-gray-600 mb-6 font-nunito">
+            <p className="text-center text-neutral-body mb-6 font-nunito">
               Utilisez votre bon cadeau existant pour réserver directement votre séance
             </p>
             
@@ -216,23 +216,23 @@ const GiftVouchers: React.FC = () => {
             
             {/* Sélection du service */}
             <div className="space-y-6">
-              <h2 className="font-playfair font-bold text-2xl text-center text-gray-800">
+              <h2 className="font-playfair font-bold text-2xl text-center text-neutral-ink">
                 Choisissez le service à offrir
               </h2>
               
               {/* Sélection de la catégorie */}
               <div className="space-y-4">
-                <label className="block font-playfair font-bold text-gray-800 mb-6 text-center text-xl">
+                <label className="block font-playfair font-bold text-neutral-ink mb-6 text-center text-xl">
                   Catégorie de soin
                 </label>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {categoriesLoading ? (
                     <div className="col-span-full text-center py-8">
-                      <p className="text-gray-500">Chargement des catégories...</p>
+                      <p className="text-neutral-body">Chargement des catégories...</p>
                     </div>
                   ) : categories.length === 0 ? (
                     <div className="col-span-full text-center py-8">
-                      <p className="text-gray-500">Aucune catégorie disponible pour le moment.</p>
+                      <p className="text-neutral-body">Aucune catégorie disponible pour le moment.</p>
                     </div>
                   ) : (
                     categories.map((category) => (
@@ -246,16 +246,16 @@ const GiftVouchers: React.FC = () => {
                           onClick={() => handleCategorySelect(category.slug)}
                           className={`w-full h-32 relative overflow-hidden rounded-xl transition-all duration-200 group border-2
                             ${selectedCategorySlug === category.slug 
-                              ? 'bg-[#F7D9D9] text-white ring-2 ring-[#F7D9D9] shadow-lg border-[#F7D9D9]' 
-                              : 'bg-white border-gray-200 hover:border-[#F7D9D9] hover:bg-[#F7D9D9]/10'
+                              ? 'bg-brand text-neutral-offwhite ring-2 ring-brand shadow-lg border-brand' 
+                              : 'bg-white border-neutral-line hover:border-brand hover:bg-brand/10'
                             }`}
                         >
                           <div className="absolute inset-0 flex flex-col justify-center items-center p-4">
                             <div className="flex items-center mb-2">
-                              <Heart className={`mr-2 ${selectedCategorySlug === category.slug ? 'text-white' : 'text-[#F7D9D9]'}`} size={24} />
-                              <h3 className={`font-playfair font-bold text-lg ${selectedCategorySlug === category.slug ? 'text-white' : 'text-gray-800'}`}>{category.name}</h3>
+                              <Heart className={`mr-2 ${selectedCategorySlug === category.slug ? 'text-neutral-offwhite' : 'text-brand'}`} size={24} />
+                              <h3 className={`font-playfair font-bold text-lg ${selectedCategorySlug === category.slug ? 'text-neutral-offwhite' : 'text-neutral-ink'}`}>{category.name}</h3>
                             </div>
-                            <p className={`font-nunito text-sm text-center ${selectedCategorySlug === category.slug ? 'text-white/90' : 'text-gray-600'}`}>{category.description}</p>
+                            <p className={`font-nunito text-sm text-center ${selectedCategorySlug === category.slug ? 'text-neutral-offwhite/90' : 'text-neutral-body'}`}>{category.description}</p>
                           </div>
                         </button>
                       </motion.div>
@@ -271,17 +271,17 @@ const GiftVouchers: React.FC = () => {
                   animate={{ opacity: 1, y: 0 }}
                   className="space-y-4"
                 >
-                  <h3 className="font-playfair font-bold text-xl text-center text-gray-800 mb-6">
+                  <h3 className="font-playfair font-bold text-xl text-center text-neutral-ink mb-6">
                     Sélectionnez le service
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {servicesLoading ? (
                       <div className="col-span-full text-center py-8">
-                        <p className="text-gray-500">Chargement des services...</p>
+                        <p className="text-neutral-body">Chargement des services...</p>
                       </div>
                     ) : services.length === 0 ? (
                       <div className="col-span-full text-center py-8">
-                        <p className="text-gray-500">Aucun service disponible dans cette catégorie.</p>
+                        <p className="text-neutral-body">Aucun service disponible dans cette catégorie.</p>
                       </div>
                     ) : (
                       services.map((service) => (
@@ -290,8 +290,8 @@ const GiftVouchers: React.FC = () => {
                           className={`
                             relative border-2 rounded-xl p-6 cursor-pointer transition-all duration-200
                             ${selectedServiceId === service.id.toString()
-                              ? 'bg-[#F7D9D9] text-white ring-2 ring-[#F7D9D9] shadow-lg border-[#F7D9D9]'
-                              : 'bg-white border-gray-200 hover:border-[#F7D9D9] hover:bg-[#F7D9D9]/10'
+                              ? 'bg-brand text-neutral-offwhite ring-2 ring-brand shadow-lg border-brand'
+                              : 'bg-white border-neutral-line hover:border-brand hover:bg-brand/10'
                             }
                           `}
                           whileHover={{ scale: 1.02 }}
@@ -304,8 +304,8 @@ const GiftVouchers: React.FC = () => {
                             className="sr-only"
                           />
                           <div className="flex flex-col h-full">
-                            <span className={`font-playfair font-bold text-lg mb-2 ${selectedServiceId === service.id.toString() ? 'text-white' : 'text-gray-800'}`}>{service.name}</span>
-                            <div className={`flex items-center space-x-4 text-sm mb-2 ${selectedServiceId === service.id.toString() ? 'text-white/90' : 'text-gray-600'}`}>
+                            <span className={`font-playfair font-bold text-lg mb-2 ${selectedServiceId === service.id.toString() ? 'text-neutral-offwhite' : 'text-neutral-ink'}`}>{service.name}</span>
+                            <div className={`flex items-center space-x-4 text-sm mb-2 ${selectedServiceId === service.id.toString() ? 'text-neutral-offwhite/90' : 'text-neutral-body'}`}>
                               <div className="flex items-center">
                                 <Clock size={16} className="mr-1" />
                                 <span>{service.duration_minutes} min</span>
@@ -315,7 +315,7 @@ const GiftVouchers: React.FC = () => {
                                 <span>{service.price ? (service.price / 100).toFixed(0) : '0'}€</span>
                               </div>
                             </div>
-                            <p className={`text-sm ${selectedServiceId === service.id.toString() ? 'text-white/80' : 'text-gray-600'}`}>{service.description}</p>
+                            <p className={`text-sm ${selectedServiceId === service.id.toString() ? 'text-neutral-offwhite/80' : 'text-neutral-body'}`}>{service.description}</p>
                           </div>
                         </motion.label>
                       ))
@@ -335,21 +335,21 @@ const GiftVouchers: React.FC = () => {
                 className="space-y-8"
               >
                 {/* Informations acheteur */}
-                <div className="bg-gray-50 rounded-xl p-6">
-                  <h3 className="font-playfair font-bold text-xl text-gray-800 mb-6 flex items-center">
+                <div className="bg-neutral-offwhite rounded-xl p-6">
+                  <h3 className="font-playfair font-bold text-xl text-neutral-ink mb-6 flex items-center">
                     <User className="mr-2" size={20} />
                     Vos informations
                   </h3>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label className="block font-nunito font-semibold text-gray-700 mb-2">
+                      <label className="block font-nunito font-semibold text-neutral-body mb-2">
                         Prénom *
                       </label>
                       <input
                         type="text"
                         {...register('purchaser_firstname')}
-                        className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                        className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                         placeholder="Votre prénom"
                       />
                       {errors.purchaser_firstname && (
@@ -357,13 +357,13 @@ const GiftVouchers: React.FC = () => {
                       )}
                     </div>
                     <div>
-                      <label className="block font-nunito font-semibold text-gray-700 mb-2">
+                      <label className="block font-nunito font-semibold text-neutral-body mb-2">
                         Nom *
                       </label>
                       <input
                         type="text"
                         {...register('purchaser_name')}
-                        className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                        className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                         placeholder="Votre nom"
                       />
                       {errors.purchaser_name && (
@@ -371,13 +371,13 @@ const GiftVouchers: React.FC = () => {
                       )}
                     </div>
                     <div className="md:col-span-2">
-                      <label className="block font-nunito font-semibold text-gray-700 mb-2">
+                      <label className="block font-nunito font-semibold text-neutral-body mb-2">
                         Email *
                       </label>
                       <input
                         type="email"
                         {...register('purchaser_email')}
-                        className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                        className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                         placeholder="votre@email.com"
                       />
                       {errors.purchaser_email && (
@@ -385,13 +385,13 @@ const GiftVouchers: React.FC = () => {
                       )}
                     </div>
                     <div className="md:col-span-2">
-                      <label className="block font-nunito font-semibold text-gray-700 mb-2">
+                      <label className="block font-nunito font-semibold text-neutral-body mb-2">
                         Téléphone (optionnel)
                       </label>
                       <input
                         type="tel"
                         {...register('purchaser_phone')}
-                        className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                        className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                         placeholder="06 12 34 56 78"
                       />
                       {errors.purchaser_phone && (
@@ -402,21 +402,21 @@ const GiftVouchers: React.FC = () => {
                 </div>
 
                 {/* Informations bénéficiaire */}
-                <div className="bg-[#F7D9D9]/10 rounded-xl p-6">
-                  <h3 className="font-playfair font-bold text-xl text-gray-800 mb-6 flex items-center">
+                <div className="bg-brand/10 rounded-xl p-6">
+                  <h3 className="font-playfair font-bold text-xl text-neutral-ink mb-6 flex items-center">
                     <Gift className="mr-2" size={20} />
                     Bénéficiaire du bon cadeau
                   </h3>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label className="block font-nunito font-semibold text-gray-700 mb-2">
+                      <label className="block font-nunito font-semibold text-neutral-body mb-2">
                         Nom du bénéficiaire (optionnel)
                       </label>
                       <input
                         type="text"
                         {...register('recipient_name')}
-                        className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                        className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                         placeholder="Nom de la personne qui recevra le bon"
                       />
                       {errors.recipient_name && (
@@ -425,13 +425,13 @@ const GiftVouchers: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block font-nunito font-semibold text-gray-700 mb-2">
+                      <label className="block font-nunito font-semibold text-neutral-body mb-2">
                         Email du bénéficiaire (optionnel)
                       </label>
                       <input
                         type="email"
                         {...register('recipient_email')}
-                        className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                        className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                         placeholder="email@beneficiaire.com"
                       />
                       {errors.recipient_email && (
@@ -440,13 +440,13 @@ const GiftVouchers: React.FC = () => {
                     </div>
 
                     <div className="md:col-span-2">
-                      <label className="block font-nunito font-semibold text-gray-700 mb-2 flex items-center">
+                      <label className="block font-nunito font-semibold text-neutral-body mb-2 flex items-center">
                         <MessageSquare className="mr-2" size={16} />
                         Message personnel (optionnel)
                       </label>
                       <textarea
                         {...register('personal_message')}
-                        className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                        className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                         rows={4}
                         placeholder="Ajoutez un message personnel pour accompagner votre bon cadeau..."
                       />
@@ -458,8 +458,8 @@ const GiftVouchers: React.FC = () => {
                 </div>
 
                 {/* Récapitulatif */}
-                <div className="bg-gradient-to-r from-[#F7D9D9]/20 to-[#E8C5C5]/20 rounded-xl p-6 border border-[#F7D9D9]/30">
-                  <h3 className="font-playfair font-bold text-xl text-gray-800 mb-4">
+                <div className="bg-gradient-to-r from-accent-rose/20 to-accent-sand/20 rounded-xl p-6 border border-brand/30">
+                  <h3 className="font-playfair font-bold text-xl text-neutral-ink mb-4">
                     Récapitulatif
                   </h3>
                   

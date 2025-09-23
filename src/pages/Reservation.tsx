@@ -392,15 +392,15 @@ const Reservation: React.FC = () => {
   };
 
   return (
-    <div className="pt-24 pb-16 bg-white">
+    <div className="pt-24 pb-16 bg-neutral-offwhite">
       <div className="container mx-auto px-4">
         {/* Hero Section */}
         {currentStep !== 'questionnaire' && currentStep !== 'questionnaire-result' && currentStep !== 'confirmation' && (
           <div className="text-center mb-12">
-            <h1 className="font-playfair text-4xl md:text-5xl font-bold text-gray-800 mb-6">
+            <h1 className="font-playfair text-4xl md:text-5xl font-bold text-neutral-ink mb-6">
               Réservation
             </h1>
-            <p className="font-nunito text-gray-600 max-w-2xl mx-auto text-lg">
+            <p className="font-nunito text-neutral-body max-w-2xl mx-auto text-lg">
               Prenez rendez-vous pour l'un de nos services et offrez-vous un moment de détente et de bien-être.
             </p>
           </div>
@@ -412,18 +412,18 @@ const Reservation: React.FC = () => {
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
             
             {/* Section Bon Cadeau */}
-            <div className="bg-gradient-to-r from-[#F7D9D9]/20 to-[#E8C5C5]/20 rounded-2xl p-6 border border-[#F7D9D9]/30 mb-8">
+            <div className="bg-gradient-to-r from-accent-rose/20 to-accent-sand/20 rounded-2xl p-6 border border-brand/30 mb-8">
               <button
                 type="button"
                 onClick={() => setIsGiftVoucherExpanded(!isGiftVoucherExpanded)}
                 className="w-full flex items-center justify-center py-2 hover:opacity-80 transition-opacity"
               >
-                <GiftIcon className="text-[#F7D9D9] mr-3" size={24} />
-                <h3 className="font-playfair font-bold text-xl text-gray-800">
+                <GiftIcon className="text-brand mr-3" size={24} />
+                <h3 className="font-playfair font-bold text-xl text-neutral-ink">
                   Vous avez un bon cadeau ?
                 </h3>
                 <ChevronRight 
-                  className={`ml-3 text-[#F7D9D9] transition-transform duration-300 ${
+                  className={`ml-3 text-brand transition-transform duration-300 ${
                     isGiftVoucherExpanded ? 'rotate-90' : ''
                   }`} 
                   size={20} 
@@ -445,7 +445,7 @@ const Reservation: React.FC = () => {
                     type="text"
                     value={giftVoucherNumber}
                     onChange={(e) => setGiftVoucherNumber(e.target.value.toUpperCase())}
-                    className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                    className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                     placeholder="XXXX-XXXX-XXXX"
                   />
                 </div>
@@ -489,7 +489,7 @@ const Reservation: React.FC = () => {
                 </motion.div>
               )}
 
-                    <div className="text-center mt-4 pt-4 border-t border-[#F7D9D9]/20">
+                    <div className="text-center mt-4 pt-4 border-t border-neutral-line">
                       <Button
                         variant="secondary"
                         to="/bons-cadeaux"
@@ -508,17 +508,17 @@ const Reservation: React.FC = () => {
             {!giftVoucherInfo && (
               <>
                 <div className="space-y-4">
-              <label className="block font-playfair font-bold text-gray-800 mb-6 text-center text-2xl">
+              <label className="block font-playfair font-bold text-neutral-ink mb-6 text-center text-2xl">
                 Choisissez votre catégorie de soin
               </label>
               <div key={categoryUpdateKey} className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {categoriesLoading ? (
                   <div className="col-span-full text-center py-8">
-                    <p className="text-gray-500">Chargement des catégories...</p>
+                    <p className="text-neutral-body">Chargement des catégories...</p>
                   </div>
                 ) : categories.length === 0 ? (
                   <div className="col-span-full text-center py-8">
-                    <p className="text-gray-500">Aucune catégorie disponible pour le moment.</p>
+                    <p className="text-neutral-body">Aucune catégorie disponible pour le moment.</p>
                   </div>
                 ) : (
                   categories.map((category) => (
@@ -533,21 +533,21 @@ const Reservation: React.FC = () => {
                       disabled={!!giftVoucherInfo}
                       className={`w-full h-32 relative overflow-hidden rounded-xl transition-all duration-200 group border-2
                         ${selectedCategorySlug === category.slug 
-                          ? 'bg-[#F7D9D9] text-white ring-2 ring-[#F7D9D9] shadow-lg border-[#F7D9D9]' 
-                          : 'bg-white border-gray-200 hover:border-[#F7D9D9] hover:bg-[#F7D9D9]/10'
+                          ? 'bg-brand text-neutral-offwhite ring-2 ring-brand shadow-lg border-brand' 
+                          : 'bg-white border-neutral-line hover:border-brand hover:bg-brand/10'
                         }`}
                     >
                       <div className="absolute inset-0 flex flex-col justify-center items-center p-4">
                         <div className="flex items-center mb-2">
-                          <Heart className={`mr-2 ${selectedCategorySlug === category.slug ? 'text-white' : 'text-[#F7D9D9]'}`} size={24} />
-                          <h3 className={`font-playfair font-bold text-lg ${selectedCategorySlug === category.slug ? 'text-white' : 'text-gray-800'}`}>{category.name}</h3>
+                          <Heart className={`mr-2 ${selectedCategorySlug === category.slug ? 'text-neutral-offwhite' : 'text-brand'}`} size={24} />
+                          <h3 className={`font-playfair font-bold text-lg ${selectedCategorySlug === category.slug ? 'text-neutral-offwhite' : 'text-neutral-ink'}`}>{category.name}</h3>
                         </div>
-                        <p className={`font-nunito text-sm text-center ${selectedCategorySlug === category.slug ? 'text-white/90' : 'text-gray-600'}`}>{category.description}</p>
+                        <p className={`font-nunito text-sm text-center ${selectedCategorySlug === category.slug ? 'text-neutral-offwhite/90' : 'text-neutral-body'}`}>{category.description}</p>
                         <ChevronRight 
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-all duration-300 
                             ${selectedCategorySlug === category.slug 
-                              ? 'translate-x-0 opacity-100 text-white' 
-                              : 'translate-x-2 opacity-60 text-[#F7D9D9]'
+                              ? 'translate-x-0 opacity-100 text-neutral-offwhite' 
+                              : 'translate-x-2 opacity-60 text-brand'
                             }`} 
                           size={20}
                         />
@@ -568,17 +568,17 @@ const Reservation: React.FC = () => {
                   exit={{ opacity: 0, y: 20 }}
                   className="space-y-4"
                 >
-                  <h3 className="font-playfair font-bold text-2xl text-center text-gray-800 mb-6">
+                  <h3 className="font-playfair font-bold text-2xl text-center text-neutral-ink mb-6">
                     Sélectionnez votre soin
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {servicesLoading ? (
                       <div className="col-span-full text-center py-8">
-                        <p className="text-gray-500">Chargement des services...</p>
+                        <p className="text-neutral-body">Chargement des services...</p>
                       </div>
                     ) : services.length === 0 ? (
                       <div className="col-span-full text-center py-8">
-                        <p className="text-gray-500">Aucun service disponible dans cette catégorie.</p>
+                        <p className="text-neutral-body">Aucun service disponible dans cette catégorie.</p>
                       </div>
                     ) : (
                       services.map((service) => (
@@ -586,10 +586,10 @@ const Reservation: React.FC = () => {
                           key={service.id}
                           className={`
                             relative border-2 rounded-xl p-6 transition-all duration-200
-                            ${giftVoucherInfo ? 'cursor-not-allowed bg-gray-100' : 'cursor-pointer'}
+                            ${giftVoucherInfo ? 'cursor-not-allowed bg-neutral-offwhite' : 'cursor-pointer'}
                             ${watch('service') === service.id.toString()
-                              ? 'bg-[#F7D9D9] text-white ring-2 ring-[#F7D9D9] shadow-lg border-[#F7D9D9]'
-                              : 'bg-white border-gray-200 hover:border-[#F7D9D9] hover:bg-[#F7D9D9]/10'
+                              ? 'bg-brand text-neutral-offwhite ring-2 ring-brand shadow-lg border-brand'
+                              : 'bg-white border-neutral-line hover:border-brand hover:bg-brand/10'
                             }
                           `}
                           whileHover={!giftVoucherInfo ? { scale: 1.02 } : {}}
@@ -607,8 +607,8 @@ const Reservation: React.FC = () => {
                             className="sr-only"
                           />
                           <div className="flex flex-col h-full">
-                            <span className={`font-playfair font-bold text-lg mb-2 ${watch('service') === service.id.toString() ? 'text-white' : 'text-gray-800'}`}>{service.name}</span>
-                            <div className={`flex items-center space-x-4 text-sm mb-2 ${watch('service') === service.id.toString() ? 'text-white/90' : 'text-gray-600'}`}>
+                            <span className={`font-playfair font-bold text-lg mb-2 ${watch('service') === service.id.toString() ? 'text-neutral-offwhite' : 'text-neutral-ink'}`}>{service.name}</span>
+                            <div className={`flex items-center space-x-4 text-sm mb-2 ${watch('service') === service.id.toString() ? 'text-neutral-offwhite/90' : 'text-neutral-body'}`}>
                               <div className="flex items-center">
                                 <Clock size={16} className="mr-1" />
                                 <span>{service.duration_minutes} min</span>
@@ -624,7 +624,7 @@ const Reservation: React.FC = () => {
                                 </div>
                               )}
                             </div>
-                            <p className={`text-sm mb-4 ${watch('service') === service.id.toString() ? 'text-white/80' : 'text-gray-600'}`}>{service.description}</p>
+                            <p className={`text-sm mb-4 ${watch('service') === service.id.toString() ? 'text-neutral-offwhite/80' : 'text-neutral-body'}`}>{service.description}</p>
                           </div>
                         </motion.label>
                       ))
@@ -668,13 +668,13 @@ const Reservation: React.FC = () => {
                 {/* Informations personnelles */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block font-playfair font-bold text-gray-800 mb-2">
+                    <label className="block font-playfair font-bold text-neutral-ink mb-2">
                       Prénom
                     </label>
                     <input
                       type="text"
                       {...register('firstName')}
-                      className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                      className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                       placeholder="Votre prénom"
                     />
                     {errors.firstName && (
@@ -683,13 +683,13 @@ const Reservation: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block font-playfair font-bold text-gray-800 mb-2">
+                    <label className="block font-playfair font-bold text-neutral-ink mb-2">
                       Nom
                     </label>
                     <input
                       type="text"
                       {...register('lastName')}
-                      className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                      className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                       placeholder="Votre nom"
                     />
                     {errors.lastName && (
@@ -700,13 +700,13 @@ const Reservation: React.FC = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block font-playfair font-bold text-gray-800 mb-2">
+                    <label className="block font-playfair font-bold text-neutral-ink mb-2">
                       Email
                     </label>
                     <input
                       type="email"
                       {...register('email')}
-                      className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                      className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                       placeholder="votre@email.com"
                     />
                     {errors.email && (
@@ -715,13 +715,13 @@ const Reservation: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block font-playfair font-bold text-gray-800 mb-2">
+                    <label className="block font-playfair font-bold text-neutral-ink mb-2">
                       Téléphone
                     </label>
                     <input
                       type="tel"
                       {...register('phone')}
-                      className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                      className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                       placeholder="06 12 34 56 78"
                     />
                     {errors.phone && (
@@ -733,12 +733,12 @@ const Reservation: React.FC = () => {
                 {/* Champs conditionnels selon le service */}
                 {selectedServiceData?.category?.slug === 'prenatal' && (
                   <div>
-                    <label className="block font-playfair font-bold text-gray-800 mb-2">
+                    <label className="block font-playfair font-bold text-neutral-ink mb-2">
                       Semaine de grossesse
                     </label>
                     <select
                       {...register('pregnancy_week')}
-                      className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                      className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                     >
                       <option value="">Sélectionnez votre semaine de grossesse</option>
                       {Array.from({ length: 37 }, (_, i) => i + 14).map((week) => (
@@ -750,12 +750,12 @@ const Reservation: React.FC = () => {
 
                 {(selectedServiceData?.category?.slug === 'spa' || selectedServiceData?.category?.slug === 'bebe') && (
                   <div>
-                    <label className="block font-playfair font-bold text-gray-800 mb-2">
+                    <label className="block font-playfair font-bold text-neutral-ink mb-2">
                       Âge du bébé
                     </label>
                     <select
                       {...register('baby_age')}
-                      className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                      className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                     >
                       <option value="">Sélectionnez l'âge de votre bébé</option>
                       {Array.from({ length: 12 }, (_, i) => i + 1).map((month) => (
@@ -767,12 +767,12 @@ const Reservation: React.FC = () => {
 
                 {/* Notes */}
                 <div>
-                  <label className="block font-playfair font-bold text-gray-800 mb-2">
+                  <label className="block font-playfair font-bold text-neutral-ink mb-2">
                     Notes ou demandes particulières
                   </label>
                   <textarea
                     {...register('notes')}
-                    className="w-full p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+                    className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                     rows={4}
                     placeholder="Informations complémentaires..."
                   />
@@ -785,12 +785,12 @@ const Reservation: React.FC = () => {
                       type="checkbox"
                       {...register('terms')}
                       id="terms"
-                      className="h-4 w-4 rounded border-gray-300 text-[#F7D9D9] focus:ring-[#F7D9D9]"
+                      className="h-4 w-4 rounded border-neutral-line text-brand focus:ring-brand"
                     />
                   </div>
                   <label 
                     htmlFor="terms" 
-                    className="font-nunito text-gray-600 cursor-pointer select-none"
+                    className="font-nunito text-neutral-body cursor-pointer select-none"
                   >
                     J'accepte les conditions générales et la politique de confidentialité
                   </label>
@@ -802,15 +802,15 @@ const Reservation: React.FC = () => {
 
                 {/* Prix et durée */}
                 {selectedServiceData && (
-                  <div className="bg-[#F7D9D9]/10 rounded-xl p-4">
+                  <div className="bg-brand/10 rounded-xl p-4">
                     <div className="flex justify-between items-center">
                       <div className="flex items-center space-x-4">
                         <div className="flex items-center">
-                          <Clock className="text-[#F7D9D9] mr-2" size={20} />
+                          <Clock className="text-brand mr-2" size={20} />
                           <span className="font-nunito">{selectedServiceData.duration_minutes} minutes</span>
                         </div>
                         <div className="flex items-center">
-                          <Euro className="text-[#F7D9D9] mr-2" size={20} />
+                          <Euro className="text-brand mr-2" size={20} />
                           <span className="font-nunito">{selectedServiceData.price ? (selectedServiceData.price / 100).toFixed(0) : '0'}€</span>
                         </div>
                       </div>
@@ -854,7 +854,7 @@ const Reservation: React.FC = () => {
         {/* Fallback si questionnaire requis mais pas chargé */}
         {currentStep === 'questionnaire' && !questionnaire && (
           <div className="max-w-2xl mx-auto text-center py-12">
-            <p className="text-gray-600">Chargement du questionnaire...</p>
+            <p className="text-neutral-body">Chargement du questionnaire...</p>
           </div>
         )}
 
@@ -884,10 +884,10 @@ const Reservation: React.FC = () => {
                 <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-6">
                   <Heart className="text-green-600" size={32} />
                 </div>
-                <h2 className="font-playfair text-3xl font-bold text-gray-800 mb-4">
+                <h2 className="font-playfair text-3xl font-bold text-neutral-ink mb-4">
                   Questionnaire validé !
                 </h2>
-                <p className="text-gray-600 mb-8">
+                <p className="text-neutral-body mb-8">
                   Vous êtes éligible pour le service sélectionné. Vous pouvez maintenant finaliser votre réservation.
                 </p>
                 <Button

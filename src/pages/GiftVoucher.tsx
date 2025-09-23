@@ -47,13 +47,13 @@ const GiftVoucher: React.FC = () => {
     <div className="space-y-8">
       {/* Hero Section */}
       <div className="text-center">
-        <div className="inline-flex items-center justify-center w-20 h-20 bg-[#F7D9D9] rounded-full mb-6">
-          <Gift className="text-[#D4A574]" size={40} />
+        <div className="inline-flex items-center justify-center w-20 h-20 bg-accent-rose rounded-full mb-6">
+          <Gift className="text-brand" size={40} />
         </div>
-        <h1 className="font-playfair text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+        <h1 className="font-playfair text-4xl md:text-5xl font-bold text-neutral-ink mb-4">
           Bons Cadeaux
         </h1>
-        <p className="font-nunito text-gray-600 max-w-2xl mx-auto text-lg">
+        <p className="font-nunito text-neutral-body max-w-2xl mx-auto text-lg">
           Offrez un moment de bien-être à vos proches avec nos bons cadeaux personnalisables
         </p>
       </div>
@@ -77,13 +77,13 @@ const GiftVoucher: React.FC = () => {
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
         >
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-[#F7D9D9] rounded-full mb-4 group-hover:bg-[#D4A574] transition-colors">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-accent-rose rounded-full mb-4 group-hover:bg-brand transition-colors">
             <Plus className="text-white" size={32} />
           </div>
-          <h3 className="font-playfair text-xl font-bold text-gray-800 mb-2">
+          <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-2">
             Créer un bon cadeau
           </h3>
-          <p className="text-gray-600 text-sm">
+          <p className="text-neutral-body text-sm">
             Créez un bon cadeau personnalisé pour offrir un moment de détente
           </p>
         </motion.button>
@@ -94,13 +94,13 @@ const GiftVoucher: React.FC = () => {
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
         >
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4 group-hover:bg-blue-500 transition-colors">
-            <Search className="text-blue-600 group-hover:text-white" size={32} />
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-accent-sand rounded-full mb-4 group-hover:bg-brand transition-colors">
+            <Search className="text-brand group-hover:text-neutral-offwhite" size={32} />
           </div>
-          <h3 className="font-playfair text-xl font-bold text-gray-800 mb-2">
+          <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-2">
             Rechercher un bon
           </h3>
-          <p className="text-gray-600 text-sm">
+          <p className="text-neutral-body text-sm">
             Retrouvez vos bons cadeaux existants par email
           </p>
         </motion.button>
@@ -111,13 +111,13 @@ const GiftVoucher: React.FC = () => {
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
         >
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-purple-100 rounded-full mb-4 group-hover:bg-purple-500 transition-colors">
-            <BarChart3 className="text-purple-600 group-hover:text-white" size={32} />
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-accent-rose rounded-full mb-4 group-hover:bg-brand transition-colors">
+            <BarChart3 className="text-brand group-hover:text-neutral-offwhite" size={32} />
           </div>
-          <h3 className="font-playfair text-xl font-bold text-gray-800 mb-2">
+          <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-2">
             Statistiques
           </h3>
-          <p className="text-gray-600 text-sm">
+          <p className="text-neutral-body text-sm">
             Consultez les statistiques des bons cadeaux
           </p>
         </motion.button>
@@ -126,7 +126,7 @@ const GiftVoucher: React.FC = () => {
       {/* Recherche rapide par numéro */}
       <div className="max-w-md mx-auto">
         <div className="bg-white rounded-2xl shadow-lg p-6">
-          <h3 className="font-playfair text-xl font-bold text-gray-800 mb-4 text-center">
+          <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-4 text-center">
             Recherche rapide
           </h3>
           <div className="flex space-x-3">
@@ -135,7 +135,7 @@ const GiftVoucher: React.FC = () => {
               value={voucherNumber}
               onChange={(e) => setVoucherNumber(e.target.value)}
               placeholder="Numéro du bon cadeau"
-              className="flex-1 p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+              className="flex-1 p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
             />
             <Button
               variant="primary"
@@ -158,10 +158,10 @@ const GiftVoucher: React.FC = () => {
   const renderSearchView = () => (
     <div className="space-y-8">
       <div className="text-center">
-        <h2 className="font-playfair text-3xl font-bold text-gray-800 mb-4">
+        <h2 className="font-playfair text-3xl font-bold text-neutral-ink mb-4">
           Rechercher vos bons cadeaux
         </h2>
-        <p className="text-gray-600">
+        <p className="text-neutral-body">
           Entrez votre adresse email pour retrouver tous vos bons cadeaux
         </p>
       </div>
@@ -173,7 +173,7 @@ const GiftVoucher: React.FC = () => {
             value={searchEmail}
             onChange={(e) => setSearchEmail(e.target.value)}
             placeholder="votre@email.com"
-            className="flex-1 p-3 border-2 border-gray-200 rounded-xl font-nunito focus:border-[#F7D9D9] focus:outline-none"
+            className="flex-1 p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
             onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
           />
           <Button
@@ -194,7 +194,7 @@ const GiftVoucher: React.FC = () => {
 
       {vouchers.length > 0 && (
         <div className="space-y-6">
-          <h3 className="font-playfair text-2xl font-bold text-gray-800 text-center">
+          <h3 className="font-playfair text-2xl font-bold text-neutral-ink text-center">
             Vos bons cadeaux ({vouchers.length})
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -211,7 +211,7 @@ const GiftVoucher: React.FC = () => {
       )}
 
       {!searchLoading && vouchers.length === 0 && searchEmail && (
-        <div className="text-center text-gray-500">
+        <div className="text-center text-neutral-body">
           <p>Aucun bon cadeau trouvé pour cette adresse email.</p>
         </div>
       )}
@@ -221,14 +221,14 @@ const GiftVoucher: React.FC = () => {
   const renderStatsView = () => (
     <div className="space-y-8">
       <div className="text-center">
-        <h2 className="font-playfair text-3xl font-bold text-gray-800 mb-4">
+        <h2 className="font-playfair text-3xl font-bold text-neutral-ink mb-4">
           Statistiques des bons cadeaux
         </h2>
       </div>
 
       {statsLoading ? (
         <div className="text-center">
-          <p className="text-gray-500">Chargement des statistiques...</p>
+          <p className="text-neutral-body">Chargement des statistiques...</p>
         </div>
       ) : statsError ? (
         <div className="text-center text-red-600">
@@ -237,31 +237,31 @@ const GiftVoucher: React.FC = () => {
       ) : stats ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="bg-white rounded-2xl shadow-lg p-6 text-center">
-            <div className="text-3xl font-bold text-[#D4A574] mb-2">
+            <div className="text-3xl font-bold text-brand mb-2">
               {stats.total_vouchers}
             </div>
-            <div className="text-gray-600">Total des bons</div>
+            <div className="text-neutral-body">Total des bons</div>
           </div>
           
           <div className="bg-white rounded-2xl shadow-lg p-6 text-center">
-            <div className="text-3xl font-bold text-green-600 mb-2">
+            <div className="text-3xl font-bold text-accent-sage mb-2">
               {(stats.total_value_cents / 100).toFixed(0)}€
             </div>
-            <div className="text-gray-600">Valeur totale</div>
+            <div className="text-neutral-body">Valeur totale</div>
           </div>
           
           <div className="bg-white rounded-2xl shadow-lg p-6 text-center">
-            <div className="text-3xl font-bold text-blue-600 mb-2">
+            <div className="text-3xl font-bold text-brand mb-2">
               {stats.used_count}
             </div>
-            <div className="text-gray-600">Bons utilisés</div>
+            <div className="text-neutral-body">Bons utilisés</div>
           </div>
           
           <div className="bg-white rounded-2xl shadow-lg p-6 text-center">
-            <div className="text-3xl font-bold text-orange-600 mb-2">
+            <div className="text-3xl font-bold text-accent-rose mb-2">
               {stats.pending_count}
             </div>
-            <div className="text-gray-600">En attente</div>
+            <div className="text-neutral-body">En attente</div>
           </div>
         </div>
       ) : null}
@@ -269,7 +269,7 @@ const GiftVoucher: React.FC = () => {
   );
 
   return (
-    <div className="pt-24 pb-16 bg-gray-50 min-h-screen">
+    <div className="pt-24 pb-16 bg-neutral-offwhite min-h-screen">
       <div className="container mx-auto px-4">
         {/* Navigation */}
         {viewMode !== 'home' && (
