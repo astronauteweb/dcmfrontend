@@ -17,8 +17,10 @@ import QuestionnaireResult from '../components/questionnaire/QuestionnaireResult
 import { giftVoucherService } from '../services/giftVoucherService';
 import PaymentSection from '../components/payments/PaymentSection';
 import { paymentService } from '../services/paymentService';
+
 import { stripePromise } from '../lib/stripe';
 
+import { scrollAndFocus } from '../utils/scroll';
 const reservationSchema = z.object({
   service: z.string().min(1, "Veuillez choisir un service"),
   datetime: z.date({
@@ -71,7 +73,6 @@ const Reservation: React.FC = () => {
 
       if (paymentIntentId && redirectStatus === 'succeeded') {
         try {
-          // Récupérer le payment intent depuis notre backend
           const response = await fetch(`${API_BASE_URL}/api/payments/intent/${paymentIntentId}`);
           if (!response.ok) throw new Error('Erreur lors de la récupération du paiement');
           
@@ -79,14 +80,11 @@ const Reservation: React.FC = () => {
           const bookingId = paymentIntent.metadata?.booking_id;
           
           if (bookingId) {
-            // Nettoyer l'URL
             window.history.replaceState({}, document.title, window.location.pathname);
-            // Afficher la confirmation
             await createFinalBookingWithId(parseInt(bookingId, 10));
           }
         } catch (error) {
           console.error('Erreur lors de la récupération du paiement:', error);
-          // En cas d'erreur, on essaie de récupérer l'ID de la réservation depuis l'URL
           const bookingIdMatch = window.location.search.match(/booking_id=(\d+)/);
           if (bookingIdMatch) {
             await createFinalBookingWithId(parseInt(bookingIdMatch[1], 10));
@@ -245,11 +243,18 @@ const Reservation: React.FC = () => {
 
   // Hooks pour les nouvelles fonctionnalités
   const { questionnaire } = useQuestionnaire(selectedServiceData?.name);
+  const [ariaMessage, setAriaMessage] = useState('');
   const { validation, submitQuestionnaire } = useQuestionnaireValidation();
 
   const handleCategorySelect = (categorySlug: string) => {
     setSelectedCategorySlug(categorySlug);
     setShowServices(true);
+    setTimeout(() => {
+      const el = document.querySelector('[data-section="services"]');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 100);
   };
 
   const handleGiftVoucherCheck = async () => {
@@ -293,26 +298,27 @@ const Reservation: React.FC = () => {
   };
 
   const handleServiceSelect = () => {
-    // Scroll vers la section des dates/horaires après sélection du service
-    // Utilise requestAnimationFrame pour s'assurer que le DOM est mis à jour
-    const scrollToDateTime = () => {
-      const dateTimeSection = document.querySelector('[data-section="datetime"]');
+    const tryScroll = () => {
+      const dateTimeSection = document.querySelector('[data-section="datetime"]') as HTMLElement | null;
       if (dateTimeSection) {
-        dateTimeSection.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-          inline: 'nearest'
-        });
+        scrollAndFocus(dateTimeSection, { hash: '#datetime', announce: setAriaMessage, message: 'Étape 2 : Choisissez une date et une heure', focusSelector: 'h2, h3', pushState: true });
       } else {
-        // Si l'élément n'existe pas encore, réessayer au prochain frame
-        requestAnimationFrame(scrollToDateTime);
+        requestAnimationFrame(tryScroll);
       }
     };
+    setTimeout(() => requestAnimationFrame(tryScroll), 100);
+  };
 
-    // Attendre que React ait rendu le composant
-    setTimeout(() => {
-      requestAnimationFrame(scrollToDateTime);
-    }, 100);
+  const handleDateSelected = () => {
+    const tryScroll = () => {
+      const infoSection = document.querySelector('[data-section="customer"]') as HTMLElement | null;
+      if (infoSection) {
+        scrollAndFocus(infoSection, { hash: '#infos', announce: setAriaMessage, message: 'Étape 3 : Vos informations', focusSelector: 'input, h3', pushState: true });
+      } else {
+        requestAnimationFrame(tryScroll);
+      }
+    };
+    setTimeout(() => requestAnimationFrame(tryScroll), 50);
   };
 
   const onSubmit = async (data: ReservationForm) => {
@@ -329,7 +335,7 @@ const Reservation: React.FC = () => {
       const tempBooking = await createTempBooking(data);
       setTempBookingId(tempBooking.id);
 
-      // Si un bon cadeau est utilisé et valide, pas de paiement nécessaire (déjà appliqué côté backend via voucher_number)
+      // Si un bon cadeau est utilisé et valide, pas de paiement nécessaire (déjÃ  appliqué cÃ´té backend via voucher_number)
       if (useGiftVoucherFlag && giftVoucherNumber.trim()) {
         await createFinalBookingWithId(tempBooking.id);
       } else {
@@ -471,7 +477,7 @@ const Reservation: React.FC = () => {
         const tempBooking = await createTempBooking(formData);
         setTempBookingId(tempBooking.id);
 
-        // Si un bon cadeau est utilisé et valide, pas de paiement nécessaire (déjà appliqué côté backend via voucher_number)
+        // Si un bon cadeau est utilisé et valide, pas de paiement nécessaire (déjÃ  appliqué cÃ´té backend via voucher_number)
         if (useGiftVoucherFlag && giftVoucherNumber.trim()) {
           await createFinalBookingWithId(tempBooking.id);
         } else {
@@ -508,6 +514,7 @@ const Reservation: React.FC = () => {
   return (
     <div className="pt-24 pb-16 bg-neutral-offwhite">
       <div className="container mx-auto px-4">
+        <div aria-live="polite" role="status" className="sr-only">{ariaMessage}</div>
         {/* Hero Section */}
         {currentStep !== 'questionnaire' && currentStep !== 'questionnaire-result' && currentStep !== 'confirmation' && (
           <div className="text-center mb-12">
@@ -621,7 +628,7 @@ const Reservation: React.FC = () => {
             {/* Sélection de la catégorie */}
             {!giftVoucherInfo && (
               <>
-                <div className="space-y-4">
+                <div data-section="category-selection" className="space-y-4">
               <label className="block font-playfair font-bold text-neutral-ink mb-6 text-center text-2xl">
                 Choisissez votre catégorie de soin
               </label>
@@ -680,6 +687,7 @@ const Reservation: React.FC = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 20 }}
+                  data-section="services"
                   className="space-y-4"
                 >
                   <h3 className="font-playfair font-bold text-2xl text-center text-neutral-ink mb-6">
@@ -769,7 +777,10 @@ const Reservation: React.FC = () => {
                       <TimeSlotSelector
                         serviceId={selectedService ? parseInt(selectedService) : null}
                         selectedDateTime={field.value}
-                        onDateTimeSelect={field.onChange}
+                        onDateTimeSelect={(date) => {
+                          field.onChange(date);
+                          handleDateSelected();
+                        }}
                         className="w-full"
                       />
                     )}
@@ -865,13 +876,13 @@ const Reservation: React.FC = () => {
                 {(selectedServiceData?.category?.slug === 'spa' || selectedServiceData?.category?.slug === 'bebe') && (
                   <div>
                     <label className="block font-playfair font-bold text-neutral-ink mb-2">
-                      Âge du bébé
+                      Ã‚ge du bébé
                     </label>
                     <select
                       {...register('baby_age')}
                       className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                     >
-                      <option value="">Sélectionnez l'âge de votre bébé</option>
+                      <option value="">Sélectionnez l'Ã¢ge de votre bébé</option>
                       {Array.from({ length: 12 }, (_, i) => i + 1).map((month) => (
                         <option key={month} value={month}>{month} mois</option>
                       ))}
@@ -993,7 +1004,12 @@ const Reservation: React.FC = () => {
               <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8">
                 <h2 className="font-playfair text-2xl font-bold text-neutral-ink mb-4 text-center">Paiement sécurisé</h2>
                 {paymentAmountCents !== null && (
-                  <p className="text-center text-neutral-body mb-6">Montant: <strong>{(paymentAmountCents / 100).toFixed(2)} €</strong></p>
+                  <div className="flex items-center justify-center mb-6 bg-brand/10 py-3 px-4 rounded-xl">
+                    <p className="text-center text-neutral-ink">
+                      <span className="text-neutral-body mr-2">Montant à régler:</span>
+                      <span className="font-bold text-xl text-brand">{(paymentAmountCents / 100).toFixed(2)} €</span>
+                    </p>
+                  </div>
                 )}
                 {paymentError && (
                   <div className="p-3 bg-red-50 border border-red-200 rounded-md text-red-700 text-sm mb-4 text-center">
@@ -1080,3 +1096,5 @@ const Reservation: React.FC = () => {
 };
 
 export default Reservation;
+
+

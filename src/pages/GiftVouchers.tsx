@@ -14,6 +14,7 @@ import { useRef } from 'react';
 import PaymentSection from '../components/payments/PaymentSection';
 import { paymentService } from '../services/paymentService';
 import { stripePromise } from '../lib/stripe';
+import { scrollAndFocus } from '../utils/scroll';
 
 const giftVoucherSchema = z.object({
   service_id: z.string().min(1, "Veuillez choisir un service"),
@@ -47,6 +48,7 @@ const GiftVouchers: React.FC = () => {
     }
     return null;
   });
+  const [ariaMessage, setAriaMessage] = useState('');
 
   // Fetch categories and services from API
   const { categories, loading: categoriesLoading } = useServiceCategories();
@@ -67,9 +69,30 @@ const GiftVouchers: React.FC = () => {
   const selectedServiceId = watch('service_id');
   const selectedService = services.find(s => s.id.toString() === selectedServiceId);
 
+  // When a service is selected, scroll to buyer info
+  useEffect(() => {
+    if (!selectedServiceId) return;
+    const tryScroll = () => {
+      const buyer = document.querySelector('[data-section="buyer"]') as HTMLElement | null;
+      if (buyer) {
+        scrollAndFocus(buyer, { hash: '#acheteur', announce: setAriaMessage, message: 'Étape 2 : Vos informations', focusSelector: 'h3, input', pushState: true });
+      } else {
+        requestAnimationFrame(tryScroll);
+      }
+    };
+    setTimeout(() => requestAnimationFrame(tryScroll), 100);
+  }, [selectedServiceId]);
+
   const handleCategorySelect = (categorySlug: string) => {
     setSelectedCategorySlug(categorySlug);
     setShowServices(true);
+    // Scroll to services section
+    setTimeout(() => {
+      const el = document.querySelector('[data-section="services"]') as HTMLElement | null;
+      if (el) {
+        scrollAndFocus(el, { hash: '#services', announce: setAriaMessage, message: 'Étape 1 : Sélectionnez le service', focusSelector: 'h3', pushState: true });
+      }
+    }, 100);
   };
 
   const handleDownloadVoucher = () => {
@@ -221,6 +244,7 @@ const GiftVouchers: React.FC = () => {
     return (
       <div className="pt-24 pb-16 bg-neutral-offwhite">
         <div className="container mx-auto px-4">
+        <div aria-live="polite" role="status" className="sr-only">{ariaMessage}</div>
           <div className="max-w-2xl mx-auto text-center">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -429,6 +453,7 @@ const GiftVouchers: React.FC = () => {
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
+                  data-section="services"
                   className="space-y-4"
                 >
                   <h3 className="font-playfair font-bold text-xl text-center text-neutral-ink mb-6">
@@ -495,7 +520,7 @@ const GiftVouchers: React.FC = () => {
                 className="space-y-8"
               >
                 {/* Informations acheteur */}
-                <div className="bg-neutral-offwhite rounded-xl p-6">
+                <div data-section="buyer" className="bg-neutral-offwhite rounded-xl p-6">
                   <h3 className="font-playfair font-bold text-xl text-neutral-ink mb-6 flex items-center">
                     <User className="mr-2" size={20} />
                     Vos informations
