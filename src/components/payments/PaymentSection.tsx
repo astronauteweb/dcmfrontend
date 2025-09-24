@@ -15,14 +15,30 @@ interface PaymentSectionProps {
 
 const PaymentSection: React.FC<PaymentSectionProps> = ({ clientSecret, bookingId, amountCents, onSuccess, onError, returnUrl }) => {
   const paymentSucceeded = React.useRef(false);
+  const skipCancelRuns = React.useRef(import.meta.env.MODE !== 'production' ? 1 : 0);
+  const previousBookingId = React.useRef<number | null | undefined>(undefined);
 
   React.useEffect(() => {
+    if (!bookingId) {
+      return;
+    }
+
+    if (previousBookingId.current !== bookingId) {
+      previousBookingId.current = bookingId;
+      skipCancelRuns.current = import.meta.env.MODE !== 'production' ? 1 : 0;
+    }
+
     // Cette fonction de nettoyage sera appelée lorsque le composant est démonté
     return () => {
-      if (!paymentSucceeded.current && bookingId) {
+      if (skipCancelRuns.current > 0) {
+        skipCancelRuns.current -= 1;
+        return;
+      }
+
+      if (!paymentSucceeded.current) {
         console.log(`Annulation de la réservation temporaire #${bookingId}...`);
         // Pas besoin d'attendre la réponse, on lance la requête en "fire and forget"
-                fetch(`${API_BASE_URL}/api/bookings/${bookingId}/cancel`, {
+        fetch(`${API_BASE_URL}/api/bookings/${bookingId}/cancel`, {
           method: 'PATCH',
         }).catch(err => {
           console.error("Erreur lors de l'annulation de la réservation:", err);
