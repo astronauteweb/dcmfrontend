@@ -17,9 +17,7 @@ import QuestionnaireResult from '../components/questionnaire/QuestionnaireResult
 import { giftVoucherService } from '../services/giftVoucherService';
 import PaymentSection from '../components/payments/PaymentSection';
 import { paymentService } from '../services/paymentService';
-
 import { stripePromise } from '../lib/stripe';
-
 import { scrollAndFocus } from '../utils/scroll';
 const reservationSchema = z.object({
   service: z.string().min(1, "Veuillez choisir un service"),
