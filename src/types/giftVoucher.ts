@@ -5,8 +5,10 @@ export interface GiftVoucher {
   status: 'pending' | 'paid' | 'validated' | 'used' | 'expired';
   payment_status?: 'pending' | 'paid' | 'failed';
   stripe_payment_intent_id?: string;
+  purchaser_firstname: string;
   purchaser_name: string;
   purchaser_email: string;
+  purchaser_phone?: string;
   recipient_name?: string;
   recipient_email?: string;
   personal_message?: string;

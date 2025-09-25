@@ -1,19 +1,18 @@
 import React, { useState } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, Controller, SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format, addDays, isWeekend } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { Calendar, Info, CheckCircle, AlertCircle } from 'lucide-react';
+import { CheckCircle, AlertCircle } from 'lucide-react';
 import DatePicker, { registerLocale } from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import Button from '../components/ui/Button';
 import ServiceSelector from '../components/reservation/ServiceSelector';
 import SlotSelector from '../components/reservation/SlotSelector';
-import { useServices } from '../hooks/useServices';
 import { useAvailableSlots } from '../hooks/useAvailableSlots';
 import { createBooking } from '../services/api';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import type { BookingRequest } from '../types/api';
 
 // Enregistrer la locale française
@@ -26,9 +25,11 @@ const reservationSchema = z.object({
   customer_email: z.string().email("Adresse email invalide"),
   customer_phone: z.string().regex(/^(?:(?:\+|00)33|0)\s*[1-9](?:[\s.-]*\d{2}){4}$/, "Numéro de téléphone invalide").optional().or(z.literal("")),
   notes: z.string().optional(),
-  terms: z.literal(true, {
-    errorMap: () => ({ message: "Vous devez accepter les conditions générales" })
-  })
+  terms: z
+    .boolean()
+    .refine((value) => value === true, {
+      message: "Vous devez accepter les conditions générales"
+    })
 });
 
 type ReservationForm = z.infer<typeof reservationSchema>;
@@ -40,23 +41,22 @@ const ReservationNew: React.FC = () => {
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
 
-  const { services, loading: servicesLoading, error: servicesError } = useServices();
   const { slots, loading: slotsLoading } = useAvailableSlots(
-    selectedServiceId, 
+    selectedServiceId,
     selectedDate ? format(selectedDate, 'yyyy-MM-dd') : null
   );
 
   const {
     register,
     handleSubmit,
-    watch,
     control,
     formState: { errors, isSubmitting },
-    reset
+    reset,
+    setValue
   } = useForm<ReservationForm>({
     resolver: zodResolver(reservationSchema),
     defaultValues: {
-      service_id: undefined,
+      service_id: 0,
       start_time: '',
       customer_name: '',
       customer_email: '',
@@ -66,33 +66,28 @@ const ReservationNew: React.FC = () => {
     }
   });
 
-  // Synchroniser les valeurs du formulaire avec les états locaux
   React.useEffect(() => {
-    if (selectedServiceId) {
-      // Le service_id sera géré par le formulaire
-    }
-  }, [selectedServiceId]);
+    setValue('service_id', selectedServiceId ?? 0, { shouldValidate: true });
+  }, [selectedServiceId, setValue]);
 
   React.useEffect(() => {
-    if (selectedSlot) {
-      // Le start_time sera géré par le formulaire
-    }
-  }, [selectedSlot]);
+    setValue('start_time', selectedSlot ?? '', { shouldValidate: true });
+  }, [selectedSlot, setValue]);
 
-  const onSubmit = async (data: ReservationForm) => {
+  const onSubmit: SubmitHandler<ReservationForm> = async (data) => {
     try {
       setBookingError(null);
-      
+
       const bookingData: BookingRequest = {
-        service_id: selectedServiceId!,
-        start_time: selectedSlot!,
+        service_id: data.service_id,
+        start_time: data.start_time,
         customer_name: data.customer_name,
         customer_email: data.customer_email,
         customer_phone: data.customer_phone || undefined,
         notes: data.notes || undefined
       };
 
-      const result = await createBooking(bookingData);
+      await createBooking(bookingData);
       setBookingSuccess(true);
       
       // Reset form after successful booking
@@ -100,12 +95,10 @@ const ReservationNew: React.FC = () => {
       setSelectedDate(null);
       setSelectedServiceId(null);
       setSelectedSlot(null);
-      
     } catch (error) {
       setBookingError(error instanceof Error ? error.message : 'Une erreur est survenue');
     }
   };
-
   // Filter out weekends and past dates
   const isDateAvailable = (date: Date) => {
     const today = new Date();
@@ -159,13 +152,6 @@ const ReservationNew: React.FC = () => {
 
           {/* Content */}
           <div className="p-8">
-            {servicesError && (
-              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3">
-                <AlertCircle className="w-5 h-5 text-red-500" />
-                <p className="text-red-700">Erreur: {servicesError}</p>
-              </div>
-            )}
-
             {bookingError && (
               <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3">
                 <AlertCircle className="w-5 h-5 text-red-500" />
@@ -177,22 +163,14 @@ const ReservationNew: React.FC = () => {
               {/* Step 1: Service Selection */}
               <div className="space-y-4">
                 <ServiceSelector
-                  services={services}
                   selectedServiceId={selectedServiceId}
                   onServiceSelect={(serviceId) => {
                     setSelectedServiceId(serviceId);
                     setSelectedDate(null);
                     setSelectedSlot(null);
                   }}
-                  loading={servicesLoading}
                 />
-                <input
-                  type="hidden"
-                  {...register('service_id', { 
-                    value: selectedServiceId || undefined,
-                    valueAsNumber: true 
-                  })}
-                />
+                <input type="hidden" {...register('service_id', { valueAsNumber: true })} />
                 {errors.service_id && (
                   <p className="text-red-500 text-sm">{errors.service_id.message}</p>
                 )}
@@ -238,10 +216,7 @@ const ReservationNew: React.FC = () => {
                     loading={slotsLoading}
                     selectedDate={selectedDate}
                   />
-                  <input
-                    type="hidden"
-                    {...register('start_time', { value: selectedSlot || '' })}
-                  />
+                  <input type="hidden" {...register('start_time')} />
                   {errors.start_time && (
                     <p className="text-red-500 text-sm">{errors.start_time.message}</p>
                   )}
@@ -323,8 +298,8 @@ const ReservationNew: React.FC = () => {
                       render={({ field }) => (
                         <input
                           type="checkbox"
-                          checked={field.value}
-                          onChange={field.onChange}
+                          checked={!!field.value}
+                          onChange={(event) => field.onChange(event.target.checked)}
                           className="mt-1 w-4 h-4 text-pink-600 border-gray-300 rounded focus:ring-pink-500"
                         />
                       )}

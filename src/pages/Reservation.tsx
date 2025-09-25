@@ -1036,11 +1036,15 @@ const Reservation: React.FC = () => {
                       setPaymentError(message);
                       alert(`Erreur de paiement : ${message}`);
                     }}
+                    onBackToBooking={() => {
+                      // Retour à l'étape de réservation - l'annulation sera gérée automatiquement par PaymentSection
+                      setCurrentStep('service');
+                      setPaymentClientSecret(null);
+                      setPaymentAmountCents(null);
+                      setTempBookingId(null);
+                    }}
                   />
                 )}
-                <div className="mt-6 text-center">
-                  <Button variant="secondary" onClick={() => setCurrentStep('service')}>Retour</Button>
-                </div>
               </div>
             </div>
           )}

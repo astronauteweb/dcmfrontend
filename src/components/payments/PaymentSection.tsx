@@ -11,9 +11,10 @@ interface PaymentSectionProps {
   onSuccess?: (paymentIntentId: string) => void;
   onError?: (message: string) => void;
   returnUrl?: string;
+  onBackToBooking?: () => void;
 }
 
-const PaymentSection: React.FC<PaymentSectionProps> = ({ clientSecret, bookingId, amountCents, onSuccess, onError, returnUrl }) => {
+const PaymentSection: React.FC<PaymentSectionProps> = ({ clientSecret, bookingId, amountCents, onSuccess, onError, returnUrl, onBackToBooking }) => {
   const paymentSucceeded = React.useRef(false);
   const skipCancelRuns = React.useRef(import.meta.env.MODE !== 'production' ? 1 : 0);
   const previousBookingId = React.useRef<number | null | undefined>(undefined);
@@ -36,9 +37,9 @@ const PaymentSection: React.FC<PaymentSectionProps> = ({ clientSecret, bookingId
       }
 
       if (!paymentSucceeded.current) {
-        console.log(`Annulation de la réservation temporaire #${bookingId}...`);
-        // Pas besoin d'attendre la réponse, on lance la requête en "fire and forget"
-        fetch(`${API_BASE_URL}/api/bookings/${bookingId}/cancel`, {
+        console.log(`Annulation de la réservation temporaire #${bookingId} et du PaymentIntent...`);
+        // Annuler la réservation ET le PaymentIntent
+        fetch(`${API_BASE_URL}/api/bookings/${bookingId}/cancel?cancel_payment_intent=true`, {
           method: 'PATCH',
         }).catch(err => {
           console.error("Erreur lors de l'annulation de la réservation:", err);
@@ -64,7 +65,8 @@ const PaymentSection: React.FC<PaymentSectionProps> = ({ clientSecret, bookingId
         }}
         onError={onError} 
         amountCents={amountCents ?? undefined} 
-        returnUrl={returnUrl} 
+        returnUrl={returnUrl}
+        onBackToBooking={onBackToBooking}
       />
     </Elements>
   );

@@ -7,9 +7,10 @@ interface PaymentFormProps {
   onError?: (message: string) => void;
   amountCents?: number;
   returnUrl?: string;
+  onBackToBooking?: () => void;
 }
 
-const PaymentForm: React.FC<PaymentFormProps> = ({ onSuccess, onError, amountCents, returnUrl }) => {
+const PaymentForm: React.FC<PaymentFormProps> = ({ onSuccess, onError, amountCents, returnUrl, onBackToBooking }) => {
   const stripe = useStripe();
   const elements = useElements();
   const [submitting, setSubmitting] = useState(false);
@@ -116,10 +117,23 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ onSuccess, onError, amountCen
         )}
 
         <div className="flex items-center justify-between">
-          <div className="text-neutral-body text-sm">
-            {typeof amountCents === 'number' && (
-              <span>Montant: <strong>{(amountCents / 100).toFixed(2)} €</strong></span>
+          <div className="flex items-center gap-4">
+            {onBackToBooking && (
+              <Button 
+                type="button" 
+                variant="secondary" 
+                size="md" 
+                onClick={onBackToBooking}
+                disabled={submitting}
+              >
+                ← Retour
+              </Button>
             )}
+            <div className="text-neutral-body text-sm">
+              {typeof amountCents === 'number' && (
+                <span>Montant: <strong>{(amountCents / 100).toFixed(2)} €</strong></span>
+              )}
+            </div>
           </div>
           <Button type="submit" variant="primary" size="lg" disabled={!stripe || submitting}>
             {submitting ? 'Paiement en cours…' : 'Payer maintenant'}

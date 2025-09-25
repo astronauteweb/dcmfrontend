@@ -1,7 +1,7 @@
 import React from 'react';
 import { paymentService, PaymentOverviewItem } from '../../services/paymentService';
 import Button from '../../components/ui/Button';
-import { RefreshCw, Search, ExternalLink, Loader2 } from 'lucide-react';
+import { RefreshCw, Search, ExternalLink, Loader2, Copy } from 'lucide-react';
 
 const humanAmount = (cents?: number | null) => {
   if (typeof cents !== 'number') return '-';
@@ -194,11 +194,26 @@ const Payments: React.FC = () => {
                 </td>
                 <td className="px-4 py-3 text-sm">
                   {it.stripe_payment_intent_id ? (
-                    <div className="flex items-center space-x-2">
-                      {statusBadge(it.stripe_status)}
-                      {typeof it.stripe_amount === 'number' && (
-                        <span className="text-xs text-gray-500">{humanAmount(it.stripe_amount)}</span>
-                      )}
+                    <div className="space-y-1">
+                      <div className="flex items-center space-x-2">
+                        {statusBadge(it.stripe_status)}
+                        {typeof it.stripe_amount === 'number' && (
+                          <span className="text-xs text-gray-500">{humanAmount(it.stripe_amount)}</span>
+                        )}
+                      </div>
+                      <div className="flex items-center space-x-2 text-xs text-gray-500 font-mono">
+                        <span className="truncate max-w-[180px]" title={it.stripe_payment_intent_id}>
+                          {it.stripe_payment_intent_id}
+                        </span>
+                        <button
+                          onClick={() => it.stripe_payment_intent_id && navigator.clipboard.writeText(it.stripe_payment_intent_id)}
+                          className="inline-flex items-center justify-center rounded border border-gray-200 px-1.5 py-0.5 text-[11px] text-gray-600 hover:bg-gray-100"
+                          title="Copier l'ID"
+                          type="button"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   ) : (
                     <span className="text-gray-400">—</span>
