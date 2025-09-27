@@ -15,7 +15,10 @@ import { useQuestionnaire, useQuestionnaireValidation } from '../hooks/useQuesti
 import QuestionnaireForm from '../components/questionnaire/QuestionnaireForm';
 import QuestionnaireResult from '../components/questionnaire/QuestionnaireResult';
 import { giftVoucherService } from '../services/giftVoucherService';
-
+import PaymentSection from '../components/payments/PaymentSection';
+import { paymentService } from '../services/paymentService';
+import { stripePromise } from '../lib/stripe';
+import { scrollAndFocus } from '../utils/scroll';
 const reservationSchema = z.object({
   service: z.string().min(1, "Veuillez choisir un service"),
   datetime: z.date({
@@ -37,7 +40,7 @@ const reservationSchema = z.object({
 
 type ReservationForm = z.infer<typeof reservationSchema>;
 
-type ReservationStep = 'service' | 'questionnaire' | 'questionnaire-result' | 'booking' | 'payment' | 'confirmation';
+type ReservationStep = 'service' | 'questionnaire' | 'questionnaire-result' | 'booking' | 'payment' | 'payment-processing' | 'confirmation';
 
 const Reservation: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -55,6 +58,55 @@ const Reservation: React.FC = () => {
   const [giftVoucherError, setGiftVoucherError] = useState<string | null>(null);
   const [isGiftVoucherExpanded, setIsGiftVoucherExpanded] = useState(false);
   const [categoryUpdateKey, setCategoryUpdateKey] = useState(0);
+  const [paymentClientSecret, setPaymentClientSecret] = useState<string | null>(null);
+  const [paymentAmountCents, setPaymentAmountCents] = useState<number | null>(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [isProcessingBooking, setIsProcessingBooking] = useState(false);
+  // Synchronously check for post-payment redirect to prevent UI flash
+  const params = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
+  const isPostPaymentRedirect = params.has('payment_intent') && params.has('redirect_status');
+  const [isConfirmingPayment, setIsConfirmingPayment] = useState(isPostPaymentRedirect);
+
+  // Gérer le retour de paiement Stripe
+  React.useEffect(() => {
+    if (!isConfirmingPayment) return;
+
+    const handlePaymentReturn = async () => {
+      const params = new URLSearchParams(window.location.search);
+      const paymentIntentId = params.get('payment_intent');
+
+      try {
+        // On ne fait rien si l'ID n'est pas là, l'état isConfirmingPayment gère déjà l'UI
+        if (!paymentIntentId) throw new Error('Payment Intent ID manquant');
+
+        const response = await fetch(`${API_BASE_URL}/api/payments/intent/${paymentIntentId}`);
+        if (!response.ok) throw new Error('Erreur lors de la récupération des détails du paiement');
+        
+        const paymentIntent = await response.json();
+        const bookingId = paymentIntent.metadata?.booking_id;
+        
+        if (bookingId) {
+          // Finaliser la réservation SANS l'option showProcessing, car l'UI est déjà gérée
+          await createFinalBookingWithId(parseInt(bookingId, 10));
+        } else {
+          throw new Error('ID de réservation manquant dans les métadonnées du paiement');
+        }
+      } catch (error) {
+        console.error('Erreur lors de la finalisation du paiement:', error);
+        const message = error instanceof Error ? error.message : 'Une erreur est survenue.';
+        setPaymentError(message);
+        // En cas d'erreur, on arrête le chargement et on retourne à l'étape de paiement
+        setCurrentStep('payment'); 
+      } finally {
+        // Quoi qu'il arrive, on arrête l'état de confirmation de paiement
+        setIsConfirmingPayment(false);
+        // Nettoyer l'URL
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    };
+
+    handlePaymentReturn();
+  }, [isConfirmingPayment]);
 
   // Scroll automatique vers la section pertinente lors des changements d'étape
   React.useEffect(() => {
@@ -140,6 +192,31 @@ const Reservation: React.FC = () => {
     }
   }, [searchParams, categories]);
 
+  // Post-redirect Stripe handling: if redirected back with client_secret, retrieve PI and finalize
+  React.useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const clientSecret = params.get('payment_intent_client_secret');
+    if (!clientSecret) return;
+    (async () => {
+      try {
+        const stripe = await stripePromise;
+        if (!stripe) return;
+        const { paymentIntent, error } = await stripe.retrievePaymentIntent(clientSecret);
+        if (error || !paymentIntent) return;
+        const status = paymentIntent.status;
+        const type = (paymentIntent.metadata && (paymentIntent.metadata as any).type) || undefined;
+        if ((status === 'succeeded' || status === 'processing' || status === 'requires_capture') && type === 'booking') {
+          const bookingIdStr = (paymentIntent.metadata as any).booking_id;
+          const bookingId = bookingIdStr ? parseInt(bookingIdStr, 10) : undefined;
+          if (bookingId) {
+            await createFinalBookingWithId(bookingId);
+          }
+        }
+      } catch (e) {
+        console.error('Erreur post-redirection Stripe:', e);
+      }
+    })();
+  }, []);
 
   const {
     register,
@@ -175,30 +252,37 @@ const Reservation: React.FC = () => {
       setForceUpdate(prev => prev + 1);
     }
   }, [selectedService]);
-  
+
   // Hooks pour les nouvelles fonctionnalités
   const { questionnaire } = useQuestionnaire(selectedServiceData?.name);
+  const [ariaMessage, setAriaMessage] = useState('');
   const { validation, submitQuestionnaire } = useQuestionnaireValidation();
 
   const handleCategorySelect = (categorySlug: string) => {
     setSelectedCategorySlug(categorySlug);
     setShowServices(true);
+    setTimeout(() => {
+      const el = document.querySelector('[data-section="services"]');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 100);
   };
 
   const handleGiftVoucherCheck = async () => {
     if (!giftVoucherNumber.trim()) return;
-    
+
     setGiftVoucherLoading(true);
     setGiftVoucherError(null);
     setGiftVoucherInfo(null);
 
     try {
       const result = await giftVoucherService.getWithService(giftVoucherNumber);
-      
+
       if (result.found && result.service && result.is_valid) {
         // Pré-remplir le service
         setGiftVoucherInfo(result.service);
-        
+
         // Trouver la catégorie du service
         for (const category of categories) {
           const categoryServices = await fetch(`${API_BASE_URL}/api/services?category=${category.slug}`).then(r => r.json());
@@ -210,7 +294,7 @@ const Reservation: React.FC = () => {
             break;
           }
         }
-        
+
         // Activer le flag du bon cadeau
         setUseGiftVoucher(true);
       } else {
@@ -226,47 +310,74 @@ const Reservation: React.FC = () => {
   };
 
   const handleServiceSelect = () => {
-    // Scroll vers la section des dates/horaires après sélection du service
-    // Utilise requestAnimationFrame pour s'assurer que le DOM est mis à jour
-    const scrollToDateTime = () => {
-      const dateTimeSection = document.querySelector('[data-section="datetime"]');
+    const tryScroll = () => {
+      const dateTimeSection = document.querySelector('[data-section="datetime"]') as HTMLElement | null;
       if (dateTimeSection) {
-        dateTimeSection.scrollIntoView({ 
-          behavior: 'smooth', 
-          block: 'start',
-          inline: 'nearest'
-        });
+        scrollAndFocus(dateTimeSection, { hash: '#datetime', announce: setAriaMessage, message: 'Étape 2 : Choisissez une date et une heure', focusSelector: 'h2, h3', pushState: true });
       } else {
-        // Si l'élément n'existe pas encore, réessayer au prochain frame
-        requestAnimationFrame(scrollToDateTime);
+        requestAnimationFrame(tryScroll);
       }
     };
-    
-    // Attendre que React ait rendu le composant
-    setTimeout(() => {
-      requestAnimationFrame(scrollToDateTime);
-    }, 100);
+    setTimeout(() => requestAnimationFrame(tryScroll), 100);
   };
 
+  const handleDateSelected = () => {
+    const tryScroll = () => {
+      const infoSection = document.querySelector('[data-section="customer"]') as HTMLElement | null;
+      if (infoSection) {
+        scrollAndFocus(infoSection, { hash: '#infos', announce: setAriaMessage, message: 'Étape 3 : Vos informations', focusSelector: 'input, h3', pushState: true });
+      } else {
+        requestAnimationFrame(tryScroll);
+      }
+    };
+    setTimeout(() => requestAnimationFrame(tryScroll), 50);
+  };
 
   const onSubmit = async (data: ReservationForm) => {
     try {
+      setIsProcessingBooking(true);
       // Vérifier si un questionnaire est requis et non encore rempli
       if (questionnaire && currentStep === 'service') {
         // Stocker les données du formulaire sans créer de réservation
         setFormData(data);
         setCurrentStep('questionnaire');
+        setIsProcessingBooking(false);
         return;
       }
 
       // Si on arrive ici, soit pas de questionnaire, soit questionnaire validé
       const tempBooking = await createTempBooking(data);
       setTempBookingId(tempBooking.id);
-      await createFinalBookingWithId(tempBooking.id);
+
+      // Si un bon cadeau est utilisé et valide, pas de paiement nécessaire (déjÃ  appliqué cÃ´té backend via voucher_number)
+      if (useGiftVoucherFlag && giftVoucherNumber.trim()) {
+        await createFinalBookingWithId(tempBooking.id);
+      } else {
+        // Initier le paiement Stripe pour cette réservation
+        const amount = typeof selectedServiceData?.price === 'number' ? selectedServiceData.price : undefined;
+        try {
+          const resp = await paymentService.createPaymentIntent({
+            type: 'booking',
+            booking_id: tempBooking.id,
+            ...(typeof amount === 'number' ? { amount_cents: amount } : {}),
+            customer_email: data.email,
+            description: `Réservation #${tempBooking.id}`,
+          });
+          setPaymentClientSecret(resp.client_secret);
+          setPaymentAmountCents(typeof amount === 'number' ? amount : null);
+          setCurrentStep('payment');
+        } catch (e: any) {
+          const message = e?.message || "Erreur lors de l'initialisation du paiement";
+          setPaymentError(message);
+          alert(message);
+        }
+      }
     } catch (error) {
       console.error('Erreur lors de la réservation:', error);
       const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
       alert(`Une erreur est survenue : ${errorMessage}`);
+    } finally {
+      setIsProcessingBooking(false);
     }
   };
 
@@ -276,9 +387,9 @@ const Reservation: React.FC = () => {
     const day = data.datetime.getDate();
     const hours = data.datetime.getHours();
     const minutes = data.datetime.getMinutes();
-    
+
     const localISOString = `${year}-${(month + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}T${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:00`;
-    
+
     const payload = {
       service_id: parseInt(data.service),
       start_time: localISOString,
@@ -288,18 +399,18 @@ const Reservation: React.FC = () => {
       notes: data.notes || '',
       voucher_number: giftVoucherNumber || undefined
     };
-    
+
     const response = await fetch(`${API_BASE_URL}/api/bookings`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
-    
+
     if (!response.ok) {
       const errorData = await response.json();
       throw new Error(errorData.detail || 'Erreur lors de la réservation');
     }
-    
+
     return response.json();
   };
 
@@ -308,45 +419,80 @@ const Reservation: React.FC = () => {
       console.error('Aucun ID de réservation temporaire');
       return;
     }
-    
-    // Utiliser le bon cadeau si fourni
-    if (useGiftVoucherFlag && giftVoucherNumber && tempBookingId) {
-      await giftVoucherService.use(giftVoucherNumber, tempBookingId);
+
+    // Si bon cadeau, aller directement à la confirmation (déjà appliqué côté backend via voucher_number)
+    if (useGiftVoucherFlag && giftVoucherNumber.trim()) {
+      await createFinalBookingWithId(tempBookingId);
+      return;
     }
-    
-    // Récupérer les détails de la réservation et aller à la confirmation
-    const bookingResponse = await fetch(`${API_BASE_URL}/api/bookings/${tempBookingId}`);
-    const bookingData = await bookingResponse.json();
-    
-    // Debug: Afficher les données récupérées
-    console.log('Booking data from API:', bookingData);
-    console.log('API Response status:', bookingResponse.status);
-    
-    setFinalBooking(bookingData);
-    setCurrentStep('confirmation');
+
+    // Initier le paiement Stripe pour cette réservation
+    const amount = typeof selectedServiceData?.price === 'number' ? selectedServiceData.price : undefined;
+    try {
+      setIsProcessingBooking(true);
+      const resp = await paymentService.createPaymentIntent({
+        type: 'booking',
+        booking_id: tempBookingId,
+        ...(typeof amount === 'number' ? { amount_cents: amount } : {}),
+        customer_email: formData?.email || '',
+        description: `Réservation #${tempBookingId}`,
+      });
+      setPaymentClientSecret(resp.client_secret);
+      setPaymentAmountCents(typeof amount === 'number' ? amount : null);
+      setCurrentStep('payment');
+    } catch (e: any) {
+      const message = e?.message || "Erreur lors de l'initialisation du paiement";
+      setPaymentError(message);
+      alert(message);
+    } finally {
+      setIsProcessingBooking(false);
+    }
   };
 
-  const createFinalBookingWithId = async (bookingId: number) => {
-    // Utiliser le bon cadeau si fourni
-    if (useGiftVoucherFlag && giftVoucherNumber && bookingId) {
-      await giftVoucherService.use(giftVoucherNumber, bookingId);
+  const createFinalBookingWithId = async (
+    bookingId: number,
+    options: { showProcessing?: boolean; fallbackStep?: ReservationStep } = {}
+  ) => {
+    const { showProcessing = false, fallbackStep = showProcessing ? 'payment' : 'service' } = options;
+
+    // L'option showProcessing est conservée pour les cas sans redirection (ex: bon cadeau)
+    if (showProcessing) {
+      setCurrentStep('payment-processing');
+      await new Promise(resolve => setTimeout(resolve, 2000)); // Délai pour la visibilité
     }
-    
-    // Récupérer les détails de la réservation et aller à la confirmation
-    const bookingResponse = await fetch(`${API_BASE_URL}/api/bookings/${bookingId}`);
-    const bookingData = await bookingResponse.json();
-    
-    // Debug: Afficher les données récupérées
-    console.log('Booking data from API:', bookingData);
-    console.log('API Response status:', bookingResponse.status);
-    
-    setFinalBooking(bookingData);
-    setCurrentStep('confirmation');
+
+    try {
+      const bookingResponse = await fetch(`${API_BASE_URL}/api/bookings/${bookingId}`);
+      const bookingData = await bookingResponse.json();
+
+      if (!bookingResponse.ok) {
+        throw new Error(bookingData?.detail || "Impossible de récupérer la réservation confirmée.");
+      }
+
+      // Debug: Afficher les données récupérées
+      console.log('Booking data from API:', bookingData);
+      console.log('API Response status:', bookingResponse.status);
+
+      setFinalBooking(bookingData);
+      setCurrentStep('confirmation');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Une erreur est survenue lors de la confirmation.";
+      console.error('Erreur lors de la récupération du booking confirmé:', error);
+
+      if (fallbackStep === 'payment') {
+        setPaymentError(message);
+      }
+
+      alert(message);
+      setCurrentStep(fallbackStep);
+    } finally {
+      setIsProcessingBooking(false);
+    }
   };
 
   const handleQuestionnaireSubmit = async (responses: Record<string, boolean | string>) => {
     if (!formData || !questionnaire) return;
-    
+
     console.log('🔍 Debug questionnaire object:', questionnaire);
     console.log('🔍 questionnaire.questionnaire_type:', questionnaire.questionnaire_type);
     
@@ -371,18 +517,41 @@ const Reservation: React.FC = () => {
 
   const handleQuestionnaireResult = async () => {
     if (validation?.is_eligible) {
-      // Créer la réservation maintenant que le questionnaire est validé
+      if (!formData) return;
+      setIsProcessingBooking(true);
       try {
-        if (!formData) return;
-        
         const tempBooking = await createTempBooking(formData);
         setTempBookingId(tempBooking.id);
-        
-        // Finaliser directement la réservation avec l'ID récupéré
-        await createFinalBookingWithId(tempBooking.id);
+
+        // Si un bon cadeau est utilisé et valide, pas de paiement nécessaire (déjÃ  appliqué cÃ´té backend via voucher_number)
+        if (useGiftVoucherFlag && giftVoucherNumber.trim()) {
+          await createFinalBookingWithId(tempBooking.id);
+          return;
+        }
+
+        // Initier le paiement Stripe pour cette réservation
+        const amount = typeof selectedServiceData?.price === 'number' ? selectedServiceData.price : undefined;
+        try {
+          const resp = await paymentService.createPaymentIntent({
+            type: 'booking',
+            booking_id: tempBooking.id,
+            ...(typeof amount === 'number' ? { amount_cents: amount } : {}),
+            customer_email: formData.email,
+            description: `Réservation #${tempBooking.id}`,
+          });
+          setPaymentClientSecret(resp.client_secret);
+          setPaymentAmountCents(typeof amount === 'number' ? amount : null);
+          setCurrentStep('payment');
+        } catch (e: any) {
+          const message = e?.message || "Erreur lors de l'initialisation du paiement";
+          setPaymentError(message);
+          alert(message);
+        }
       } catch (error) {
         console.error('Erreur lors de la finalisation:', error);
         alert('Erreur lors de la finalisation de la réservation');
+      } finally {
+        setIsProcessingBooking(false);
       }
     } else {
       // Retour au début si non éligible - pas de réservation à supprimer
@@ -391,9 +560,62 @@ const Reservation: React.FC = () => {
     }
   };
 
+  // Affiche l'écran de chargement immédiatement si on est en train de confirmer un paiement post-redirection
+  if (isConfirmingPayment) {
+    return (
+      <div className="pt-12 pb-16 min-h-screen flex items-center justify-center bg-neutral-offwhite">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="max-w-2xl mx-auto"
+        >
+          <div className="bg-white rounded-3xl shadow-lg p-10 text-center">
+            <div className="inline-flex items-center justify-center w-20 h-20 bg-accent-rose rounded-full mb-6">
+              <motion.div
+                className="h-10 w-10 rounded-full border-4 border-brand border-t-transparent"
+                animate={{ rotate: 360 }}
+                transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
+              />
+            </div>
+            <h2 className="font-playfair text-3xl font-bold text-neutral-ink mb-4">
+              Validation du paiement…
+            </h2>
+            <p className="font-nunito text-neutral-body text-lg mb-2">
+              Nous finalisons votre réservation et vérifions la confirmation de paiement.
+            </p>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
   return (
     <div className="pt-24 pb-16 bg-neutral-offwhite">
+      <AnimatePresence>
+        {isProcessingBooking && (
+          <motion.div
+            className="fixed inset-0 z-40 flex items-center justify-center bg-neutral-ink/40 backdrop-blur-sm"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.div
+              className="bg-white rounded-2xl shadow-xl p-8 flex flex-col items-center gap-4 text-center"
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+            >
+              <div className="h-10 w-10 rounded-full border-4 border-brand border-t-transparent animate-spin" />
+              <h2 className="font-playfair text-2xl text-neutral-ink">Traitement de votre réservation…</h2>
+              <p className="font-nunito text-neutral-body max-w-sm">
+                Merci de patienter quelques instants pendant que nous préparons le paiement sécurisé.
+              </p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <div className="container mx-auto px-4">
+        <div aria-live="polite" role="status" className="sr-only">{ariaMessage}</div>
         {/* Hero Section */}
         {currentStep !== 'questionnaire' && currentStep !== 'questionnaire-result' && currentStep !== 'confirmation' && (
           <div className="text-center mb-12">
@@ -507,7 +729,7 @@ const Reservation: React.FC = () => {
             {/* Sélection de la catégorie */}
             {!giftVoucherInfo && (
               <>
-                <div className="space-y-4">
+                <div data-section="category-selection" className="space-y-4">
               <label className="block font-playfair font-bold text-neutral-ink mb-6 text-center text-2xl">
                 Choisissez votre catégorie de soin
               </label>
@@ -566,6 +788,7 @@ const Reservation: React.FC = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 20 }}
+                  data-section="services"
                   className="space-y-4"
                 >
                   <h3 className="font-playfair font-bold text-2xl text-center text-neutral-ink mb-6">
@@ -655,7 +878,10 @@ const Reservation: React.FC = () => {
                       <TimeSlotSelector
                         serviceId={selectedService ? parseInt(selectedService) : null}
                         selectedDateTime={field.value}
-                        onDateTimeSelect={field.onChange}
+                        onDateTimeSelect={(date) => {
+                          field.onChange(date);
+                          handleDateSelected();
+                        }}
                         className="w-full"
                       />
                     )}
@@ -751,13 +977,13 @@ const Reservation: React.FC = () => {
                 {(selectedServiceData?.category?.slug === 'spa' || selectedServiceData?.category?.slug === 'bebe') && (
                   <div>
                     <label className="block font-playfair font-bold text-neutral-ink mb-2">
-                      Âge du bébé
+                      Ã‚ge du bébé
                     </label>
                     <select
                       {...register('baby_age')}
                       className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                     >
-                      <option value="">Sélectionnez l'âge de votre bébé</option>
+                      <option value="">Sélectionnez l'Ã¢ge de votre bébé</option>
                       {Array.from({ length: 12 }, (_, i) => i + 1).map((month) => (
                         <option key={month} value={month}>{month} mois</option>
                       ))}
@@ -840,16 +1066,16 @@ const Reservation: React.FC = () => {
 
         {/* Questionnaire */}
         {currentStep === 'questionnaire' && questionnaire && (
-            <QuestionnaireForm
-              questionnaire={questionnaire}
-              onSubmit={handleQuestionnaireSubmit}
-              onCancel={() => {
-                setCurrentStep('service');
-                setFormData(null);
-              }}
-              isSubmitting={isSubmitting}
-            />
-          )}
+          <QuestionnaireForm
+            questionnaire={questionnaire}
+            onSubmit={handleQuestionnaireSubmit}
+            onCancel={() => {
+              setCurrentStep('service');
+              setFormData(null);
+            }}
+            isSubmitting={isSubmitting}
+          />
+        )}
 
         {/* Fallback si questionnaire requis mais pas chargé */}
         {currentStep === 'questionnaire' && !questionnaire && (
@@ -873,51 +1099,127 @@ const Reservation: React.FC = () => {
           </div>
         )}
 
-          {/* Finalisation de la réservation */}
-          {currentStep === 'booking' && (
+        {/* Page de validation du paiement */}
+        {currentStep === 'payment-processing' && (
+          <div className="pt-12 pb-16">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               className="max-w-2xl mx-auto"
             >
-              <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-6">
-                  <Heart className="text-green-600" size={32} />
+              <div className="bg-white rounded-3xl shadow-lg p-10 text-center">
+                <div className="inline-flex items-center justify-center w-20 h-20 bg-accent-rose rounded-full mb-6">
+                  <motion.div
+                    className="h-10 w-10 rounded-full border-4 border-brand border-t-transparent"
+                    animate={{ rotate: 360 }}
+                    transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
+                  />
                 </div>
                 <h2 className="font-playfair text-3xl font-bold text-neutral-ink mb-4">
-                  Questionnaire validé !
+                  Validation du paiement…
                 </h2>
-                <p className="text-neutral-body mb-8">
-                  Vous êtes éligible pour le service sélectionné. Vous pouvez maintenant finaliser votre réservation.
+                <p className="font-nunito text-neutral-body text-lg mb-2">
+                  Nous finalisons votre réservation et vérifions la confirmation Stripe.
                 </p>
-                <Button
-                  variant="primary"
-                  size="lg"
-                  onClick={createFinalBooking}
-                  className="w-full md:w-auto"
-                >
-                  Finaliser la réservation
-                </Button>
+                <p className="font-nunito text-neutral-body text-sm text-neutral-body/80">
+                  Cette étape peut prendre quelques secondes. Merci de ne pas fermer cette page.
+                </p>
               </div>
             </motion.div>
-          )}
+          </div>
+        )}
 
-          {/* Page de confirmation */}
-          {currentStep === 'confirmation' && finalBooking && (
-            <div data-section="confirmation" className="scroll-mt-24 md:scroll-mt-28">
-              <BookingConfirmation
-                booking={finalBooking}
-                onNewBooking={() => {
-                  setCurrentStep('service');
-                  setTempBookingId(null);
-                  setFinalBooking(null);
-                }}
-                onGoHome={() => {
-                  window.location.href = '/';
-                }}
-              />
+        {/* Étape de paiement */}
+        {currentStep === 'payment' && (
+          <div className="max-w-2xl mx-auto">
+            <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+              <h2 className="font-playfair text-2xl font-bold text-neutral-ink mb-4 text-center">Paiement sécurisé</h2>
+              {paymentAmountCents !== null && (
+                <div className="flex items-center justify-center mb-6 bg-brand/10 py-3 px-4 rounded-xl">
+                  <p className="text-center text-neutral-ink">
+                    <span className="text-neutral-body mr-2">Montant à régler:</span>
+                    <span className="font-bold text-xl text-brand">{(paymentAmountCents / 100).toFixed(2)} €</span>
+                  </p>
+                </div>
+              )}
+              {paymentError && (
+                <div className="p-3 bg-red-50 border border-red-200 rounded-md text-red-700 text-sm mb-4 text-center">
+                  {paymentError}
+                </div>
+              )}
+              {paymentClientSecret && (
+                <PaymentSection
+                  clientSecret={paymentClientSecret}
+                  amountCents={paymentAmountCents}
+                  bookingId={tempBookingId}
+                  returnUrl={typeof window !== 'undefined'
+                    ? `${window.location.origin}/reservation?booking_id=${tempBookingId || finalBooking?.id || ''}`
+                    : undefined}
+                  onSuccess={async (paymentIntentId) => {
+                    console.log('Paiement réussi, paymentIntent:', paymentIntentId);
+                    if (tempBookingId) {
+                      await createFinalBookingWithId(tempBookingId, { showProcessing: true, fallbackStep: 'payment' });
+                    } else if (finalBooking?.id) {
+                      await createFinalBookingWithId(finalBooking.id, { showProcessing: true, fallbackStep: 'payment' });
+                    }
+                  }}
+                  onError={(message) => {
+                    setPaymentError(message);
+                    alert(`Erreur de paiement : ${message}`);
+                  }}
+                  onBackToBooking={() => {
+                    // Retour à l'étape de réservation - l'annulation sera gérée automatiquement par PaymentSection
+                    setCurrentStep('service');
+                    setPaymentClientSecret(null);
+                    setPaymentAmountCents(null);
+                    setTempBookingId(null);
+                  }}
+                />
+              )}
             </div>
-          )}
+          </div>
+        )}
+
+        {/* Finalisation de la réservation */}
+        {currentStep === 'booking' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="max-w-2xl mx-auto"
+          >
+            <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-6">
+                <Heart className="text-green-600" size={32} />
+              </div>
+              <h2 className="font-playfair text-3xl font-bold text-neutral-ink mb-4">
+                Questionnaire validé !
+              </h2>
+              <p className="text-neutral-body mb-8">
+                Vous êtes éligible pour le service sélectionné. Vous pouvez maintenant finaliser votre réservation.
+              </p>
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={createFinalBooking}
+                className="w-full md:w-auto"
+              >
+                Finaliser la réservation
+              </Button>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Page de confirmation */}
+        {currentStep === 'confirmation' && finalBooking && (
+          <div data-section="confirmation" className="scroll-mt-24 md:scroll-mt-28">
+            <BookingConfirmation
+              booking={finalBooking}
+              onGoHome={() => {
+                window.location.href = '/';
+              }}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

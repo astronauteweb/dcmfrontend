@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+
 import { Clock, Euro } from 'lucide-react';
 import Button from '../components/ui/Button';
 import { getServiceCategories, getServicesByCategorySlug } from '../services/api';
@@ -9,25 +11,24 @@ const Services: React.FC = () => {
   const [servicesByCategory, setServicesByCategory] = useState<Record<string, BackendService[]>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const location = useLocation();
 
   useEffect(() => {
     const loadServicesData = async () => {
       try {
         setLoading(true);
-        
-        // Récupérer les catégories
         const categoriesData = await getServiceCategories();
         setCategories(categoriesData);
-        
-        // Récupérer les services pour chaque catégorie
+
         const servicesData: Record<string, BackendService[]> = {};
         for (const category of categoriesData) {
           const services = await getServicesByCategorySlug(category.slug);
           servicesData[category.slug] = services;
         }
         setServicesByCategory(servicesData);
-        
+        setError(null);
       } catch (err) {
+        // eslint-disable-next-line no-console
         console.error('Error loading services:', err);
         setError('Erreur lors du chargement des services');
       } finally {
@@ -38,11 +39,25 @@ const Services: React.FC = () => {
     loadServicesData();
   }, []);
 
-  // Mapping des catégories vers les titres d'affichage
+  useEffect(() => {
+    if (loading) return;
+    if (!location.hash) return;
+
+    const anchor = location.hash.slice(1);
+    if (!anchor) return;
+
+    requestAnimationFrame(() => {
+      const element = document.getElementById(anchor);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }, [loading, location.hash, servicesByCategory]);
+
   const categoryTitles: Record<string, string> = {
     'pour-moman': 'Pour Moman',
     'pour-bebe': 'Pour Bébé',
-    'pour-bambin': 'Pour Bambin'
+    'pour-bambin': 'Pour Bambin',
   };
 
   if (loading) {
@@ -50,7 +65,7 @@ const Services: React.FC = () => {
       <div className="pt-24 pb-16 bg-neutral-offwhite">
         <div className="container mx-auto px-4">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand mx-auto"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand mx-auto" />
             <p className="mt-4 text-neutral-body">Chargement des services...</p>
           </div>
         </div>
@@ -73,7 +88,6 @@ const Services: React.FC = () => {
   return (
     <div className="pt-24 pb-16 bg-neutral-offwhite">
       <div className="container mx-auto px-4">
-        {/* Hero Section */}
         <div className="text-center mb-16">
           <h1 className="font-playfair text-4xl md:text-5xl font-bold text-neutral-ink mb-6">
             Nos Services
@@ -83,16 +97,14 @@ const Services: React.FC = () => {
           </p>
         </div>
 
-        {/* Services par catégorie */}
         {categories.map((category) => {
           const categoryServices = servicesByCategory[category.slug] || [];
           const displayTitle = categoryTitles[category.slug] || category.name;
-          
+
           if (categoryServices.length === 0) return null;
-          
+
           return (
-            <div key={category.id} className="mb-20">
-              {/* Titre de la catégorie */}
+            <div key={category.id} id={category.slug} className="mb-20 scroll-mt-24 md:scroll-mt-28">
               <div className="text-center mb-12">
                 <h2 className="font-playfair text-3xl md:text-4xl font-bold text-neutral-ink mb-4">
                   {displayTitle}
@@ -101,11 +113,13 @@ const Services: React.FC = () => {
                   {category.description}
                 </p>
               </div>
-              
-              {/* Services de la catégorie */}
+
               <div className="flex flex-wrap justify-center gap-8">
                 {categoryServices.map((service) => (
-                  <div key={service.id} className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300 w-full max-w-sm">
+                  <div
+                    key={service.id}
+                    className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300 w-full max-w-sm"
+                  >
                     <div className="relative h-48 bg-gradient-to-br from-accent-rose to-accent-sand">
                       <div className="absolute inset-0 flex items-center justify-center">
                         <div className="text-white text-6xl opacity-20">
@@ -115,18 +129,16 @@ const Services: React.FC = () => {
                         </div>
                       </div>
                     </div>
-                    
+
                     <div className="p-6">
                       <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-3">
                         {service.name}
                       </h3>
-                      
-                      {/* Description détaillée */}
+
                       <p className="font-nunito text-neutral-body mb-4 text-sm leading-relaxed">
                         {service.detailed_description || service.description}
                       </p>
-                      
-                      {/* Public cible */}
+
                       {service.target_audience && (
                         <div className="mb-4">
                           <span className="inline-block bg-accent-rose text-neutral-ink px-3 py-1 rounded-full text-xs font-medium">
@@ -134,8 +146,7 @@ const Services: React.FC = () => {
                           </span>
                         </div>
                       )}
-                      
-                      {/* Bienfaits */}
+
                       {service.benefits && (
                         <div className="mb-4">
                           <h4 className="font-nunito font-semibold text-neutral-ink text-sm mb-2">Bienfaits :</h4>
@@ -149,13 +160,11 @@ const Services: React.FC = () => {
                           </ul>
                         </div>
                       )}
-                      
+
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center space-x-2">
                           <Clock className="text-brand" size={16} />
-                          <span className="font-nunito text-neutral-body text-sm">
-                            {service.duration_minutes} min
-                          </span>
+                          <span className="font-nunito text-neutral-body text-sm">{service.duration_minutes} min</span>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Euro className="text-brand" size={16} />
@@ -164,10 +173,10 @@ const Services: React.FC = () => {
                           </span>
                         </div>
                       </div>
-                      
-                      <Button 
-                        variant="primary" 
-                        size="sm" 
+
+                      <Button
+                        variant="primary"
+                        size="sm"
                         to={`/reservation?service=${service.id}&category=${category.slug}`}
                         className="w-full"
                       >
@@ -181,7 +190,6 @@ const Services: React.FC = () => {
           );
         })}
 
-        {/* Call to action FAQ */}
         <div className="bg-neutral-offwhite rounded-2xl p-8 md:p-12 mt-20 text-center">
           <h2 className="font-playfair text-2xl md:text-3xl font-bold text-neutral-ink mb-4">
             Vous avez des questions ?

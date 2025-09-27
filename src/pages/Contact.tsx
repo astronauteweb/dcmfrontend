@@ -133,50 +133,25 @@ const Contact: React.FC = () => {
                 style={{ border: 0 }}
                 allowFullScreen
                 loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
               ></iframe>
             </div>
           </div>
         </div>
 
-        {/* FAQ rapide */}
-        <div className="bg-neutral-offwhite rounded-2xl p-8 md:p-12">
-          <h2 className="font-playfair text-2xl md:text-3xl font-bold text-neutral-ink mb-8 text-center">
-            Questions Fréquentes
+        {/* Call to action FAQ */}
+        <div className="bg-neutral-offwhite rounded-2xl p-8 md:p-12 mt-16 text-center">
+          <h2 className="font-playfair text-2xl md:text-3xl font-bold text-neutral-ink mb-4">
+            Vous avez des questions ?
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {[
-              {
-                question: "Comment prendre rendez-vous ?",
-                answer: "Vous pouvez prendre rendez-vous en ligne via notre formulaire de réservation, par téléphone ou par email."
-              },
-              {
-                question: "Acceptez-vous les urgences ?",
-                answer: "Nous faisons notre possible pour accommoder les demandes urgentes, contactez-nous par téléphone pour plus d'informations."
-              },
-              {
-                question: "Quels moyens de paiement acceptez-vous ?",
-                answer: "Nous acceptons les paiements par carte bancaire, espèces et chèques."
-              },
-              {
-                question: "Puis-je annuler ou reporter mon rendez-vous ?",
-                answer: "Oui, vous pouvez modifier votre rendez-vous jusqu'à 48h avant la séance prévue."
-              }
-            ].map((faq, index) => (
-              <div key={index} className="bg-white p-6 rounded-2xl shadow-soft">
-                <h3 className="font-playfair font-bold text-neutral-ink mb-3">
-                  {faq.question}
-                </h3>
-                <p className="font-nunito text-neutral-body">
-                  {faq.answer}
-                </p>
-              </div>
-            ))}
-          </div>
+          <p className="font-nunito text-neutral-body max-w-xl mx-auto mb-8">
+            Consultez notre page FAQ pour trouver des réponses détaillées sur nos services, les contre-indications et les informations pratiques.
+          </p>
+          <Button to="/faq" variant="primary" size="lg">
+            Consulter la FAQ
+          </Button>
         </div>
       </div>
     </div>
   );
 };
-
 export default Contact;

@@ -7,7 +7,7 @@ import Button from '../components/ui/Button';
 import { useGiftVoucherSearch, useGiftVoucherStats } from '../hooks/useGiftVouchers';
 import { giftVoucherService } from '../services/giftVoucherService';
 
-type ViewMode = 'home' | 'create' | 'search' | 'stats';
+type ViewMode = 'home' | 'create' | 'search' | 'stats' | 'purchase-confirmation';
 
 const GiftVoucher: React.FC = () => {
   const [viewMode, setViewMode] = useState<ViewMode>('home');
@@ -20,7 +20,7 @@ const GiftVoucher: React.FC = () => {
 
   const handleCreateSuccess = (createdVoucherNumber: string) => {
     setSuccessMessage(`Bon cadeau créé avec succès ! Numéro : ${createdVoucherNumber}`);
-    setViewMode('home');
+    setViewMode('purchase-confirmation');
     setTimeout(() => setSuccessMessage(null), 5000);
   };
 
@@ -59,7 +59,7 @@ const GiftVoucher: React.FC = () => {
       </div>
 
       {/* Message de succès */}
-      {successMessage && (
+      {successMessage && viewMode !== 'purchase-confirmation' && (
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -268,11 +268,39 @@ const GiftVoucher: React.FC = () => {
     </div>
   );
 
+  const renderPurchaseConfirmation = () => (
+    <div className="space-y-8 max-w-3xl mx-auto text-center">
+      <div className="bg-white rounded-3xl shadow-xl p-10">
+        <div className="inline-flex items-center justify-center w-20 h-20 bg-accent-rose rounded-full mb-6">
+          <Gift className="text-brand" size={40} />
+        </div>
+        <h2 className="font-playfair text-4xl font-bold text-neutral-ink mb-4">
+          Merci pour votre achat !
+        </h2>
+        <p className="font-nunito text-neutral-body text-lg mb-4">
+          Nous avons bien reçu votre demande de bon cadeau.
+        </p>
+        <p className="font-nunito text-neutral-body text-lg mb-4">
+          Une fois le paiement validé par notre partenaire Stripe, le bon sera généré et envoyé par email à l’adresse indiquée.
+        </p>
+        <p className="font-nunito text-neutral-body">
+          Vous recevrez également un email de confirmation de paiement. N’hésitez pas à nous contacter si vous ne recevez rien dans les prochaines minutes.
+        </p>
+      </div>
+
+      <div>
+        <Button variant="primary" onClick={() => setViewMode('home')}>
+          Retour à l’accueil des bons cadeaux
+        </Button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="pt-24 pb-16 bg-neutral-offwhite min-h-screen">
       <div className="container mx-auto px-4">
         {/* Navigation */}
-        {viewMode !== 'home' && (
+        {viewMode !== 'home' && viewMode !== 'purchase-confirmation' && (
           <div className="mb-8">
             <Button
               variant="secondary"
@@ -301,6 +329,7 @@ const GiftVoucher: React.FC = () => {
             )}
             {viewMode === 'search' && renderSearchView()}
             {viewMode === 'stats' && renderStatsView()}
+            {viewMode === 'purchase-confirmation' && renderPurchaseConfirmation()}
           </motion.div>
         </AnimatePresence>
       </div>

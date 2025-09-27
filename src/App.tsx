@@ -16,10 +16,12 @@ import { BackofficeLogin } from './pages/backoffice/Login';
 import { BackofficeDashboard } from './pages/backoffice/Dashboard';
 import BookingsCalendar from './pages/backoffice/BookingsCalendar';
 import AvailabilityManager from './pages/backoffice/AvailabilityManager';
+import BackofficePayments from './pages/backoffice/Payments';
 import ScrollToTop from './components/ScrollToTop';
 import { useLocation } from 'react-router-dom';
 import { useEffect, useRef } from 'react';
 import { initGA, logPageView } from './utils/GA';
+import PaymentStatus from './pages/PaymentStatus';
 
 function AnalyticsTracker() {
   const location = useLocation();
@@ -63,6 +65,7 @@ function App() {
             <Route path="a-propos" element={<About />} />
             <Route path="reservation" element={<Reservation />} />
             <Route path="bons-cadeaux" element={<GiftVouchers />} />
+            <Route path="paiement" element={<PaymentStatus />} />
             <Route path="faq" element={<Faq />} />
             <Route path="contact" element={<Contact />} />
             <Route path="mentions-legales" element={<Legal />} />
@@ -78,6 +81,7 @@ function App() {
             <Route path="dashboard" element={<BackofficeDashboard />} />
                         <Route path="bookings" element={<BookingsCalendar />} />
             <Route path="availabilities" element={<AvailabilityManager />} />
+            <Route path="payments" element={<BackofficePayments />} />
             <Route index element={<BackofficeDashboard />} />
           </Route>
         </Routes>

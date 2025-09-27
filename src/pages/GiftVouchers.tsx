@@ -3,14 +3,15 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
-import { Gift, Heart, Clock, Euro, User, MessageSquare, Download } from 'lucide-react';
+import { Gift, Heart, Clock, Euro, User, MessageSquare } from 'lucide-react';
 import Button from '../components/ui/Button';
 import { useServiceCategories } from '../hooks/useServiceCategories';
 import { useServicesByCategory } from '../hooks/useServices';
 import { giftVoucherService } from '../services/giftVoucherService';
-import GiftVoucherCard from '../components/gift-voucher/GiftVoucherCard';
-import html2canvas from 'html2canvas';
-import { useRef } from 'react';
+import PaymentSection from '../components/payments/PaymentSection';
+import { paymentService } from '../services/paymentService';
+import { stripePromise } from '../lib/stripe';
+import { scrollAndFocus } from '../utils/scroll';
 
 const giftVoucherSchema = z.object({
   service_id: z.string().min(1, "Veuillez choisir un service"),
@@ -27,11 +28,23 @@ const giftVoucherSchema = z.object({
 type GiftVoucherForm = z.infer<typeof giftVoucherSchema>;
 
 const GiftVouchers: React.FC = () => {
+  // Synchronously check for post-payment redirect to prevent UI flash
+  const params = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
+  const isPostPaymentRedirect = params.has('payment_intent_client_secret') && params.has('voucher_id');
   const [selectedCategorySlug, setSelectedCategorySlug] = useState<string | null>(null);
   const [showServices, setShowServices] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [createdVoucher, setCreatedVoucher] = useState<any>(null);
-    const voucherCardRef = useRef<HTMLDivElement>(null);
+  const [paymentClientSecret, setPaymentClientSecret] = useState<string | null>(null);
+  const [isConfirmingPayment, setIsConfirmingPayment] = useState<boolean>(isPostPaymentRedirect);
+  const [paymentError, setPaymentError] = useState<string | null>(() => {
+    const params = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
+    if (params.has('payment_failed')) {
+      return 'Le paiement a échoué. Veuillez réessayer ou utiliser un autre moyen de paiement.';
+    }
+    return null;
+  });
+  const [ariaMessage, setAriaMessage] = useState('');
 
   // Fetch categories and services from API
   const { categories, loading: categoriesLoading } = useServiceCategories();
@@ -52,34 +65,109 @@ const GiftVouchers: React.FC = () => {
   const selectedServiceId = watch('service_id');
   const selectedService = services.find(s => s.id.toString() === selectedServiceId);
 
+  // When a service is selected, scroll to buyer info
+  useEffect(() => {
+    if (!selectedServiceId) return;
+    const tryScroll = () => {
+      const buyer = document.querySelector('[data-section="buyer"]') as HTMLElement | null;
+      if (buyer) {
+        scrollAndFocus(buyer, { hash: '#acheteur', announce: setAriaMessage, message: 'Étape 2 : Vos informations', focusSelector: 'h3, input', pushState: true });
+      } else {
+        requestAnimationFrame(tryScroll);
+      }
+    };
+    setTimeout(() => requestAnimationFrame(tryScroll), 100);
+  }, [selectedServiceId]);
+
   const handleCategorySelect = (categorySlug: string) => {
     setSelectedCategorySlug(categorySlug);
     setShowServices(true);
-  };
-
-  const handleDownloadVoucher = () => {
-    if (voucherCardRef.current) {
-      html2canvas(voucherCardRef.current, {
-        backgroundColor: null, // Transparent background
-        scale: 2, // Higher resolution
-      }).then((canvas) => {
-        const link = document.createElement('a');
-        link.download = `bon-cadeau-${createdVoucher.voucher_number}.png`;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-      });
-    }
+    // Scroll to services section
+    setTimeout(() => {
+      const el = document.querySelector('[data-section="services"]') as HTMLElement | null;
+      if (el) {
+        scrollAndFocus(el, { hash: '#services', announce: setAriaMessage, message: 'Étape 1 : Sélectionnez le service', focusSelector: 'h3', pushState: true });
+      }
+    }, 100);
   };
 
   useEffect(() => {
     if (createdVoucher) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      // Use a timeout to ensure the component is rendered before downloading
-      setTimeout(() => {
-        handleDownloadVoucher();
-      }, 500);
     }
   }, [createdVoucher]);
+
+  // Post-payment redirect handling
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const clientSecret = params.get('payment_intent_client_secret');
+    const voucherIdStr = params.get('voucher_id');
+
+    if (clientSecret && voucherIdStr) {
+      setIsConfirmingPayment(true);
+      (async () => {
+        try {
+          const stripe = await stripePromise;
+          if (!stripe) {
+            setIsConfirmingPayment(false);
+            return;
+          }
+
+          const { paymentIntent } = await stripe.retrievePaymentIntent(clientSecret);
+          if (paymentIntent && (paymentIntent.status === 'succeeded' || paymentIntent.status === 'processing')) {
+            const voucherId = parseInt(voucherIdStr, 10);
+
+            // Explicitly tell the backend to mark the voucher as paid
+            console.log('Marking voucher as paid:', voucherId, paymentIntent.id);
+            await giftVoucherService.markPaid(voucherId, paymentIntent.id);
+
+            // Now that the backend is updated, fetch the full voucher details to display
+            const fetchedVoucher = await giftVoucherService.getById(voucherId);
+            console.log('Fetched voucher after payment:', fetchedVoucher);
+
+            const serviceName =
+              services.find(s => s.id === Number((fetchedVoucher as any).service_id))?.name ||
+              (fetchedVoucher as any)?.service?.name ||
+              createdVoucher?.service_name ||
+              null;
+
+            // Ensure the voucher is marked as paid in the state
+            const voucherWithCorrectStatus = {
+              ...fetchedVoucher,
+              payment_status: 'paid', // Force the status to be 'paid' since we just confirmed it
+              stripe_payment_intent_id: paymentIntent.id,
+              service_name: serviceName,
+            };
+            console.log('Setting voucher state:', voucherWithCorrectStatus);
+            setCreatedVoucher(voucherWithCorrectStatus);
+
+            // Clean up URL
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+        } catch (e) {
+          console.error('Erreur lors de la vérification du paiement du bon cadeau:', e);
+          setPaymentError('Une erreur est survenue lors de la vérification du paiement.');
+        }
+        finally {
+          setIsConfirmingPayment(false);
+        }
+      })();
+    }
+  }, [services]);
+
+  // Fallback: if we land back with only voucher_id (after PaymentStatus redirect), just fetch the voucher and show confirmation
+  
+  // After hooks are declared: if we're currently confirming payment, show a loading screen
+  if (isConfirmingPayment) {
+    return (
+      <div className="pt-24 pb-16 bg-neutral-offwhite min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="font-playfair text-3xl font-bold text-neutral-ink mb-4">Validation du paiement…</h2>
+          <p className="font-nunito text-neutral-body">Nous finalisons l’activation de votre bon cadeau.</p>
+        </div>
+      </div>
+    );
+  }
 
   const onSubmit = async (data: GiftVoucherForm) => {
     if (!selectedService) return;
@@ -100,7 +188,27 @@ const GiftVouchers: React.FC = () => {
       };
 
       const voucher = await giftVoucherService.create(voucherData);
-      setCreatedVoucher(voucher);
+      const voucherWithMeta = {
+        ...voucher,
+        service_name: selectedService.name,
+      };
+
+      // Immediately create the payment intent for the newly created voucher
+      try {
+        const resp = await paymentService.createPaymentIntent({
+          type: 'voucher',
+          voucher_id: voucher.id,
+          amount_cents: voucher.amount_cents,
+          customer_email: voucher.purchaser_email,
+        });
+        setPaymentClientSecret(resp.client_secret);
+        setCreatedVoucher(voucherWithMeta); // Affiche la section paiement
+      } catch (e: any) {
+        console.error("Erreur lors de la création de l'intention de paiement:", e);
+        setPaymentError(e?.message || "Une erreur critique est survenue lors de la préparation du paiement. Veuillez réessayer.");
+        // We still set the voucher to show the error message on the next screen
+        setCreatedVoucher(voucherWithMeta);
+      }
     } catch (error) {
       console.error('Erreur lors de la création du bon cadeau:', error);
       alert('Erreur lors de la création du bon cadeau');
@@ -113,6 +221,7 @@ const GiftVouchers: React.FC = () => {
     return (
       <div className="pt-24 pb-16 bg-neutral-offwhite">
         <div className="container mx-auto px-4">
+        <div aria-live="polite" role="status" className="sr-only">{ariaMessage}</div>
           <div className="max-w-2xl mx-auto text-center">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -123,44 +232,97 @@ const GiftVouchers: React.FC = () => {
                 <Gift className="text-green-600" size={32} />
               </div>
               
-              <h2 className="font-playfair text-3xl font-bold text-neutral-ink mb-4">
-                Bon cadeau créé !
-              </h2>
+              {isConfirmingPayment ? (
+                <>
+                  <h2 className="font-playfair text-3xl font-bold text-neutral-ink mb-4">Validation du paiement…</h2>
+                  <p className="font-nunito text-neutral-body mb-8">Nous finalisons l’activation de votre bon cadeau.</p>
+                </>
+              ) : createdVoucher.payment_status === 'paid' ? (
+                <>
+                  <h2 className="font-playfair text-3xl font-bold text-neutral-ink mb-4">
+                    Merci pour votre achat !
+                  </h2>
+                  <p className="font-nunito text-neutral-body mb-4">
+                    Nous avons bien reçu votre paiement. Le bon cadeau sera envoyé automatiquement à l’adresse email indiquée dès la validation par notre système.
+                  </p>
+                  <div className="bg-neutral-offwhite border border-neutral-line rounded-2xl p-6 text-left mb-8">
+                    <h3 className="font-playfair text-xl font-semibold text-neutral-ink mb-4">Récapitulatif de votre commande</h3>
+                    <ul className="space-y-2 font-nunito text-neutral-body">
+                      <li><span className="font-semibold text-neutral-ink">Service :</span> {createdVoucher.service_name || createdVoucher.service?.name || selectedService?.name || 'Prestation bien-être'}</li>
+                      <li><span className="font-semibold text-neutral-ink">Montant :</span> {(createdVoucher.amount_cents / 100).toFixed(2)} €</li>
+                      <li><span className="font-semibold text-neutral-ink">Destinataire :</span> {createdVoucher.recipient_name || `${createdVoucher.purchaser_firstname} ${createdVoucher.purchaser_name}`}</li>
+                      <li><span className="font-semibold text-neutral-ink">Achat confirmé :</span> {new Date().toLocaleDateString('fr-FR')}</li>
+                    </ul>
+                  </div>
+                  <p className="font-nunito text-neutral-body">
+                    Vous recevrez un courriel contenant le bon cadeau (format PDF) dans les prochaines minutes. Pensez à vérifier votre dossier spam si besoin.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h2 className="font-playfair text-3xl font-bold text-neutral-ink mb-4">
+                    Finalisez votre achat
+                  </h2>
+                  <p className="font-nunito text-neutral-body mb-8">
+                    Veuillez procéder au paiement pour activer votre bon cadeau.
+                  </p>
+                </>
+              )}
               
-              <p className="font-nunito text-neutral-body mb-8">
-                Votre bon cadeau a été créé avec succès. Vous pouvez le télécharger ou en créer un autre.
-              </p>
+              {createdVoucher.payment_status !== 'paid' && (
+                <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6 text-left">
+                  <p className="text-yellow-800 text-sm">
+                    <strong>Important :</strong> Ce bon cadeau doit être payé pour être activé. Une fois le paiement validé, vous pourrez le télécharger.
+                  </p>
+                  <p className="text-yellow-800 text-xs mt-1">
+                    Montant: {(createdVoucher.amount_cents / 100).toFixed(2)}€
+                  </p>
+                </div>
+              )}
 
-              <div className="mb-8">
-                <GiftVoucherCard 
-                  ref={voucherCardRef} 
-                  voucher={createdVoucher} 
-                  service={selectedService}
-                />
-              </div>
-              
-              <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6">
-                <p className="text-yellow-800 text-sm">
-                  <strong>Important :</strong> Ce bon cadeau doit être payé pour être activé. 
-                  Un email avec les instructions de paiement sera envoyé à {createdVoucher.purchaser_email}.
-                </p>
-              </div>
+              {paymentError && (
+                <div className="p-3 bg-red-50 border border-red-200 rounded-md text-red-700 text-sm mb-4">
+                  {paymentError}
+                </div>
+              )}
+
+              {paymentClientSecret && (
+                <div className="text-left mb-8">
+                  <h3 className="font-playfair font-bold text-xl text-neutral-ink mb-4">
+                    Paiement sécurisé
+                  </h3>
+                  <PaymentSection
+                    clientSecret={paymentClientSecret}
+                    amountCents={createdVoucher.amount_cents}
+                    returnUrl={typeof window !== 'undefined' ? `${window.location.origin}/bons-cadeaux?voucher_id=${createdVoucher.id}` : undefined}
+                    onSuccess={async (pi) => {
+                      try {
+                        await giftVoucherService.markPaid(createdVoucher.id, pi);
+                        setCreatedVoucher({
+                          ...createdVoucher,
+                          payment_status: 'paid',
+                          stripe_payment_intent_id: pi,
+                          service_name: createdVoucher.service_name || selectedService?.name || createdVoucher.service?.name || null,
+                        });
+                      } catch (err) {
+                        // eslint-disable-next-line no-console
+                        console.error('Erreur de confirmation paiement bon cadeau:', err);
+                      }
+                    }}
+                    onError={(m) => setPaymentError(m)}
+                  />
+                </div>
+              )}
               
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button
-                  variant="secondary"
-                  onClick={handleDownloadVoucher}
-                  className="inline-flex items-center"
-                >
-                  <Download className="mr-2" size={16} />
-                  Télécharger
-                </Button>
                 <Button
                   variant="primary"
                   onClick={() => {
                     setCreatedVoucher(null);
                     setSelectedCategorySlug(null);
                     setShowServices(false);
+                    setPaymentClientSecret(null);
+                    setPaymentError(null);
                   }}
                 >
                   Créer un autre bon
@@ -269,6 +431,7 @@ const GiftVouchers: React.FC = () => {
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
+                  data-section="services"
                   className="space-y-4"
                 >
                   <h3 className="font-playfair font-bold text-xl text-center text-neutral-ink mb-6">
@@ -335,7 +498,7 @@ const GiftVouchers: React.FC = () => {
                 className="space-y-8"
               >
                 {/* Informations acheteur */}
-                <div className="bg-neutral-offwhite rounded-xl p-6">
+                <div data-section="buyer" className="bg-neutral-offwhite rounded-xl p-6">
                   <h3 className="font-playfair font-bold text-xl text-neutral-ink mb-6 flex items-center">
                     <User className="mr-2" size={20} />
                     Vos informations
@@ -351,6 +514,7 @@ const GiftVouchers: React.FC = () => {
                         {...register('purchaser_firstname')}
                         className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
                         placeholder="Votre prénom"
+                        autoComplete="given-name"
                       />
                       {errors.purchaser_firstname && (
                         <p className="text-red-500 text-sm mt-1">{errors.purchaser_firstname.message}</p>
