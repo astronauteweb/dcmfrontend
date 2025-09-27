@@ -1,62 +1,78 @@
 import { forwardRef } from 'react';
-import { Heart } from 'lucide-react';
+import GiftCardTemplate from '../../assets/gift-card-template.png';
 import Button from '../ui/Button';
+import type { GiftVoucher } from '../../types/giftVoucher';
 
 interface GiftVoucherCardProps {
-  voucher: any;
-  service?: any;
-  onValidate?: (voucherNum: string) => void | Promise<void>;
+  voucher: GiftVoucher;
   showActions?: boolean;
+  onValidate?: (voucherNum: string) => void | Promise<void>;
 }
 
-const GiftVoucherCard = forwardRef<HTMLDivElement, GiftVoucherCardProps>(({ voucher, service, onValidate, showActions }, ref) => {
+// The template image is 1024x726 (approx 1.41 aspect). We keep this ratio responsively.
+const GiftVoucherCard = forwardRef<HTMLDivElement, GiftVoucherCardProps>(({ voucher, showActions = false, onValidate }, ref) => {
   return (
-    <div ref={ref} className="bg-white rounded-2xl shadow-lg p-6 relative overflow-hidden">
-      <div className="absolute -top-12 -right-12 w-32 h-32 bg-accent-rose rounded-full opacity-30"></div>
-      <div className="absolute -bottom-16 -left-12 w-40 h-40 bg-accent-sand rounded-full opacity-20"></div>
-      
-      <div className="relative z-10">
-        <div className="flex justify-between items-start mb-4">
-          <div>
-            <h2 className="font-playfair text-2xl font-bold text-neutral-ink">Bon Cadeau Doux ce Moman</h2>
-            <p className="font-nunito text-neutral-body">Offert par {voucher.purchaser_firstname} {voucher.purchaser_name}</p>
+    <div className="space-y-4">
+      <div
+        ref={ref}
+        className="relative rounded-2xl shadow-lg overflow-hidden mx-auto"
+        style={{
+          width: '100%',
+          maxWidth: 560, // desktop max width
+          aspectRatio: '1024 / 726',
+        }}
+      >
+        {/* Background image as <img> so html2canvas loads it reliably */}
+        <img
+          src={GiftCardTemplate}
+          alt="Modèle de carte cadeau"
+          crossOrigin="anonymous"
+          className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
+        />
+
+        {/* Overlay content positioned to avoid template's built-in title */}
+        <div className="absolute inset-0">
+          {/* Purchaser Name */}
+          <div className="absolute w-full text-center" style={{ top: '42%' }}>
+            <p className="text-[10px] md:text-xs uppercase tracking-[0.15em] text-stone-700/90 mb-1">OFFERT PAR</p>
+            <p className="font-nunito text-stone-800 text-sm md:text-base">
+              {voucher?.purchaser_firstname} {voucher?.purchaser_name}
+            </p>
           </div>
-          <Heart className="text-brand" size={32} />
+
+          {/* Voucher Code */}
+          <div className="absolute w-full flex justify-center" style={{ top: '65%' }}>
+            <div className="bg-white/85 backdrop-blur-sm rounded-lg px-4 py-2 border border-stone-300/50 text-center">
+              <p className="font-mono tracking-[0.25em] text-stone-800 text-xs md:text-base">
+                {voucher?.voucher_number}
+              </p>
+            </div>
+          </div>
+
+          {/* Expiration Date */}
+          <div className="absolute w-full text-center" style={{ top: '75%' }}>
+            <p className="text-[10px] md:text-xs text-stone-700/80">
+              Valable jusqu'au {new Date(voucher?.expires_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+            </p>
+            <p className="text-[9px] md:text-[10px] text-stone-700/60 mt-1">
+              Utilisable pour une réservation sur https://douxcemoman.fr/reservation
+            </p>
+          </div>
         </div>
-
-        <div className="my-6 border-t border-dashed border-neutral-line"></div>
-
-        <div className="space-y-3 text-left mb-6">
-          <div className="flex justify-between">
-            <span className="font-nunito text-sm text-neutral-body">Pour le service :</span>
-            <span className="font-semibold text-neutral-ink">{service?.name || 'Service non spécifié'}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="font-nunito text-sm text-neutral-body">Valable jusqu'au :</span>
-            <span className="font-semibold text-neutral-ink">{new Date(voucher.expires_at).toLocaleDateString('fr-FR')}</span>
-          </div>
-        </div>
-
-        <div className="my-6 border-t border-dashed border-neutral-line"></div>
-
-        <div className="text-center">
-          <p className="font-nunito text-sm text-neutral-body mb-2">Numéro du bon</p>
-          <p className="font-mono text-xl tracking-widest bg-neutral-offwhite px-4 py-2 rounded-lg inline-block">
-            {voucher.voucher_number}
-          </p>
-        </div>
-
-        {showActions && onValidate && (
-          <div className="mt-6 text-center">
-            <Button
-              variant="primary"
-              onClick={() => onValidate(voucher.voucher_number)}
-            >
-              Valider ce bon
-            </Button>
-          </div>
-        )}
       </div>
+
+      {showActions && onValidate && (
+        <div className="flex justify-center">
+          <Button
+            type="button"
+            variant="primary"
+            onClick={() => onValidate(voucher?.voucher_number)}
+            className="px-5"
+          >
+            Valider ce bon
+          </Button>
+        </div>
+      )}
     </div>
   );
 });

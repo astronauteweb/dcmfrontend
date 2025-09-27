@@ -229,7 +229,7 @@ const AvailabilityManager: React.FC = () => {
                 event: "Événement",
             }}
             onSelectEvent={event => setSelectedEvent(event)}
-            defaultView={Views.WEEK}
+            defaultView={Views.MONTH}
             min={minTime}
             max={maxTime}
           />
