@@ -1,5 +1,7 @@
 import React from 'react';
 import { Heart } from 'lucide-react';
+import teamPhoto from '../assets/team/MarieMorgane2.jpg';
+import centreGeneuille from '../assets/centre_geneuille.jpeg';
 
 const About: React.FC = () => {
   return (
@@ -20,7 +22,7 @@ const About: React.FC = () => {
           <div className="relative">
             <div className="rounded-2xl overflow-hidden shadow-lg">
               <img 
-                src="/MarieMorgane2.jpg"
+                src={teamPhoto}
                 alt="Marie et Morgane - Notre équipe"
                 className="w-full h-[400px] object-cover"
               />
@@ -59,7 +61,7 @@ const About: React.FC = () => {
             <div className="relative">
               <div className="rounded-2xl overflow-hidden shadow-lg">
                 <img 
-                  src="/centre_geneuille.jpeg"
+                  src={centreGeneuille}
                   alt="Notre centre à Geneuille"
                   className="w-full h-[300px] object-cover"
                 />
