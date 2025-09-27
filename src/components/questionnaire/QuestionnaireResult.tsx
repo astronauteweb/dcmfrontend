@@ -155,7 +155,7 @@ const QuestionnaireResult: React.FC<QuestionnaireResultProps> = ({
             <p className="text-gray-600 text-sm">
               Pour toute question, contactez-nous au{' '}
               <a href="tel:+33123456789" className="text-[#D4A574] font-semibold hover:underline">
-                01 23 45 67 89
+                06 28 97 99 07
               </a>
               {' '}ou par email à{' '}
               <a href="mailto:contact@douxcemoman.fr" className="text-[#D4A574] font-semibold hover:underline">

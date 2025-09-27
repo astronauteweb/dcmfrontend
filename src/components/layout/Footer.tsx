@@ -78,7 +78,7 @@ const Footer: React.FC = () => {
               </li>
               <li className="flex items-center">
                 <Phone className="text-accent-sage mr-2 flex-shrink-0" size={18} />
-                <span className="text-neutral-body font-nunito">01 23 45 67 89</span>
+                <span className="text-neutral-body font-nunito">06 28 97 99 07</span>
               </li>
               <li className="flex items-center">
                 <Mail className="text-accent-sage mr-2 flex-shrink-0" size={18} />
