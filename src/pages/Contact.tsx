@@ -1,6 +1,8 @@
 import React from 'react';
 import { Heart, Mail, Phone, MapPin, Clock } from 'lucide-react';
 import Button from '../components/ui/Button';
+import mariePhoto from '../assets/team/marie.jpg';
+import morganePhoto from '../assets/team/morgane.jpg';
 
 const Contact: React.FC = () => {
   return (
@@ -23,7 +25,7 @@ const Contact: React.FC = () => {
             <div className="flex flex-col items-center text-center mb-6">
               <div className="w-32 h-32 rounded-full overflow-hidden mb-4 border-4 border-accent-rose">
                 <img
-                  src="/marie.jpg"
+                  src={mariePhoto}
                   alt="Marie Amet"
                   className="w-full h-full object-cover"
                 />
@@ -42,7 +44,7 @@ const Contact: React.FC = () => {
             <div className="flex flex-col items-center text-center mb-6">
               <div className="w-32 h-32 rounded-full overflow-hidden mb-4 border-4 border-accent-rose">
                 <img
-                  src="morgane.jpg"
+                  src={morganePhoto}
                   alt="Morgane Darbon"
                   className="w-full h-full object-cover"
                 />
