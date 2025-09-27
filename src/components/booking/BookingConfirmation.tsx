@@ -23,7 +23,6 @@ interface BookingDetails {
 
 interface BookingConfirmationProps {
   booking: BookingDetails;
-  onNewBooking?: () => void;
   onGoHome?: () => void;
 }
 
@@ -39,7 +38,6 @@ interface Service {
 
 const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
   booking,
-  onNewBooking,
   onGoHome,
 }) => {
   const [serviceName, setServiceName] = React.useState<string>('Service réservé');
@@ -227,17 +225,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
           </Button>
 
           {/* Actions secondaires */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {onNewBooking && (
-              <Button
-                variant="secondary"
-                onClick={onNewBooking}
-                className="flex items-center justify-center space-x-2"
-              >
-                <span>Nouvelle réservation</span>
-              </Button>
-            )}
-            
+          <div className="flex justify-center">
             {onGoHome && (
               <Button
                 variant="secondary"
