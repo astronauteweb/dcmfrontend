@@ -3,6 +3,7 @@ import Hero from '../components/ui/Hero';
 import Button from '../components/ui/Button';
 import { getServiceCategories } from '../services/api';
 import type { ServiceCategory } from '../types/api';
+import bougieImage from '../assets/bougie.png';
 
 const Home: React.FC = () => {
   const [categories, setCategories] = useState<ServiceCategory[]>([]);
@@ -134,7 +135,7 @@ const Home: React.FC = () => {
             <div className="flex flex-col md:flex-row">
               <div className="md:w-2/5">
                 <img 
-                  src="https://images.pexels.com/photos/5759933/pexels-photo-5759933.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2" 
+                  src={bougieImage} 
                   alt="Réservez votre séance" 
                   className="w-full h-full object-cover"
                 />
