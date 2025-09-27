@@ -19,6 +19,11 @@ const PaymentSection: React.FC<PaymentSectionProps> = ({ clientSecret, bookingId
   const skipCancelRuns = React.useRef(import.meta.env.MODE !== 'production' ? 1 : 0);
   const previousBookingId = React.useRef<number | null | undefined>(undefined);
 
+  // Scroll to top when payment section is displayed
+  React.useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   React.useEffect(() => {
     if (!bookingId) {
       return;
