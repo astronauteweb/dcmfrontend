@@ -18,49 +18,41 @@ const Contact: React.FC = () => {
 
         {/* Notre équipe */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
-          {/* Laura */}
+          {/* Marie */}
           <div className="bg-neutral-offwhite rounded-2xl p-6 md:p-8">
             <div className="flex flex-col items-center text-center mb-6">
               <div className="w-32 h-32 rounded-full overflow-hidden mb-4 border-4 border-accent-rose">
-                <img 
-                  src="https://images.pexels.com/photos/5722158/pexels-photo-5722158.jpeg"
-                  alt="Laura Lambert"
+                <img
+                  src="/marie.jpg"
+                  alt="Marie Amet"
                   className="w-full h-full object-cover"
                 />
               </div>
               <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-2">
-                Laura Lambert
+                Marie Amet
               </h3>
               <p className="font-nunito text-neutral-body mb-4">
-                Infirmière DE & Praticienne en massage prénatal
+                Infirmière DE
               </p>
-              <div className="flex justify-center space-x-2">
-                <Heart className="text-brand" size={20} />
-                <span className="font-nunito text-neutral-body">Spécialiste du massage prénatal</span>
-              </div>
             </div>
           </div>
 
-          {/* Sophie */}
+          {/* Morgane */}
           <div className="bg-neutral-offwhite rounded-2xl p-6 md:p-8">
             <div className="flex flex-col items-center text-center mb-6">
               <div className="w-32 h-32 rounded-full overflow-hidden mb-4 border-4 border-accent-rose">
-                <img 
-                  src="https://images.pexels.com/photos/5723926/pexels-photo-5723926.jpeg"
-                  alt="Sophie Martin"
+                <img
+                  src="morgane.jpg"
+                  alt="Morgane Darbon"
                   className="w-full h-full object-cover"
                 />
               </div>
               <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-2">
-                Sophie Martin
+                Morgane Darbon
               </h3>
               <p className="font-nunito text-neutral-body mb-4">
-                Infirmière DE & Experte en spa bébé
+                Infirmière DE
               </p>
-              <div className="flex justify-center space-x-2">
-                <Heart className="text-brand" size={20} />
-                <span className="font-nunito text-neutral-body">Spécialiste du spa bébé</span>
-              </div>
             </div>
           </div>
         </div>
@@ -88,7 +80,7 @@ const Contact: React.FC = () => {
                 <Phone className="text-brand flex-shrink-0 mt-1" size={24} />
                 <div>
                   <h3 className="font-playfair font-bold text-neutral-ink mb-1">Téléphone</h3>
-                  <p className="font-nunito text-neutral-body">03 81 12 34 56</p>
+                  <p className="font-nunito text-neutral-body">06 28 97 99 07</p>
                 </div>
               </div>
 
@@ -105,7 +97,7 @@ const Contact: React.FC = () => {
                 <div>
                   <h3 className="font-playfair font-bold text-neutral-ink mb-1">Horaires d'ouverture</h3>
                   <div className="font-nunito text-neutral-body">
-                    <p>Lundi - Vendredi : 9h00 - 17h00</p>
+                    <p>Lundi - Vendredi : 9h00 - 18h00</p>
                     <p>Samedi : Sur rendez-vous</p>
                     <p>Dimanche : Fermé</p>
                   </div>
@@ -154,4 +146,5 @@ const Contact: React.FC = () => {
     </div>
   );
 };
+
 export default Contact;
