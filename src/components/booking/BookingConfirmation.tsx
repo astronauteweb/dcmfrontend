@@ -250,7 +250,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
               className="flex items-center space-x-1 text-brand hover:underline"
             >
               <Phone size={16} />
-              <span>01 23 45 67 89</span>
+              <span>06 28 97 99 07</span>
             </a>
             
             <a 
