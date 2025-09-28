@@ -157,20 +157,63 @@ class BackofficeService {
     return response.json();
   }
 
-  async createWeeklyAvailability(payload: any): Promise<any> {
+  async createDailyAvailability(payload: any): Promise<any> {
+    // Crée des disponibilités ponctuelles pour une journée
+    // Format: {practitioner_id, date, time_slots}
+    
     const headers = await authService.getAuthHeaders();
-        const response = await fetch(`${API_BASE_URL}/api/slots/availability/weekly`, {
+    
+    // Le payload peut être soit le nouveau format direct, soit l'ancien format à convertir
+    let dailyPayload;
+    
+    if (payload.date) {
+      // Nouveau format direct
+      dailyPayload = {
+        practitioner_id: payload.practitioner_id,
+        date: payload.date,
+        time_slots: payload.time_slots.map((slot: any) => ({
+          start: slot.start_time || slot.start,
+          end: slot.end_time || slot.end
+        }))
+      };
+    } else {
+      // Ancien format (pour compatibilité)
+      const targetDate = payload.start_date || new Date().toISOString().split('T')[0];
+      dailyPayload = {
+        practitioner_id: payload.practitioner_id,
+        date: targetDate,
+        time_slots: payload.time_slots.map((slot: any) => ({
+          start: slot.start_time,
+          end: slot.end_time
+        }))
+      };
+    }
+
+    const response = await fetch(`${API_BASE_URL}/api/availability/daily`, {
       method: 'POST',
       headers,
-      body: JSON.stringify(payload),
+      body: JSON.stringify(dailyPayload),
     });
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(error.detail || 'Failed to create weekly availability');
+      throw new Error(error.detail || 'Failed to create daily availability');
     }
 
-    return response.json();
+    const result = await response.json();
+    
+    // Adapter la réponse pour maintenir la compatibilité
+    return {
+      created_count: result.length,
+      availabilities: result,
+      message: `Créé ${result.length} créneaux de disponibilité pour le ${dailyPayload.date}`
+    };
+  }
+
+  // Méthode de compatibilité (deprecated)
+  async createWeeklyAvailability(payload: any): Promise<any> {
+    console.warn('createWeeklyAvailability is deprecated, use createDailyAvailability instead');
+    return this.createDailyAvailability(payload);
   }
 
   async getAvailabilities(practitionerId?: number, startDate?: string, endDate?: string): Promise<any[]> {

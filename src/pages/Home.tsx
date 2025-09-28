@@ -4,6 +4,9 @@ import Button from '../components/ui/Button';
 import { getServiceCategories } from '../services/api';
 import type { ServiceCategory } from '../types/api';
 import bougieImage from '../assets/bougie.png';
+import maincoeurImage from '../assets/maincoeur.png';
+import femmeenceinteImage from '../assets/femmeenceinteemoji.png';
+import fleurcerisierImage from '../assets/fleurcerisieremoticone.png';
 
 const Home: React.FC = () => {
   const [categories, setCategories] = useState<ServiceCategory[]>([]);
@@ -44,39 +47,29 @@ const Home: React.FC = () => {
               Pourquoi choisir Doux ce Moman ?
             </h2>
             <p className="font-nunito text-neutral-body max-w-2xl mx-auto">
-              Une approche unique et bienveillante pour accompagner les futures mamans et leurs bébés
             </p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             <div className="text-center">
-              <div className="w-16 h-16 bg-brand/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl">👩‍⚕️</span>
+              <div className="w-32 h-32 bg-brand/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <img src={maincoeurImage} alt="Écoute et bienveillance" className="max-w-24 max-h-24 object-contain" />
               </div>
-              <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-3">Expertise Professionnelle</h3>
-              <p className="font-nunito text-neutral-body text-sm">
-                Équipe formée aux techniques spécialisées pour futures mamans et nouveau-nés
-              </p>
+              <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-3">Écoute et bienveillance</h3>
             </div>
             
             <div className="text-center">
-              <div className="w-16 h-16 bg-brand/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl">🏠</span>
+              <div className="w-32 h-32 bg-brand/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <img src={femmeenceinteImage} alt="Douceur et bien être" className="max-w-24 max-h-24 object-contain" />
               </div>
-              <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-3">Cadre Apaisant</h3>
-              <p className="font-nunito text-neutral-body text-sm">
-                Environnement chaleureux et sécurisé, pensé pour votre bien-être
-              </p>
+              <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-3">Douceur et bien être</h3>
             </div>
             
             <div className="text-center">
-              <div className="w-16 h-16 bg-brand/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl">💝</span>
+              <div className="w-32 h-32 bg-brand/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <img src={fleurcerisierImage} alt="Cocon apaisant" className="max-w-24 max-h-24 object-contain" />
               </div>
-              <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-3">Approche Personnalisée</h3>
-              <p className="font-nunito text-neutral-body text-sm">
-                Chaque soin est adapté à vos besoins spécifiques et à votre situation
-              </p>
+              <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-3">Cocon apaisant</h3>
             </div>
           </div>
           

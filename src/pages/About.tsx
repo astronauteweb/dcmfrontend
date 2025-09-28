@@ -12,9 +12,6 @@ const About: React.FC = () => {
           <h1 className="font-playfair text-4xl md:text-5xl font-bold text-neutral-ink mb-6">
             Notre Histoire
           </h1>
-          <p className="font-nunito text-neutral-body max-w-2xl mx-auto text-lg">
-            Une rencontre professionnelle qui s'est transformée en une belle aventure entrepreneuriale dédiée au bien-être des futures mamans et de leurs bébés.
-          </p>
         </div>
 
         {/* Main Content */}
@@ -32,13 +29,20 @@ const About: React.FC = () => {
           
           <div>
             <h2 className="font-playfair text-2xl md:text-3xl font-bold text-neutral-ink mb-6">
-              Du laboratoire à l'entrepreneuriat
+              Notre rencontre
             </h2>
             <p className="font-nunito text-neutral-body mb-6">
-              Notre histoire commence dans un laboratoire médical, où nous nous sommes rencontrées en tant qu'infirmières. Partageant la même passion pour les soins et le bien-être, nous avons rapidement développé une vision commune : créer un espace dédié à l'accompagnement des futures et nouvelles mamans.
+            Il y a deux ans, nos chemins se sont croisés dans le cadre de notre profession d'infirmières. Au-delà de notre travail, nous partagions une intuition forte : le désir de créer ensemble un projet qui nous ressemble vraiment.
+c'est au fil de nos discussions, notamment autour de notre propre maternité, que nous avons réalisé à quel point la découverte de ce nouveau rôle - avec ses joies, mais aussi ses défis - nécessitait un soutien bienveillant. C'est là qu'a germé l'idée de Doux ce Moman.
+
             </p>
+            <h2 className="font-playfair text-2xl md:text-3xl font-bold text-neutral-ink mb-6">
+                Le Rêve devient Réalité.
+            </h2>
             <p className="font-nunito text-neutral-body">
-              Notre expérience en laboratoire nous a donné une compréhension approfondie et technique des soins, nous permettant d'offrir un accompagnement professionnel et bienveillant aux femmes enceintes et aux nouveaux-nés.
+            ​Après des mois de réflexion intense, de formations ciblées et la recherche d'un local qui respire la sérénité, notre projet a pris forme.
+            ​Notre ambition, elle, est simple : offrir un cadre apaisant, un véritable havre de paix où vous pouvez vous ressourcer, échanger et prendre soin de vous, car ces moments de vie méritent toute la douceur du monde.
+            ​Doux ce Moman est né de notre volonté de vous accompagner avec cœur et professionnalisme.
             </p>
           </div>
         </div>
@@ -51,7 +55,7 @@ const About: React.FC = () => {
                 Notre Centre à Geneuille
               </h2>
               <p className="font-nunito text-neutral-body mb-6">
-                Situé dans le charmant village de Geneuille, dans le Doubs, notre centre est un véritable havre de paix. Nous avons créé un environnement chaleureux et apaisant, où chaque détail a été pensé pour le confort et le bien-être de nos clients.
+              Situé dans le charmant village de Geneuille, dans le Doubs, notre centre est un véritable havre de paix. Nous avons créé un environnement chaleureux et apaisant, où chaque détail a été pensé pour le confort et le bien-être de nos clients.
               </p>
               <div className="flex items-center space-x-4 text-neutral-body">
                 <Heart className="text-brand" size={24} />
@@ -78,16 +82,16 @@ const About: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               {
-                title: "Expertise",
-                description: "Notre formation d'infirmières et notre expérience en laboratoire nous permettent d'offrir des soins professionnels et sécurisés."
+                title: "Professionnalisme",
+                description: "Nous sommes formées à toutes nos pratiques et veillons sans cesse à enrichir nos connaissances. C'est notre garantie pour un accompagnement fiable et de qualité"
               },
               {
                 title: "Bienveillance",
-                description: "Nous créons un environnement chaleureux et accueillant où chaque maman se sent écoutée et comprise."
+                description: "Nous vous accueillons dans un environnement chaleureux et sans jugement. Notre bienveillance assure que vous vous sentez écoutée, comprise et profondément soutenue à chaque étape."
               },
               {
-                title: "Innovation",
-                description: "Nous restons à la pointe des techniques de bien-être pour offrir les meilleurs soins à nos clients."
+                title: "Écoute",
+                description: "Nous vous accordons une écoute profonde et non-jugeante. Chaque accompagnement est entièrement personnalisé et respecte votre parcours et vos convictions profondes"
               }
             ].map((value, index) => (
               <div key={index} className="bg-white p-6 rounded-2xl shadow-soft">
