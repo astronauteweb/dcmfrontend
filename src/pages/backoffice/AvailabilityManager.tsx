@@ -40,15 +40,22 @@ const localizer = dateFnsLocalizer({
   locales: { 'fr-FR': fr },
 });
 
-const daysOfWeek = [
-  { id: 'monday', label: 'Lundi' },
-  { id: 'tuesday', label: 'Mardi' },
-  { id: 'wednesday', label: 'Mercredi' },
-  { id: 'thursday', label: 'Jeudi' },
-  { id: 'friday', label: 'Vendredi' },
-  { id: 'saturday', label: 'Samedi' },
-  { id: 'sunday', label: 'Dimanche' },
-];
+// Fonction utilitaire pour générer les jours ouvrés entre deux dates
+const getWeekdaysBetweenDates = (startDate: string, endDate: string): string[] => {
+  const dates: string[] = [];
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+  
+  for (let date = new Date(start); date <= end; date.setDate(date.getDate() + 1)) {
+    const dayOfWeek = date.getDay();
+    // 1 = Lundi, 2 = Mardi, ..., 5 = Vendredi (exclut 0 = Dimanche et 6 = Samedi)
+    if (dayOfWeek >= 1 && dayOfWeek <= 5) {
+      dates.push(date.toISOString().split('T')[0]);
+    }
+  }
+  
+  return dates;
+};
 
 const AvailabilityManager: React.FC = () => {
   const auth = useAuth();
@@ -56,7 +63,6 @@ const AvailabilityManager: React.FC = () => {
     const [selectedPractitioner, setSelectedPractitioner] = useState<string>(auth?.user?.practitioner?.id.toString() || '');
   const [startDate, setStartDate] = useState<string>('');
   const [endDate, setEndDate] = useState<string>('');
-    const [selectedDays, setSelectedDays] = useState<string[]>(['monday', 'tuesday', 'wednesday', 'thursday', 'friday']);
       const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([
     { start_time: '09:00', end_time: '13:00' },
     { start_time: '14:00', end_time: '18:00' },
@@ -98,11 +104,7 @@ const AvailabilityManager: React.FC = () => {
     }
   }, [selectedPractitioner, viewStartDate, viewEndDate]);
 
-  const handleDayChange = (dayId: string) => {
-    setSelectedDays(prev => 
-      prev.includes(dayId) ? prev.filter(d => d !== dayId) : [...prev, dayId]
-    );
-  };
+  // Supprimé: handleDayChange - plus besoin de sélection manuelle des jours
 
   const handleTimeSlotChange = (index: number, field: keyof TimeSlot, value: string) => {
     const newTimeSlots = [...timeSlots];
@@ -148,24 +150,44 @@ const AvailabilityManager: React.FC = () => {
     setError(null);
     setSuccessMessage(null);
 
-        if (!auth?.user?.practitioner?.id || !startDate || selectedDays.length === 0 || timeSlots.some(ts => !ts.start_time || !ts.end_time)) {
-      setError('Veuillez remplir tous les champs obligatoires (date de début, au moins un jour et des créneaux horaires complets).');
+    // Validation des champs obligatoires
+    if (!auth?.user?.practitioner?.id || !startDate || !endDate || timeSlots.some(ts => !ts.start_time || !ts.end_time)) {
+      setError('Veuillez remplir tous les champs obligatoires (date de début, date de fin et créneaux horaires complets).');
       setLoading(false);
       return;
     }
 
-        const payload = {
-      practitioner_id: auth.user.practitioner.id,
-      start_date: startDate,
-      end_date: endDate || undefined,
-      days_of_week: selectedDays,
-      time_slots: timeSlots,
-    };
-
     try {
-      const response = await backofficeService.createWeeklyAvailability(payload);
-      setSuccessMessage(`${response.created_count} créneaux de disponibilité ont été créés avec succès.`);
+      // Générer automatiquement les jours ouvrés entre les dates
+      const weekdays = getWeekdaysBetweenDates(startDate, endDate);
+      
+      if (weekdays.length === 0) {
+        setError('Aucun jour ouvré trouvé dans la période sélectionnée.');
+        setLoading(false);
+        return;
+      }
+
+      let totalCreated = 0;
+      
+      // Créer les disponibilités pour chaque jour ouvré
+      for (const date of weekdays) {
+        const payload = {
+          practitioner_id: auth.user.practitioner.id,
+          date: date,
+          time_slots: timeSlots,
+        };
+        
+        const response = await backofficeService.createDailyAvailability(payload);
+        totalCreated += response.created_count;
+      }
+
+      setSuccessMessage(`${totalCreated} créneaux de disponibilité ont été créés avec succès sur ${weekdays.length} jours ouvrés.`);
       fetchAvailabilities(); // Re-fetch to show the new availabilities
+      
+      // Reset form
+      setStartDate('');
+      setEndDate('');
+      
     } catch (err: any) {
       setError(err.message || 'Une erreur est survenue lors de la création des disponibilités.');
     } finally {
@@ -238,7 +260,7 @@ const AvailabilityManager: React.FC = () => {
 
       {/* Section d'ajout */}
       <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-6">
-        <h2 className="text-xl font-bold text-gray-800">Ajouter des disponibilités récurrentes</h2>
+        <h2 className="text-xl font-bold text-gray-800">Ajouter des disponibilités</h2>
         {auth?.user?.practitioner && <p className="text-sm text-gray-600">Vous ajoutez des disponibilités pour : <strong>{auth.user.practitioner.name}</strong></p>}
 
         {/* Notifications */}
@@ -249,27 +271,22 @@ const AvailabilityManager: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label htmlFor="start-date" className="block text-sm font-medium text-gray-700">Date de début</label>
-            <input type="date" id="start-date" value={startDate} onChange={e => setStartDate(e.target.value)} className="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
+            <input type="date" id="start-date" value={startDate} onChange={e => setStartDate(e.target.value)} className="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required />
           </div>
           <div>
-            <label htmlFor="end-date" className="block text-sm font-medium text-gray-700">Date de fin (optionnel)</label>
-            <input type="date" id="end-date" value={endDate} onChange={e => setEndDate(e.target.value)} className="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
+            <label htmlFor="end-date" className="block text-sm font-medium text-gray-700">Date de fin</label>
+            <input type="date" id="end-date" value={endDate} onChange={e => setEndDate(e.target.value)} className="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required />
           </div>
         </div>
 
-        {/* Section 2: Jours de la semaine */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Jours de la semaine</label>
-          <div className="mt-2 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
-            {daysOfWeek.map(day => (
-              <button type="button" key={day.id} onClick={() => handleDayChange(day.id)} className={`px-4 py-2 text-sm rounded-md ${selectedDays.includes(day.id) ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-800'}`}>
-                {day.label}
-              </button>
-            ))}
-          </div>
+        {/* Info sur les jours ouvrés */}
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <p className="text-sm text-blue-800">
+            <strong>📅 Jours ouvrés automatiques :</strong> Les disponibilités seront créées automatiquement pour tous les jours ouvrés (lundi à vendredi) entre les dates sélectionnées.
+          </p>
         </div>
 
-        {/* Section 3: Créneaux horaires */}
+        {/* Section 2: Créneaux horaires */}
         <div>
           <label className="block text-sm font-medium text-gray-700">Créneaux horaires</label>
           <div className="mt-2 space-y-2">
