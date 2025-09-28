@@ -58,7 +58,7 @@ export interface BookingResponse {
 export interface AvailableSlot {
   start_time: string;
   end_time: string;
-  practitioners: PractitionerInfo[];
+  // Note: practitioners field removed in simplified booking system
 }
 
 export interface ApiError {

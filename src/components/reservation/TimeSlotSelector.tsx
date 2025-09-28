@@ -4,6 +4,7 @@ import { format, addDays, startOfDay, isSameDay, parseISO } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAvailableSlots } from '../../hooks/useAvailableSlots';
+import { HOURLY_TIME_SLOTS } from '../../constants/timeSlots';
 
 interface TimeSlotSelectorProps {
   serviceId: number | null;
@@ -30,11 +31,9 @@ const TimeSlotSelector: React.FC<TimeSlotSelectorProps> = ({
   // Générer les 7 prochains jours à partir de currentWeekStart
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(currentWeekStart, i));
 
-  // Créneaux horaires d'1h de 8h à 18h
-  const timeSlots = [
-    '08:00', '09:00', '10:00', '11:00', '12:00', '13:00',
-    '14:00', '15:00', '16:00', '17:00', '18:00'
-  ];
+  // Créneaux horaires fixes alignés avec le backend (BookingService.hourly_slots)
+  // Pas de 13h (pause déjeuner), créneaux de 1h chacun
+  const timeSlots = HOURLY_TIME_SLOTS;
 
   const handleDateSelect = (date: Date) => {
     setSelectedDate(date);
