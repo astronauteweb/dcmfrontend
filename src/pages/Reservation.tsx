@@ -244,6 +244,40 @@ const Reservation: React.FC = () => {
 
   const selectedService = watch('service');
   const selectedServiceData = services.find(s => s.id.toString() === selectedService);
+  
+  // Utiliser les données du bon cadeau si le service n'est pas trouvé dans la liste normale
+  const effectiveServiceData = selectedServiceData || (giftVoucherInfo ? {
+    id: selectedService || giftVoucherInfo.id,
+    name: giftVoucherInfo.name,
+    duration_minutes: giftVoucherInfo.duration_minutes,
+    price: giftVoucherInfo.price || giftVoucherInfo.price_cents,
+    category: { 
+      name: giftVoucherInfo.category?.name || giftVoucherInfo.category_name,
+      slug: giftVoucherInfo.category?.slug || giftVoucherInfo.category_slug || 'unknown'
+    }
+  } : null);
+  
+  // Debug pour comprendre le problème avec l'encart
+  React.useEffect(() => {
+    console.log('🔍 Debug encart:', {
+      selectedService,
+      selectedServiceData: selectedServiceData ? 'trouvé dans services' : 'non trouvé dans services',
+      giftVoucherInfo: giftVoucherInfo ? {
+        ...giftVoucherInfo,
+        keys: Object.keys(giftVoucherInfo)
+      } : 'pas de bon cadeau',
+      effectiveServiceData: effectiveServiceData ? {
+        name: effectiveServiceData.name,
+        duration: effectiveServiceData.duration_minutes,
+        price: effectiveServiceData.price,
+        hasCategory: !!effectiveServiceData.category
+      } : 'aucune donnée',
+      servicesLength: services.length,
+      servicesIds: services.map(s => s.id.toString()),
+      useGiftVoucherFlag,
+      giftVoucherValid: giftVoucherInfo?.valid
+    });
+  }, [selectedService, selectedServiceData, giftVoucherInfo, effectiveServiceData, services.length, useGiftVoucherFlag]);
 
   // Forcer le re-render quand un service est sélectionné
   const [forceUpdate, setForceUpdate] = React.useState(0);
@@ -254,7 +288,7 @@ const Reservation: React.FC = () => {
   }, [selectedService]);
 
   // Hooks pour les nouvelles fonctionnalités
-  const { questionnaire } = useQuestionnaire(selectedServiceData?.name);
+  const { questionnaire } = useQuestionnaire(effectiveServiceData?.name);
   const [ariaMessage, setAriaMessage] = useState('');
   const { validation, submitQuestionnaire } = useQuestionnaireValidation();
 
@@ -337,7 +371,8 @@ const Reservation: React.FC = () => {
     try {
       setIsProcessingBooking(true);
       // Vérifier si un questionnaire est requis et non encore rempli
-      if (questionnaire && currentStep === 'service') {
+      // Cette vérification doit se faire AVANT toute création de réservation, même avec bon cadeau
+      if (questionnaire && currentStep === 'service' && !validation) {
         // Stocker les données du formulaire sans créer de réservation
         setFormData(data);
         setCurrentStep('questionnaire');
@@ -354,7 +389,7 @@ const Reservation: React.FC = () => {
         await createFinalBookingWithId(tempBooking.id);
       } else {
         // Initier le paiement Stripe pour cette réservation
-        const amount = typeof selectedServiceData?.price === 'number' ? selectedServiceData.price : undefined;
+        const amount = typeof effectiveServiceData?.price === 'number' ? effectiveServiceData.price : undefined;
         try {
           const resp = await paymentService.createPaymentIntent({
             type: 'booking',
@@ -427,7 +462,7 @@ const Reservation: React.FC = () => {
     }
 
     // Initier le paiement Stripe pour cette réservation
-    const amount = typeof selectedServiceData?.price === 'number' ? selectedServiceData.price : undefined;
+    const amount = typeof effectiveServiceData?.price === 'number' ? effectiveServiceData.price : undefined;
     try {
       setIsProcessingBooking(true);
       const resp = await paymentService.createPaymentIntent({
@@ -530,7 +565,7 @@ const Reservation: React.FC = () => {
         }
 
         // Initier le paiement Stripe pour cette réservation
-        const amount = typeof selectedServiceData?.price === 'number' ? selectedServiceData.price : undefined;
+        const amount = typeof effectiveServiceData?.price === 'number' ? effectiveServiceData.price : undefined;
         try {
           const resp = await paymentService.createPaymentIntent({
             type: 'booking',
@@ -957,7 +992,7 @@ const Reservation: React.FC = () => {
                 </div>
 
                 {/* Champs conditionnels selon le service */}
-                {selectedServiceData?.category?.slug === 'prenatal' && (
+                {effectiveServiceData?.category?.slug === 'prenatal' && (
                   <div>
                     <label className="block font-playfair font-bold text-neutral-ink mb-2">
                       Semaine de grossesse
@@ -974,7 +1009,7 @@ const Reservation: React.FC = () => {
                   </div>
                 )}
 
-                {(selectedServiceData?.category?.slug === 'spa' || selectedServiceData?.category?.slug === 'bebe') && (
+                {(effectiveServiceData?.category?.slug === 'spa' || effectiveServiceData?.category?.slug === 'bebe') && (
                   <div>
                     <label className="block font-playfair font-bold text-neutral-ink mb-2">
                       Ã‚ge du bébé
@@ -1027,17 +1062,29 @@ const Reservation: React.FC = () => {
 
 
                 {/* Prix et durée */}
-                {selectedServiceData && (
+                {effectiveServiceData && (
                   <div className="bg-brand/10 rounded-xl p-4">
                     <div className="flex justify-between items-center">
                       <div className="flex items-center space-x-4">
                         <div className="flex items-center">
                           <Clock className="text-brand mr-2" size={20} />
-                          <span className="font-nunito">{selectedServiceData.duration_minutes} minutes</span>
+                          <span className="font-nunito">
+                            {effectiveServiceData.duration_minutes ? 
+                              `${effectiveServiceData.duration_minutes} minutes` : 
+                              'Durée à confirmer'
+                            }
+                          </span>
                         </div>
                         <div className="flex items-center">
                           <Euro className="text-brand mr-2" size={20} />
-                          <span className="font-nunito">{selectedServiceData.price ? (selectedServiceData.price / 100).toFixed(0) : '0'}€</span>
+                          <span className="font-nunito">
+                            {useGiftVoucherFlag && giftVoucherInfo ? 
+                              'Offert' : 
+                              effectiveServiceData.price ? 
+                                `${(effectiveServiceData.price / 100).toFixed(0)}€` : 
+                                'Prix à confirmer'
+                            }
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -1089,7 +1136,7 @@ const Reservation: React.FC = () => {
           <div data-section="questionnaire-result" className="scroll-mt-24 md:scroll-mt-28">
             <QuestionnaireResult
               validation={validation}
-              serviceName={selectedServiceData?.name}
+              serviceName={effectiveServiceData?.name}
               onContinue={handleQuestionnaireResult}
               onCancel={() => {
                 setCurrentStep('service');
