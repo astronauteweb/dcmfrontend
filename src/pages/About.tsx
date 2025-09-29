@@ -37,7 +37,7 @@ c'est au fil de nos discussions, notamment autour de notre propre maternité, qu
 
             </p>
             <h2 className="font-playfair text-2xl md:text-3xl font-bold text-neutral-ink mb-6">
-                Le Rêve devient Réalité.
+                Le Rêve devient Réalité
             </h2>
             <p className="font-nunito text-neutral-body">
             ​Après des mois de réflexion intense, de formations ciblées et la recherche d'un local qui respire la sérénité, notre projet a pris forme.

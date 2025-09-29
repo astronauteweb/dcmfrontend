@@ -11,7 +11,7 @@ const ConstructionBanner: React.FC = () => {
             <span>Site en construction</span>
           </div>
           <p className="font-nunito text-sm md:text-base">
-            Les réservations en ligne ouvrent bientôt. Merci de votre patience&nbsp;!
+            Les réservations en ligne et les bons cadeaux ouvrent bientôt. Merci de votre patience&nbsp;!
           </p>
         </div>
       </div>
