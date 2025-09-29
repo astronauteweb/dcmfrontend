@@ -12,8 +12,8 @@ const giftVoucherSchema = z.object({
   amount_cents: z.number().min(2000, "Le montant minimum est de 20€").max(50000, "Le montant maximum est de 500€"),
   purchaser_name: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
   purchaser_email: z.string().email("Adresse email invalide"),
-  recipient_name: z.string().optional(),
-  recipient_email: z.string().email("Adresse email invalide").optional().or(z.literal("")),
+  recipient_firstname: z.string().optional(),
+  recipient_lastname: z.string().optional(),
   personal_message: z.string().max(500, "Le message ne peut pas dépasser 500 caractères").optional(),
   validity_months: z.number().min(6).max(12).default(12),
 });
@@ -52,7 +52,6 @@ const GiftVoucherForm: React.FC<GiftVoucherFormProps> = ({ onSuccess, onCancel }
     try {
       const request: CreateGiftVoucherRequest = {
         ...data,
-        recipient_email: data.recipient_email || undefined,
       };
       
       const voucher = await giftVoucherService.create(request);
@@ -192,31 +191,29 @@ const GiftVoucherForm: React.FC<GiftVoucherFormProps> = ({ onSuccess, onCancel }
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block font-nunito text-neutral-body mb-2">
-                  Nom du bénéficiaire
+                  Prénom du bénéficiaire
                 </label>
                 <input
                   type="text"
-                  {...register('recipient_name')}
+                  {...register('recipient_firstname')}
                   className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
-                  placeholder="Nom du bénéficiaire"
+                  placeholder="Prénom du bénéficiaire"
                 />
               </div>
 
               <div>
                 <label className="block font-nunito text-neutral-body mb-2">
-                  Email du bénéficiaire
+                  Nom du bénéficiaire
                 </label>
                 <input
-                  type="email"
-                  {...register('recipient_email')}
+                  type="text"
+                  {...register('recipient_lastname')}
                   className="w-full p-3 border-2 border-neutral-line rounded-xl font-nunito focus:border-brand focus:outline-none"
-                  placeholder="email@beneficiaire.com"
+                  placeholder="Nom du bénéficiaire"
                 />
-                {errors.recipient_email && (
-                  <p className="text-red-500 text-sm mt-1">{errors.recipient_email.message}</p>
-                )}
               </div>
             </div>
+
           </div>
 
           {/* Message personnel */}

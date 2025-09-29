@@ -1,4 +1,4 @@
-# Guide de Déploiement - Douxce Moman Frontend
+# Guide de Déploiement - Doux ce Moman Frontend
 
 ## Configuration VPS Ubuntu 24.04
 
