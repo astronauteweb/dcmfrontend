@@ -10,7 +10,8 @@ import {
   Waves, 
   Sparkles,
   Trash2,
-  X
+  X,
+  Lightbulb
 } from 'lucide-react';
 import { backofficeService } from '../../services/backofficeService';
 import { useAuth } from '../../contexts/AuthContext';
@@ -25,6 +26,7 @@ interface Booking {
   customer_phone?: string;
   status: string;
   service_id: number;
+  notes?: string;
   service?: {
     id: number;
     name: string;
@@ -351,6 +353,12 @@ const BookingsCalendar: React.FC = () => {
                                   zIndex: isMine ? 20 : 10
                                 }}
                               >
+                                {booking.notes && (
+                                  <div className="absolute bottom-1 right-1 flex items-center">
+                                    <Lightbulb className="w-3 h-3 text-amber-600" aria-hidden="true" />
+                                    <span className="sr-only">Notes présentes</span>
+                                  </div>
+                                )}
                                 <div className={`text-xs font-medium ${colors.text} truncate`}>
                                   <span className="hidden sm:inline">{booking.service?.name || `Service #${booking.service_id}`}</span>
                                   <span className="sm:hidden">{(booking.service?.name || `S#${booking.service_id}`).substring(0, 8)}...</span>
@@ -392,7 +400,7 @@ const BookingsCalendar: React.FC = () => {
             bookings.map((booking) => {
               const isMine = selectedPractitioner === 'all' && myPractitionerId && booking.practitioners?.some(p => p.id === myPractitionerId);
               return (
-              <div key={booking.id} className={`rounded-lg shadow-sm border p-6 ${isMine ? 'border-pink-300 ring-1 ring-pink-200 bg-pink-50' : 'bg-white border-gray-200'}`}>
+              <div key={booking.id} className={`rounded-lg shadow-sm border p-6 relative ${isMine ? 'border-pink-300 ring-1 ring-pink-200 bg-pink-50' : 'bg-white border-gray-200'}`}>
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center space-x-3 mb-3">
@@ -464,6 +472,13 @@ const BookingsCalendar: React.FC = () => {
                     </button>
                   </div>
                 </div>
+
+                {booking.notes && (
+                  <div className="absolute bottom-3 right-3 flex items-center rounded-full bg-amber-100 text-amber-700 px-2 py-1 shadow-sm">
+                    <Lightbulb className="w-4 h-4" aria-hidden="true" />
+                    <span className="sr-only">Notes présentes</span>
+                  </div>
+                )}
               </div>
             );
             })
@@ -507,17 +522,17 @@ const BookingsCalendar: React.FC = () => {
                 </p>
               </div>
               
-              {selectedBooking.room && (
-                <div>
-                  <span className="text-sm font-medium text-gray-500">Salle</span>
-                  <p className="text-gray-900">{selectedBooking.room.name}</p>
-                </div>
-              )}
-              
               {selectedBooking.practitioners && selectedBooking.practitioners.length > 0 && (
                 <div>
                   <span className="text-sm font-medium text-gray-500">Praticien(s)</span>
                   <p className="text-gray-900">{selectedBooking.practitioners.map(p => p.name).join(', ')}</p>
+                </div>
+              )}
+              
+              {selectedBooking.notes && (
+                <div>
+                  <span className="text-sm font-medium text-gray-500">Notes</span>
+                  <p className="text-gray-900 whitespace-pre-line">{selectedBooking.notes}</p>
                 </div>
               )}
               
