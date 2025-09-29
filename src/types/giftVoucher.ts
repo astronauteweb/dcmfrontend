@@ -9,7 +9,8 @@ export interface GiftVoucher {
   purchaser_name: string;
   purchaser_email: string;
   purchaser_phone?: string;
-  recipient_name?: string;
+  recipient_firstname?: string;
+  recipient_lastname?: string;
   recipient_email?: string;
   personal_message?: string;
   validity_months: number;
@@ -23,8 +24,8 @@ export interface CreateGiftVoucherRequest {
   amount_cents: number;
   purchaser_name: string;
   purchaser_email: string;
-  recipient_name?: string;
-  recipient_email?: string;
+  recipient_firstname?: string;
+  recipient_lastname?: string;
   personal_message?: string;
   validity_months?: number;
 }
