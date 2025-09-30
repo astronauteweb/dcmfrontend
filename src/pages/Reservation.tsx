@@ -290,7 +290,8 @@ const Reservation: React.FC = () => {
   // Hooks pour les nouvelles fonctionnalités
   const { questionnaire } = useQuestionnaire(effectiveServiceData?.id, effectiveServiceData?.name);
   const [ariaMessage, setAriaMessage] = useState('');
-  const { validation, submitQuestionnaire } = useQuestionnaireValidation();
+  const { validation } = useQuestionnaireValidation();
+  const [localValidation, setLocalValidation] = useState<any>(null);
 
   const handleCategorySelect = (categorySlug: string) => {
     setSelectedCategorySlug(categorySlug);
@@ -532,16 +533,23 @@ const Reservation: React.FC = () => {
     console.log('🔍 questionnaire.questionnaire_type:', questionnaire.questionnaire_type);
     
     try {
-      // Stocker les réponses du questionnaire sans créer de réservation
-      // La réservation sera créée lors du clic sur "Finaliser la réservation"
-      const mockBookingId = Date.now(); // ID temporaire pour le questionnaire
-      
-      // Soumettre le questionnaire avec un ID temporaire
-      await submitQuestionnaire(
-        mockBookingId,
-        questionnaire.questionnaire_type || 'spa_baby',
-        responses
+      // Valider les réponses localement sans appeler l'API
+      // On vérifie juste s'il y a des contre-indications
+      const hasContraindications = questionnaire.questions.some(q => 
+        q.contraindication && responses[q.id] === true
       );
+      
+      // Simuler la validation sans appel API
+      const mockValidation = {
+        is_eligible: !hasContraindications,
+        questionnaire_type: questionnaire.questionnaire_type,
+        contraindications: questionnaire.questions
+          .filter(q => q.contraindication && responses[q.id] === true)
+          .map(q => q.text)
+      };
+      
+      // Stocker la validation manuellement
+      setLocalValidation(mockValidation);
       
       setCurrentStep('questionnaire-result');
     } catch (error) {
@@ -551,7 +559,8 @@ const Reservation: React.FC = () => {
   };
 
   const handleQuestionnaireResult = async () => {
-    if (validation?.is_eligible) {
+    const currentValidation = localValidation || validation;
+    if (currentValidation?.is_eligible) {
       if (!formData) return;
       setIsProcessingBooking(true);
       try {
@@ -1132,10 +1141,10 @@ const Reservation: React.FC = () => {
         )}
 
         {/* Résultat du questionnaire */}
-        {currentStep === 'questionnaire-result' && validation && (
+        {currentStep === 'questionnaire-result' && (localValidation || validation) && (
           <div data-section="questionnaire-result" className="scroll-mt-24 md:scroll-mt-28">
             <QuestionnaireResult
-              validation={validation}
+              validation={localValidation || validation}
               serviceName={effectiveServiceData?.name}
               onContinue={handleQuestionnaireResult}
               onCancel={() => {
