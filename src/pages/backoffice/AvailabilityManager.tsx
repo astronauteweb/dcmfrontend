@@ -151,8 +151,34 @@ const AvailabilityManager: React.FC = () => {
     setSuccessMessage(null);
 
     // Validation des champs obligatoires
-    if (!auth?.user?.practitioner?.id || !startDate || !endDate || timeSlots.some(ts => !ts.start_time || !ts.end_time)) {
-      setError('Veuillez remplir tous les champs obligatoires (date de début, date de fin et créneaux horaires complets).');
+    if (!auth?.user?.practitioner?.id) {
+      setError('Praticien non identifié. Veuillez vous reconnecter.');
+      setLoading(false);
+      return;
+    }
+
+    if (!startDate) {
+      setError('La date de début est obligatoire.');
+      setLoading(false);
+      return;
+    }
+
+    if (!endDate) {
+      setError('La date de fin est obligatoire. Même pour un seul jour, veuillez saisir la même date que la date de début.');
+      setLoading(false);
+      return;
+    }
+
+    // Validation: date de fin >= date de début
+    if (new Date(endDate) < new Date(startDate)) {
+      setError('La date de fin doit être égale ou postérieure à la date de début.');
+      setLoading(false);
+      return;
+    }
+
+    // Validation des créneaux horaires
+    if (timeSlots.some(ts => !ts.start_time || !ts.end_time)) {
+      setError('Tous les créneaux horaires doivent avoir une heure de début et une heure de fin.');
       setLoading(false);
       return;
     }
@@ -270,12 +296,34 @@ const AvailabilityManager: React.FC = () => {
         {/* Section 1: Période */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label htmlFor="start-date" className="block text-sm font-medium text-gray-700">Date de début</label>
-            <input type="date" id="start-date" value={startDate} onChange={e => setStartDate(e.target.value)} className="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required />
+            <label htmlFor="start-date" className="block text-sm font-medium text-gray-700">
+              Date de début <span className="text-red-600">*</span>
+            </label>
+            <input 
+              type="date" 
+              id="start-date" 
+              value={startDate} 
+              onChange={e => setStartDate(e.target.value)} 
+              className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" 
+              required 
+            />
           </div>
           <div>
-            <label htmlFor="end-date" className="block text-sm font-medium text-gray-700">Date de fin</label>
-            <input type="date" id="end-date" value={endDate} onChange={e => setEndDate(e.target.value)} className="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required />
+            <label htmlFor="end-date" className="block text-sm font-medium text-gray-700">
+              Date de fin <span className="text-red-600">*</span>
+            </label>
+            <input 
+              type="date" 
+              id="end-date" 
+              value={endDate} 
+              onChange={e => setEndDate(e.target.value)} 
+              min={startDate}
+              className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" 
+              required 
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Obligatoire. Pour un seul jour, saisissez la même date que la date de début.
+            </p>
           </div>
         </div>
 
