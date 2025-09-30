@@ -58,9 +58,16 @@ const BookingCard: React.FC<BookingCardProps> = ({
           
           <div className="space-y-2 text-sm text-gray-600">
             <div className="flex items-center gap-2">
+              <Calendar className="w-4 h-4" />
+              <span className="font-medium text-gray-700">
+                {format(startTime, 'EEEE d MMMM yyyy', { locale: fr })}
+              </span>
+            </div>
+            
+            <div className="flex items-center gap-2">
               <Clock className="w-4 h-4" />
               <span>
-                {format(startTime, 'EEEE d MMMM yyyy', { locale: fr })} - {format(startTime, 'HH:mm')} à {format(endTime, 'HH:mm')}
+                {format(startTime, 'HH:mm')} à {format(endTime, 'HH:mm')}
               </span>
             </div>
             
@@ -102,9 +109,11 @@ const BookingCard: React.FC<BookingCardProps> = ({
           {booking.status.toLowerCase() !== 'canceled' && (
             <button
               onClick={() => {
-                const reason = prompt('Raison de l\'annulation (optionnel):');
-                if (reason !== null) {
-                  onCancel(booking.id, reason || undefined);
+                if (window.confirm('Êtes-vous sûr de vouloir annuler cette réservation ? Le créneau sera libéré et redeviendra disponible.')) {
+                  const reason = prompt('Raison de l\'annulation (optionnel):');
+                  if (reason !== null) {
+                    onCancel(booking.id, reason || undefined);
+                  }
                 }
               }}
               className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
@@ -131,7 +140,7 @@ export const BackofficeBookings: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string>('active');
   const [dateFilter, setDateFilter] = useState<string>('all');
   const [selectedBooking, setSelectedBooking] = useState<BookingResponse | null>(null);
   const [practitioners, setPractitioners] = useState<Array<{id: number, name: string}>>([]);
@@ -198,7 +207,12 @@ export const BackofficeBookings: React.FC = () => {
     }
 
     // Filter by status
-    if (statusFilter !== 'all') {
+    if (statusFilter === 'active') {
+      // Par défaut, afficher uniquement les réservations actives (non annulées)
+      filtered = filtered.filter(booking => 
+        booking.status.toLowerCase() !== 'canceled'
+      );
+    } else if (statusFilter !== 'all') {
       filtered = filtered.filter(booking => 
         booking.status.toLowerCase() === statusFilter
       );
@@ -244,11 +258,15 @@ export const BackofficeBookings: React.FC = () => {
   const handleCancelBooking = async (bookingId: number, reason?: string) => {
     try {
       await backofficeService.cancelBooking(bookingId, reason);
+      
+      // Afficher un message de confirmation
+      alert('✅ Réservation annulée avec succès.\n\nLe créneau est maintenant libéré et disponible pour de nouvelles réservations.');
+      
       // Reload bookings to get updated data
       await loadBookings();
     } catch (error) {
       console.error('Failed to cancel booking:', error);
-      alert('Erreur lors de l\'annulation de la réservation');
+      alert('❌ Erreur lors de l\'annulation de la réservation');
     }
   };
 
@@ -346,6 +364,7 @@ export const BackofficeBookings: React.FC = () => {
               onChange={(e) => setStatusFilter(e.target.value)}
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 appearance-none"
             >
+              <option value="active">Réservations actives</option>
               <option value="all">Tous les statuts</option>
               <option value="confirmed">Confirmées</option>
               <option value="pending">En attente</option>
