@@ -126,6 +126,31 @@ class BackofficeService {
     }
   }
 
+  async createAdminBooking(payload: {
+    service_id: number;
+    start_time: string;
+    customer_name: string;
+    customer_email: string;
+    customer_phone?: string;
+    notes?: string;
+    admin_notes?: string;
+  }): Promise<BookingResponse> {
+    const headers = await authService.getAuthHeaders();
+    
+    const response = await fetch(`${API_BASE_URL}/api/backoffice/bookings`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || 'Failed to create admin booking');
+    }
+
+    return response.json();
+  }
+
   async getDashboardStats(): Promise<DashboardStats> {
     const headers = await authService.getAuthHeaders();
     

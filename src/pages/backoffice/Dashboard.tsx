@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Calendar, 
   Users, 
@@ -13,9 +13,11 @@ import {
   XCircle,
   Gift,
   CreditCard,
-  CalendarDays
+  CalendarDays,
+  Plus
 } from 'lucide-react';
 import { backofficeService, DashboardStats, SystemStatus } from '../../services/backofficeService';
+import { CreateBookingForm } from '../../components/backoffice/CreateBookingForm';
 
 interface StatCardProps {
   title: string;
@@ -53,6 +55,7 @@ export const BackofficeDashboard: React.FC = () => {
   const navigate = useNavigate();
   const [systemStatus, setSystemStatus] = useState<SystemStatus | null>(null);
   const [systemLoading, setSystemLoading] = useState<boolean>(true);
+  const [showCreateForm, setShowCreateForm] = useState(false);
 
   useEffect(() => {
     loadDashboardStats();
@@ -253,6 +256,19 @@ export const BackofficeDashboard: React.FC = () => {
           </h3>
           <div className="space-y-3">
             <button
+              onClick={() => setShowCreateForm(true)}
+              className="w-full flex items-center justify-between p-3 text-left bg-brand hover:bg-brand-dark text-white rounded-lg transition-colors shadow-sm"
+            >
+              <div className="flex items-center">
+                <Plus className="w-5 h-5 mr-3" />
+                <span className="text-sm font-medium">
+                  Créer une réservation
+                </span>
+              </div>
+              <span className="text-xs">→</span>
+            </button>
+
+            <button
               onClick={() => navigate('/backoffice/bookings')}
               className="w-full flex items-center justify-between p-3 text-left bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"
             >
@@ -346,6 +362,41 @@ export const BackofficeDashboard: React.FC = () => {
           </div>
         </motion.div>
       </div>
+
+      {/* Create Booking Modal */}
+      <AnimatePresence>
+        {showCreateForm && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto"
+            >
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-xl font-bold text-gray-900">
+                    Créer une nouvelle réservation
+                  </h2>
+                  <button
+                    onClick={() => setShowCreateForm(false)}
+                    className="text-gray-400 hover:text-gray-600"
+                  >
+                    <XCircle className="w-6 h-6" />
+                  </button>
+                </div>
+                <CreateBookingForm
+                  onSuccess={() => {
+                    setShowCreateForm(false);
+                    loadDashboardStats();
+                  }}
+                  onCancel={() => setShowCreateForm(false)}
+                />
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

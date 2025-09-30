@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, Clock, User, MapPin, Phone, Mail, Trash2, Eye, AlertTriangle, Search, Filter, X } from 'lucide-react';
+import { Calendar, Clock, User, MapPin, Phone, Mail, Trash2, Eye, AlertTriangle, Search, Filter, X, Plus } from 'lucide-react';
 import { format, parseISO, startOfWeek, addDays, endOfWeek } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { backofficeService, BookingResponse } from '../../services/backofficeService';
+import { CreateBookingForm } from '../../components/backoffice/CreateBookingForm';
 
 
 const getStatusColor = (status: string) => {
@@ -135,6 +136,7 @@ export const BackofficeBookings: React.FC = () => {
   const [selectedBooking, setSelectedBooking] = useState<BookingResponse | null>(null);
   const [practitioners, setPractitioners] = useState<Array<{id: number, name: string}>>([]);
   const [selectedPractitioner, setSelectedPractitioner] = useState<string>('me');
+  const [showCreateForm, setShowCreateForm] = useState(false);
 
   useEffect(() => {
     loadPractitioners();
@@ -287,13 +289,22 @@ export const BackofficeBookings: React.FC = () => {
   return (
     <div className="px-4 sm:px-6 lg:px-8">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">
-          Mes réservations
-        </h1>
-        <p className="text-gray-600">
-          Gérez vos réservations et consultez les détails des rendez-vous
-        </p>
+      <div className="mb-8 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">
+            Mes réservations
+          </h1>
+          <p className="text-gray-600">
+            Gérez vos réservations et consultez les détails des rendez-vous
+          </p>
+        </div>
+        <button
+          onClick={() => setShowCreateForm(true)}
+          className="flex items-center gap-2 px-6 py-3 bg-brand text-white rounded-lg hover:bg-brand-dark transition-colors shadow-sm"
+        >
+          <Plus className="w-5 h-5" />
+          Nouvelle réservation
+        </button>
       </div>
 
       {/* Filters */}
@@ -391,6 +402,41 @@ export const BackofficeBookings: React.FC = () => {
           ))
         )}
       </div>
+
+      {/* Create Booking Modal */}
+      <AnimatePresence>
+        {showCreateForm && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto"
+            >
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-xl font-bold text-gray-900">
+                    Créer une nouvelle réservation
+                  </h2>
+                  <button
+                    onClick={() => setShowCreateForm(false)}
+                    className="text-gray-400 hover:text-gray-600"
+                  >
+                    <X className="w-6 h-6" />
+                  </button>
+                </div>
+                <CreateBookingForm
+                  onSuccess={() => {
+                    setShowCreateForm(false);
+                    loadBookings();
+                  }}
+                  onCancel={() => setShowCreateForm(false)}
+                />
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Booking Details Modal */}
       {selectedBooking && (
