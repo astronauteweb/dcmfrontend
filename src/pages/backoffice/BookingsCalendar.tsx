@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { format, startOfWeek, addDays, parseISO } from 'date-fns';
+import { format, startOfWeek, addDays, parseISO, endOfWeek } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { 
   ChevronLeft, 
@@ -11,7 +11,10 @@ import {
   Sparkles,
   Trash2,
   X,
-  Lightbulb
+  Lightbulb,
+  Clock,
+  Filter,
+  Calendar
 } from 'lucide-react';
 import { backofficeService } from '../../services/backofficeService';
 import { useAuth } from '../../contexts/AuthContext';
@@ -57,6 +60,10 @@ const BookingsCalendar: React.FC = () => {
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const [practitioners, setPractitioners] = useState<Array<{ id: number; name: string }>>([]);
   const [selectedPractitioner, setSelectedPractitioner] = useState<string>('me');
+  const [statusFilter, setStatusFilter] = useState<string>('active');
+  const [dateFilter, setDateFilter] = useState<string>('all');
+  const [calendarView, setCalendarView] = useState<'week' | 'day'>('week');
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const { user } = useAuth();
   const myPractitionerId = user?.practitioner?.id;
 
@@ -115,16 +122,26 @@ const BookingsCalendar: React.FC = () => {
   };
 
   const deleteBooking = async (bookingId: number) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer cette réservation ?')) {
+    if (!confirm('Êtes-vous sûr de vouloir annuler cette réservation ? Le créneau sera libéré et redeviendra disponible.')) {
       return;
     }
 
+    const reason = prompt('Raison de l\'annulation (optionnel):');
+    if (reason === null) {
+      return; // L'utilisateur a annulé
+    }
+
     try {
-      // TODO: Implémenter la suppression côté backend
-      setBookings(prev => prev.filter(b => b.id !== bookingId));
+      await backofficeService.cancelBooking(bookingId, reason || undefined);
+      
+      // Afficher un message de confirmation
+      alert('✅ Réservation annulée avec succès.\n\nLe créneau est maintenant libéré et disponible pour de nouvelles réservations.');
+      
+      // Recharger les données depuis le serveur
+      await loadBookings();
     } catch (err) {
-      console.error('Error deleting booking:', err);
-      alert('Erreur lors de la suppression de la réservation');
+      console.error('Error canceling booking:', err);
+      alert('❌ Erreur lors de l\'annulation de la réservation');
     }
   };
 
@@ -133,11 +150,91 @@ const BookingsCalendar: React.FC = () => {
     return Array.from({ length: 7 }, (_, i) => addDays(start, i));
   };
 
+  // Fonction utilitaire pour filtrer par statut et date
+  const filterBookings = (bookingsList: Booking[]) => {
+    let filtered = [...bookingsList];
+
+    // Filtrer par statut
+    if (statusFilter === 'active') {
+      filtered = filtered.filter(booking => booking.status.toLowerCase() !== 'canceled');
+    } else if (statusFilter !== 'all') {
+      filtered = filtered.filter(booking => booking.status.toLowerCase() === statusFilter);
+    }
+
+    // Filtrer par date (uniquement pour la vue liste)
+    if (viewMode === 'list' && dateFilter !== 'all') {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      
+      filtered = filtered.filter(booking => {
+        const bookingDate = parseISO(booking.start_time);
+        
+        switch (dateFilter) {
+          case 'today':
+            return bookingDate >= today && bookingDate < addDays(today, 1);
+          case 'week':
+            const weekStart = startOfWeek(now, { locale: fr });
+            const weekEnd = endOfWeek(now, { locale: fr });
+            return bookingDate >= weekStart && bookingDate <= weekEnd;
+          case 'upcoming':
+            return bookingDate >= now;
+          default:
+            return true;
+        }
+      });
+    }
+
+    return filtered;
+  };
+
   const getBookingsForDay = (dayKey: string) => {
-    return bookings.filter(booking => {
+    const dayBookings = bookings.filter(booking => {
       const bookingDate = format(parseISO(booking.start_time), 'yyyy-MM-dd');
       return bookingDate === dayKey;
     });
+    
+    // Appliquer le filtre de statut aussi pour la vue calendrier
+    if (statusFilter === 'active') {
+      return dayBookings.filter(booking => booking.status.toLowerCase() !== 'canceled');
+    } else if (statusFilter !== 'all') {
+      return dayBookings.filter(booking => booking.status.toLowerCase() === statusFilter);
+    }
+    
+    return dayBookings;
+  };
+
+  // Fonction pour obtenir les couleurs selon le type de salle
+  const getServiceColors = (roomType?: string, status?: string) => {
+    // Priorité 1: Statut annulé = rouge
+    if (status?.toLowerCase() === 'canceled') {
+      return {
+        bg: 'bg-red-100',
+        border: 'border-red-400',
+        text: 'text-red-700'
+      };
+    }
+
+    // Priorité 2: Couleurs selon le type de salle (toujours les mêmes, badge "MOI" pour différencier)
+    if (roomType === 'spa_bath_room') {
+      return {
+        bg: 'bg-blue-100',
+        border: 'border-blue-300', 
+        text: 'text-blue-800'
+      };
+    } else if (roomType === 'massage_room') {
+      return {
+        bg: 'bg-orange-100',
+        border: 'border-orange-300',
+        text: 'text-orange-800'
+      };
+    }
+
+    // Par défaut: gris
+    return {
+      bg: 'bg-gray-100',
+      border: 'border-gray-300',
+      text: 'text-gray-800'
+    };
   };
 
   const openModal = (booking: Booking) => {
@@ -158,28 +255,6 @@ const BookingsCalendar: React.FC = () => {
     return format(parseISO(dateString), 'dd/MM/yyyy', { locale: fr });
   };
 
-  const getBookingColors = (roomType?: string) => {
-    switch (roomType) {
-      case 'massage_room':
-        return {
-          bg: 'bg-amber-100',
-          border: 'border-amber-300',
-          text: 'text-amber-800'
-        };
-      case 'spa_bath_room':
-        return {
-          bg: 'bg-blue-100',
-          border: 'border-blue-300',
-          text: 'text-blue-800'
-        };
-      default:
-        return {
-          bg: 'bg-gray-100',
-          border: 'border-gray-300',
-          text: 'text-gray-800'
-        };
-    }
-  };
 
   const navigateWeek = (direction: 'prev' | 'next') => {
     setCurrentWeek(prev => {
@@ -247,21 +322,65 @@ const BookingsCalendar: React.FC = () => {
             </button>
           </div>
 
-          {/* Filtre de praticien */}
-          <div className="mt-4">
-            <label htmlFor="practitioner-filter" className="block text-sm font-medium text-gray-700">Afficher le planning de :</label>
-            <select
-              id="practitioner-filter"
-              value={selectedPractitioner}
-              onChange={(e) => setSelectedPractitioner(e.target.value)}
-              className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
-            >
-              <option value="me">Mon planning</option>
-              <option value="all">Tous les plannings</option>
-              {practitioners.map(p => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
+          {/* Filtres */}
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Filtre de praticien */}
+            <div>
+              <label htmlFor="practitioner-filter" className="block text-sm font-medium text-gray-700">Afficher le planning de :</label>
+              <select
+                id="practitioner-filter"
+                value={selectedPractitioner}
+                onChange={(e) => setSelectedPractitioner(e.target.value)}
+                className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
+              >
+                <option value="me">Mon planning</option>
+                <option value="all">Tous les plannings</option>
+                {practitioners.map(p => (
+                  <option key={p.id} value={p.id}>{p.name}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Filtre de statut */}
+            <div>
+              <label htmlFor="status-filter" className="block text-sm font-medium text-gray-700">
+                <Filter className="w-4 h-4 inline mr-1" />
+                Filtrer par statut :
+              </label>
+              <select
+                id="status-filter"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
+              >
+                <option value="active">Réservations actives</option>
+                <option value="all">Tous les statuts</option>
+                <option value="confirmed">Confirmées uniquement</option>
+                <option value="pending_hold">En attente uniquement</option>
+                <option value="canceled">Annulées uniquement</option>
+              </select>
+            </div>
+
+            {/* Filtre temporel (uniquement pour la vue liste) */}
+            {viewMode === 'list' && (
+              <div>
+                <label htmlFor="date-filter" className="block text-sm font-medium text-gray-700">
+                  <Calendar className="w-4 h-4 inline mr-1" />
+                  Filtrer par période :
+                </label>
+                <select
+                  id="date-filter"
+                  value={dateFilter}
+                  onChange={(e) => setDateFilter(e.target.value)}
+                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
+                >
+                  <option value="all">Toutes les dates</option>
+                  <option value="today">Aujourd'hui</option>
+                  <option value="week">Cette semaine</option>
+                  <option value="upcoming">À venir</option>
+                </select>
+              </div>
+            )}
           </div>
 
         </div>
@@ -269,25 +388,75 @@ const BookingsCalendar: React.FC = () => {
 
       {viewMode === 'calendar' && (
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          {/* Sélecteur de vue Semaine/Jour */}
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center space-x-2">
+              <button
+                onClick={() => setCalendarView('week')}
+                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                  calendarView === 'week'
+                    ? 'bg-blue-100 text-blue-700'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                }`}
+              >
+                Semaine
+              </button>
+              <button
+                onClick={() => setCalendarView('day')}
+                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                  calendarView === 'day'
+                    ? 'bg-blue-100 text-blue-700'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                }`}
+              >
+                Jour
+              </button>
+            </div>
+          </div>
+
           <div className="flex items-center justify-between mb-6">
             <button
-              onClick={() => navigateWeek('prev')}
+              onClick={() => {
+                if (calendarView === 'week') {
+                  navigateWeek('prev');
+                } else {
+                  setSelectedDate(prev => {
+                    const newDate = new Date(prev);
+                    newDate.setDate(newDate.getDate() - 1);
+                    return newDate;
+                  });
+                }
+              }}
               className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
             <span className="text-lg font-semibold text-gray-900">
-              Semaine du {format(startOfWeek(currentWeek, { weekStartsOn: 1 }), 'd MMMM yyyy', { locale: fr })}
+              {calendarView === 'week' 
+                ? `Semaine du ${format(startOfWeek(currentWeek, { weekStartsOn: 1 }), 'd MMMM yyyy', { locale: fr })}`
+                : format(selectedDate, 'EEEE d MMMM yyyy', { locale: fr })
+              }
             </span>
             <button
-              onClick={() => navigateWeek('next')}
+              onClick={() => {
+                if (calendarView === 'week') {
+                  navigateWeek('next');
+                } else {
+                  setSelectedDate(prev => {
+                    const newDate = new Date(prev);
+                    newDate.setDate(newDate.getDate() + 1);
+                    return newDate;
+                  });
+                }
+              }}
               className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>
 
-          {/* Calendrier responsive */}
+          {/* Vue Semaine */}
+          {calendarView === 'week' && (
           <div className="bg-gray-50 rounded-lg overflow-x-auto">
             <div className="min-w-[800px]">
               {/* En-têtes des jours */}
@@ -296,12 +465,12 @@ const BookingsCalendar: React.FC = () => {
                   <div className="text-xs font-medium text-gray-500">Heure</div>
                 </div>
                 {getWeekDays(currentWeek).map((day, index) => (
-                  <div key={index} className="p-3 bg-gradient-to-r from-amber-50 to-blue-50 border-r border-gray-200 text-center">
+                  <div key={index} className="p-3 bg-gradient-to-r from-orange-50 to-blue-50 border-r border-gray-200 text-center">
                     <div className="text-sm font-semibold text-gray-800">
                       {format(day, 'EEE d', { locale: fr })}
                     </div>
                     <div className="flex items-center justify-center space-x-1 mt-1 flex-wrap">
-                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800">
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-orange-100 text-orange-800">
                         <User className="w-3 h-3 mr-1" />
                         <span className="hidden sm:inline">Massage</span>
                         <span className="sm:hidden">M</span>
@@ -326,59 +495,107 @@ const BookingsCalendar: React.FC = () => {
                     const dayKey = format(day, 'yyyy-MM-dd');
                     const dayBookings = getBookingsForDay(dayKey);
                     
+                    // Filtrer les réservations pour ce créneau horaire
+                    const timeSlotBookings = dayBookings.filter(booking => {
+                      const bookingStart = parseISO(booking.start_time);
+                      const bookingHour = format(bookingStart, 'HH:mm');
+                      return bookingHour === time;
+                    });
+
+                    // Calculer la hauteur nécessaire selon le nombre de réservations
+                    const cellHeight = Math.max(60, 50 + Math.max(0, timeSlotBookings.length - 1) * 50);
+                    
                     return (
-                      <div key={dayIndex} className="relative border-r border-gray-200 min-h-[60px] bg-white hover:bg-gray-50">
-                        {dayBookings.map((booking) => {
-                          const bookingStart = parseISO(booking.start_time);
-                          const bookingHour = format(bookingStart, 'HH:mm');
+                      <div 
+                        key={dayIndex} 
+                        className="relative border-r border-gray-200 bg-white hover:bg-gray-50"
+                        style={{ minHeight: `${cellHeight}px` }}
+                      >
+                        {timeSlotBookings.map((booking: Booking, index: number) => {
+                          const roomType = booking.service?.room_type_required;
+                          // Déterminer si c'est ma réservation (seulement quand on affiche tous les plannings)
+                          const isMine = selectedPractitioner === 'all' && myPractitionerId && booking.practitioners?.some((p: any) => p.id === myPractitionerId);
+                          const colors = getServiceColors(roomType, booking.status);
                           
-                          if (bookingHour === time) {
-                            const roomType = booking.service?.room_type_required;
-                            // Détecter le type de salle selon les enum du backend
-                            const isWaterRoom = roomType === 'spa_bath_room';
-                            const colors = getBookingColors(roomType);
-                            const isMine = selectedPractitioner === 'all' && myPractitionerId && booking.practitioners?.some(p => p.id === myPractitionerId);
-                            
-                            
-                            return (
-                              <div
-                                key={booking.id}
-                                onClick={() => openModal(booking)}
-                                className={`absolute top-1 cursor-pointer rounded-md p-2 shadow-sm hover:shadow-md transition-all duration-200 ${
-                                  colors.bg
-                                } ${colors.border} border ${isMine ? 'ring-2 ring-pink-500 ring-offset-1' : ''}`}
-                                style={{
-                                  left: isWaterRoom ? '50%' : '2px',
-                                  width: 'calc(50% - 4px)',
-                                  zIndex: isMine ? 20 : 10
-                                }}
-                              >
-                                {booking.notes && (
-                                  <div className="absolute bottom-1 right-1 flex items-center">
-                                    <Lightbulb className="w-3 h-3 text-amber-600" aria-hidden="true" />
-                                    <span className="sr-only">Notes présentes</span>
+                          // Détecter les conflits (même praticien, même heure, statuts actifs)
+                          const practitionerIds = booking.practitioners?.map(p => p.id) || [];
+                          const hasConflict = timeSlotBookings.some((otherBooking, otherIndex) => {
+                            if (otherIndex === index) return false;
+                            const otherPractitionerIds = otherBooking.practitioners?.map(p => p.id) || [];
+                            const sharesPractitioner = practitionerIds.some(id => otherPractitionerIds.includes(id));
+                            const bothActive = ['confirmed', 'pending_hold'].includes(booking.status.toLowerCase()) &&
+                                             ['confirmed', 'pending_hold'].includes(otherBooking.status.toLowerCase());
+                            return sharesPractitioner && bothActive;
+                          });
+                          
+                          // Position verticale
+                          const topOffset = 4 + (index * 50);
+                          
+                          return (
+                            <div
+                              key={booking.id}
+                              onClick={() => openModal(booking)}
+                              className={`absolute cursor-pointer rounded-lg p-2 shadow-md hover:shadow-lg transition-all duration-200 ${
+                                colors.bg
+                              } ${colors.border} border-2 ${
+                                hasConflict ? 'ring-2 ring-red-400 border-red-400' : ''
+                              }`}
+                              style={{
+                                left: '4px',
+                                right: '4px',
+                                top: `${topOffset}px`,
+                                height: '44px',
+                                zIndex: isMine ? 20 : (10 + index)
+                              }}
+                              title={hasConflict ? `⚠️ CONFLIT - Même praticien sur ce créneau` : ''}
+                            >
+                              {/* Indicateurs */}
+                              <div className="absolute -top-1 -right-1 flex items-center space-x-1">
+                                {hasConflict && (
+                                  <div className="bg-red-500 text-white text-[8px] px-1 py-0.5 rounded-full font-bold">
+                                    ⚠️
                                   </div>
                                 )}
-                                <div className={`text-xs font-medium ${colors.text} truncate`}>
-                                  <span className="hidden sm:inline">{booking.service?.name || `Service #${booking.service_id}`}</span>
-                                  <span className="sm:hidden">{(booking.service?.name || `S#${booking.service_id}`).substring(0, 8)}...</span>
-                                </div>
-                                <div className="text-xs text-gray-600 mt-1 truncate">
-                                  <span className="hidden sm:inline">{booking.client_name || booking.customer_name}</span>
-                                  <span className="sm:hidden">{(booking.client_name || booking.customer_name).substring(0, 6)}...</span>
-                                </div>
-                                <div className="text-xs text-gray-500">
-                                  {format(parseISO(booking.start_time), 'HH:mm')}
-                                </div>
                                 {isMine && (
-                                  <div className="absolute -top-2 -right-2 bg-pink-500 text-white text-[10px] px-1 py-0.5 rounded">
-                                    Moi
+                                  <div className="bg-gradient-to-r from-pink-500 to-rose-500 text-white text-[8px] px-2 py-0.5 rounded-full font-bold shadow-lg ring-2 ring-pink-200">
+                                    ✨ MOI
+                                  </div>
+                                )}
+                                {booking.notes && (
+                                  <div className="bg-amber-500 text-white text-[8px] px-1 py-0.5 rounded-full">
+                                    <Lightbulb className="w-2 h-2" />
                                   </div>
                                 )}
                               </div>
-                            );
-                          }
-                          return null;
+
+                              {/* Contenu */}
+                              <div className="flex items-center justify-between h-full">
+                                <div className="flex-1 min-w-0">
+                                  <div className={`text-xs font-bold ${colors.text} truncate`}>
+                                    {booking.service?.name || `Service #${booking.service_id}`}
+                                  </div>
+                                  <div className="text-[10px] text-gray-600 truncate">
+                                    {booking.client_name || booking.customer_name}
+                                  </div>
+                                </div>
+                                <div className="flex flex-col items-end ml-2">
+                                  <div className="text-[9px] text-gray-500 font-mono">
+                                    {format(parseISO(booking.start_time), 'HH:mm')}
+                                  </div>
+                                  <div className={`text-[8px] px-1 py-0.5 rounded mt-0.5 ${
+                                    booking.status === 'confirmed' ? 'bg-green-200 text-green-800' :
+                                    booking.status === 'pending_hold' ? 'bg-yellow-200 text-yellow-800' :
+                                    booking.status === 'canceled' ? 'bg-red-200 text-red-800' :
+                                    'bg-gray-200 text-gray-700'
+                                  }`}>
+                                    {booking.status === 'confirmed' ? '✓' : 
+                                     booking.status === 'pending_hold' ? '⏳' : 
+                                     booking.status === 'canceled' ? '❌' : '?'}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          );
                         })}
                       </div>
                     );
@@ -387,17 +604,123 @@ const BookingsCalendar: React.FC = () => {
               ))}
             </div>
           </div>
+          )}
+
+          {/* Vue Jour - Optimisée pour mobile */}
+          {calendarView === 'day' && (
+            <div className="bg-gray-50 rounded-lg">
+              {/* Légende des couleurs */}
+              <div className="flex items-center justify-center space-x-4 mb-4 p-3 bg-white rounded-lg">
+                <div className="flex items-center space-x-1">
+                  <div className="w-4 h-4 bg-orange-100 border border-orange-300 rounded"></div>
+                  <span className="text-xs text-gray-600">Massage</span>
+                </div>
+                <div className="flex items-center space-x-1">
+                  <div className="w-4 h-4 bg-blue-100 border border-blue-300 rounded"></div>
+                  <span className="text-xs text-gray-600">Eau</span>
+                </div>
+                <div className="flex items-center space-x-1">
+                  <div className="w-4 h-4 bg-red-100 border border-red-400 rounded"></div>
+                  <span className="text-xs text-gray-600">Annulé</span>
+                </div>
+              </div>
+
+              {/* Créneaux horaires du jour */}
+              <div className="space-y-2">
+                {timeSlots.map((time) => {
+                  const dayKey = format(selectedDate, 'yyyy-MM-dd');
+                  const dayBookings = getBookingsForDay(dayKey);
+                  
+                  const timeSlotBookings = dayBookings.filter(booking => {
+                    const bookingStart = parseISO(booking.start_time);
+                    const bookingHour = format(bookingStart, 'HH:mm');
+                    return bookingHour === time;
+                  });
+
+                  return (
+                    <div key={time} className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+                      <div className="flex items-start">
+                        {/* Heure */}
+                        <div className="flex-shrink-0 w-16">
+                          <div className="text-lg font-bold text-gray-700">{time}</div>
+                        </div>
+
+                        {/* Réservations */}
+                        <div className="flex-1 space-y-2">
+                          {timeSlotBookings.length === 0 ? (
+                            <div className="text-sm text-gray-400 italic">Aucune réservation</div>
+                          ) : (
+                            timeSlotBookings.map((booking: Booking) => {
+                              const roomType = booking.service?.room_type_required;
+                              const isMine = selectedPractitioner === 'all' && myPractitionerId && booking.practitioners?.some((p: any) => p.id === myPractitionerId);
+                              const colors = getServiceColors(roomType, booking.status);
+                              
+                              return (
+                                <div
+                                  key={booking.id}
+                                  onClick={() => openModal(booking)}
+                                  className={`${colors.bg} ${colors.border} border-2 rounded-lg p-3 cursor-pointer hover:shadow-md transition-shadow`}
+                                >
+                                  <div className="flex items-start justify-between">
+                                    <div className="flex-1">
+                                      <div className={`text-sm font-bold ${colors.text}`}>
+                                        {booking.service?.name || `Service #${booking.service_id}`}
+                                      </div>
+                                      <div className="text-sm text-gray-700 mt-1">
+                                        {booking.client_name || booking.customer_name}
+                                      </div>
+                                      <div className="text-xs text-gray-500 mt-1">
+                                        {booking.practitioners?.map(p => p.name).join(', ')}
+                                      </div>
+                                    </div>
+                                    
+                                    {/* Badges */}
+                                    <div className="flex flex-col items-end space-y-1">
+                                      {isMine && (
+                                        <div className="bg-gradient-to-r from-pink-500 to-rose-500 text-white text-[8px] px-2 py-0.5 rounded-full font-bold shadow-lg ring-2 ring-pink-200">
+                                          ✨ MOI
+                                        </div>
+                                      )}
+                                      {booking.notes && (
+                                        <div className="bg-amber-500 text-white text-[8px] px-1.5 py-0.5 rounded-full">
+                                          💡
+                                        </div>
+                                      )}
+                                      <div className={`text-[10px] px-2 py-0.5 rounded-full ${
+                                        booking.status === 'confirmed' ? 'bg-green-200 text-green-800' :
+                                        booking.status === 'pending_hold' ? 'bg-yellow-200 text-yellow-800' :
+                                        booking.status === 'canceled' ? 'bg-red-200 text-red-800' :
+                                        'bg-gray-200 text-gray-700'
+                                      }`}>
+                                        {booking.status === 'confirmed' ? '✓ Confirmé' : 
+                                         booking.status === 'pending_hold' ? '⏳ En attente' : 
+                                         booking.status === 'canceled' ? '❌ Annulé' : booking.status}
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
       {viewMode === 'list' && (
         <div className="space-y-4">
-          {bookings.length === 0 ? (
+          {filterBookings(bookings).length === 0 ? (
             <div className="text-center py-8 text-gray-500">
               Aucune réservation trouvée
             </div>
           ) : (
-            bookings.map((booking) => {
+            filterBookings(bookings).map((booking) => {
               const isMine = selectedPractitioner === 'all' && myPractitionerId && booking.practitioners?.some(p => p.id === myPractitionerId);
               return (
               <div key={booking.id} className={`rounded-lg shadow-sm border p-6 relative ${isMine ? 'border-pink-300 ring-1 ring-pink-200 bg-pink-50' : 'bg-white border-gray-200'}`}>
@@ -448,6 +771,12 @@ const BookingsCalendar: React.FC = () => {
                         )}
                         <div className="flex items-center">
                           <span className="w-4 h-4 mr-2 text-center">📅</span>
+                          <span className="font-medium">
+                            {format(parseISO(booking.start_time), 'dd/MM/yyyy', { locale: fr })}
+                          </span>
+                        </div>
+                        <div className="flex items-center">
+                          <Clock className="w-4 h-4 mr-2" />
                           <span>
                             {formatTime(booking.start_time)} - {formatTime(booking.end_time)}
                           </span>
