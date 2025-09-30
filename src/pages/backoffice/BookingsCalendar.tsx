@@ -538,12 +538,12 @@ const BookingsCalendar: React.FC = () => {
                   <>
                     {/* Overlay pour fermer */}
                     <div 
-                      className="fixed inset-0 z-[100]" 
+                      className="fixed inset-0 z-[100] bg-black/20" 
                       onClick={() => setShowDatePicker(false)}
                     />
                     
-                    {/* Calendrier */}
-                    <div className="absolute right-0 mt-2 p-4 bg-white border border-gray-200 rounded-lg shadow-xl z-[101] min-w-[280px] max-w-[90vw]">
+                    {/* Calendrier - Centré sur mobile, aligné à droite sur desktop */}
+                    <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 md:absolute md:left-auto md:right-0 md:top-auto md:translate-x-0 md:translate-y-0 md:mt-2 p-4 bg-white border border-gray-200 rounded-lg shadow-xl z-[101] min-w-[280px] max-w-[90vw]">
                       <div className="space-y-3">
                         {/* Navigation mois */}
                         <div className="flex items-center justify-between">
