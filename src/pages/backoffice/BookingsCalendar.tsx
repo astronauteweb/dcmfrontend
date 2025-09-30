@@ -342,7 +342,7 @@ const BookingsCalendar: React.FC = () => {
               Gérez vos réservations et votre planning
             </p>
           </div>
-          <div className="flex items-center space-x-4 mt-4 sm:mt-0">
+          <div className="flex items-center space-x-2 mt-4 sm:mt-0">
             <button
               onClick={() => setViewMode('list')}
               className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
@@ -364,6 +364,17 @@ const BookingsCalendar: React.FC = () => {
             >
               <Grid className="w-4 h-4 inline mr-1" />
               Calendrier
+            </button>
+            
+            {/* Bouton Rafraîchir */}
+            <button
+              onClick={loadBookings}
+              className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+              title="Rafraîchir les réservations"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
             </button>
           </div>
 
@@ -527,12 +538,12 @@ const BookingsCalendar: React.FC = () => {
                   <>
                     {/* Overlay pour fermer */}
                     <div 
-                      className="fixed inset-0 z-10" 
+                      className="fixed inset-0 z-[100]" 
                       onClick={() => setShowDatePicker(false)}
                     />
                     
                     {/* Calendrier */}
-                    <div className="absolute right-0 mt-2 p-4 bg-white border border-gray-200 rounded-lg shadow-xl z-20 min-w-[280px]">
+                    <div className="absolute right-0 mt-2 p-4 bg-white border border-gray-200 rounded-lg shadow-xl z-[101] min-w-[280px] max-w-[90vw]">
                       <div className="space-y-3">
                         {/* Navigation mois */}
                         <div className="flex items-center justify-between">
