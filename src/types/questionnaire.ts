@@ -4,6 +4,7 @@ export interface QuestionnaireQuestion {
   type: 'boolean' | 'text' | 'select';
   options?: string[];
   required: boolean;
+  contraindication?: boolean;  // Si true, une réponse positive est une contre-indication
 }
 
 export interface Questionnaire {
