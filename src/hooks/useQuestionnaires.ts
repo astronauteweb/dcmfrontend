@@ -2,12 +2,26 @@ import { useState, useEffect } from 'react';
 import { questionnaireService } from '../services/questionnaireService';
 import { Questionnaire, QuestionnaireValidation } from '../types/questionnaire';
 
-export const useQuestionnaire = (serviceName?: string) => {
+export const useQuestionnaire = (serviceId?: number, serviceName?: string) => {
   const [questionnaire, setQuestionnaire] = useState<Questionnaire | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchQuestionnaire = async (name: string) => {
+  const fetchQuestionnaireById = async (id: number) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await questionnaireService.getForServiceId(id);
+      setQuestionnaire(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erreur inconnue');
+      setQuestionnaire(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchQuestionnaireByName = async (name: string) => {
     setLoading(true);
     setError(null);
     try {
@@ -22,12 +36,15 @@ export const useQuestionnaire = (serviceName?: string) => {
   };
 
   useEffect(() => {
-    if (serviceName) {
-      fetchQuestionnaire(serviceName);
+    // Priorité à l'ID si disponible
+    if (serviceId) {
+      fetchQuestionnaireById(serviceId);
+    } else if (serviceName) {
+      fetchQuestionnaireByName(serviceName);
     }
-  }, [serviceName]);
+  }, [serviceId, serviceName]);
 
-  return { questionnaire, loading, error, refetch: fetchQuestionnaire };
+  return { questionnaire, loading, error, refetch: fetchQuestionnaireById };
 };
 
 export const useQuestionnaireValidation = () => {

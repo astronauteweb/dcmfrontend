@@ -288,7 +288,7 @@ const Reservation: React.FC = () => {
   }, [selectedService]);
 
   // Hooks pour les nouvelles fonctionnalités
-  const { questionnaire } = useQuestionnaire(effectiveServiceData?.name);
+  const { questionnaire } = useQuestionnaire(effectiveServiceData?.id, effectiveServiceData?.name);
   const [ariaMessage, setAriaMessage] = useState('');
   const { validation, submitQuestionnaire } = useQuestionnaireValidation();
 
