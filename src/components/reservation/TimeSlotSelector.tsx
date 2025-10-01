@@ -47,15 +47,6 @@ const TimeSlotSelector: React.FC<TimeSlotSelectorProps> = ({
     const month = selectedDate.getMonth();
     const day = selectedDate.getDate();
     const dateTime = new Date(year, month, day, hours, minutes, 0, 0);
-    
-    // Debug: Log pour vérifier la timezone
-    console.log('=== DEBUG TIMEZONE FIXED ===');
-    console.log('Créneau sélectionné:', timeSlot);
-    console.log('Date sélectionnée:', selectedDate);
-    console.log('DateTime créé (local):', dateTime);
-    console.log('DateTime ISO:', dateTime.toISOString());
-    console.log('Heure locale:', dateTime.getHours() + ':' + dateTime.getMinutes().toString().padStart(2, '0'));
-    
     onDateTimeSelect(dateTime);
   };
 
