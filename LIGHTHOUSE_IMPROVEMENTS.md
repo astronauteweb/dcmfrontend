@@ -32,6 +32,7 @@ Ajout d'une politique de sécurité du contenu pour protéger contre les attaque
 **Services externes autorisés** :
 - **Stripe** : Paiements (`js.stripe.com`, `api.stripe.com`)
 - **Google Maps** : Carte de contact (`maps.googleapis.com`, `www.google.com`)
+- **Google Analytics** : Statistiques (`www.googletagmanager.com`, `www.google-analytics.com`, `analytics.google.com`)
 - **Google Fonts** : Polices (`fonts.googleapis.com`, `fonts.gstatic.com`)
 - **Localhost** : Développement local (`localhost:8000`, `127.0.0.1:8000`)
 - **Production** : API backend (`douxcemoman.fr`)
