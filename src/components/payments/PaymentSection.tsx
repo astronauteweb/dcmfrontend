@@ -42,7 +42,6 @@ const PaymentSection: React.FC<PaymentSectionProps> = ({ clientSecret, bookingId
       }
 
       if (!paymentSucceeded.current) {
-        console.log(`Annulation de la réservation temporaire #${bookingId} et du PaymentIntent...`);
         // Annuler la réservation ET le PaymentIntent
         fetch(`${API_BASE_URL}/api/bookings/${bookingId}/cancel?cancel_payment_intent=true`, {
           method: 'PATCH',

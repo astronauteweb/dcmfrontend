@@ -257,27 +257,7 @@ const Reservation: React.FC = () => {
     }
   } : null);
   
-  // Debug pour comprendre le problème avec l'encart
-  React.useEffect(() => {
-    console.log('🔍 Debug encart:', {
-      selectedService,
-      selectedServiceData: selectedServiceData ? 'trouvé dans services' : 'non trouvé dans services',
-      giftVoucherInfo: giftVoucherInfo ? {
-        ...giftVoucherInfo,
-        keys: Object.keys(giftVoucherInfo)
-      } : 'pas de bon cadeau',
-      effectiveServiceData: effectiveServiceData ? {
-        name: effectiveServiceData.name,
-        duration: effectiveServiceData.duration_minutes,
-        price: effectiveServiceData.price,
-        hasCategory: !!effectiveServiceData.category
-      } : 'aucune donnée',
-      servicesLength: services.length,
-      servicesIds: services.map(s => s.id.toString()),
-      useGiftVoucherFlag,
-      giftVoucherValid: giftVoucherInfo?.valid
-    });
-  }, [selectedService, selectedServiceData, giftVoucherInfo, effectiveServiceData, services.length, useGiftVoucherFlag]);
+  // Service data tracking removed for production
 
   // Forcer le re-render quand un service est sélectionné
   const [forceUpdate, setForceUpdate] = React.useState(0);
@@ -505,9 +485,7 @@ const Reservation: React.FC = () => {
         throw new Error(bookingData?.detail || "Impossible de récupérer la réservation confirmée.");
       }
 
-      // Debug: Afficher les données récupérées
-      console.log('Booking data from API:', bookingData);
-      console.log('API Response status:', bookingResponse.status);
+      // Booking data retrieved
 
       setFinalBooking(bookingData);
       setCurrentStep('confirmation');
@@ -529,8 +507,7 @@ const Reservation: React.FC = () => {
   const handleQuestionnaireSubmit = async (responses: Record<string, boolean | string>) => {
     if (!formData || !questionnaire) return;
 
-    console.log('🔍 Debug questionnaire object:', questionnaire);
-    console.log('🔍 questionnaire.questionnaire_type:', questionnaire.questionnaire_type);
+    // Questionnaire validation
     
     try {
       // Valider les réponses localement sans appeler l'API
@@ -1211,8 +1188,8 @@ const Reservation: React.FC = () => {
                   returnUrl={typeof window !== 'undefined'
                     ? `${window.location.origin}/reservation?booking_id=${tempBookingId || finalBooking?.id || ''}`
                     : undefined}
-                  onSuccess={async (paymentIntentId) => {
-                    console.log('Paiement réussi, paymentIntent:', paymentIntentId);
+                  onSuccess={async () => {
+                    // Payment successful
                     if (tempBookingId) {
                       await createFinalBookingWithId(tempBookingId, { showProcessing: true, fallbackStep: 'payment' });
                     } else if (finalBooking?.id) {
