@@ -35,9 +35,6 @@ const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
       return acc;
     }, {} as Record<string, boolean>);
     
-    console.log('🔧 Original data:', data);
-    console.log('🔧 Converted data:', convertedData);
-    
     await onSubmit(convertedData);
   };
 

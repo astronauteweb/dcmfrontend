@@ -42,36 +42,20 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
 }) => {
   const [serviceName, setServiceName] = React.useState<string>('Service réservé');
 
-  // Debug: Afficher la structure de l'objet booking
-  React.useEffect(() => {
-    console.log('✅ Booking object:', booking);
-    console.log('✅ booking.start_time:', booking.start_time);
-    console.log('✅ booking.end_time:', booking.end_time);
-    console.log('✅ booking.service_id:', booking.service_id);
-    console.log('✅ booking.service:', booking.service);
-  }, [booking]);
+  // Booking object tracking removed for production
 
   React.useEffect(() => {
     const fetchServiceName = async () => {
       try {
         const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
-        console.log('Fetching services from:', `${apiBaseUrl}/api/services`);
         const response = await fetch(`${apiBaseUrl}/api/services`);
-        console.log('Services API response status:', response.status);
         
         if (response.ok) {
           const services: Service[] = await response.json();
-          console.log('Services received:', services);
           const service = services.find(s => s.id === booking.service_id);
-          console.log('Found service:', service);
           if (service) {
             setServiceName(service.name);
-            console.log('Service name set to:', service.name);
-          } else {
-            console.log('Service not found for ID:', booking.service_id);
           }
-        } else {
-          console.error('Failed to fetch services, status:', response.status);
         }
       } catch (error) {
         console.error('Erreur lors de la récupération du service:', error);
@@ -80,15 +64,11 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
 
     // Priorité 1: Utiliser le nom du service depuis l'objet booking si disponible
     if (booking.service?.name) {
-      console.log('Using service name from booking object:', booking.service.name);
       setServiceName(booking.service.name);
     } 
     // Priorité 2: Récupérer depuis l'API si service_id disponible
     else if (booking.service_id) {
-      console.log('Fetching service name for ID:', booking.service_id);
       fetchServiceName();
-    } else {
-      console.log('No service_id available in booking:', booking);
     }
   }, [booking.service_id, booking.service?.name]);
 

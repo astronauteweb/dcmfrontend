@@ -117,13 +117,11 @@ const GiftVouchers: React.FC = () => {
           if (paymentIntent && (paymentIntent.status === 'succeeded' || paymentIntent.status === 'processing')) {
             const voucherId = parseInt(voucherIdStr, 10);
 
-            // Explicitly tell the backend to mark the voucher as paid
-            console.log('Marking voucher as paid:', voucherId, paymentIntent.id);
+            // Mark the voucher as paid
             await giftVoucherService.markPaid(voucherId, paymentIntent.id);
 
-            // Now that the backend is updated, fetch the full voucher details to display
+            // Fetch the full voucher details to display
             const fetchedVoucher = await giftVoucherService.getById(voucherId);
-            console.log('Fetched voucher after payment:', fetchedVoucher);
 
             const serviceName =
               services.find(s => s.id === Number((fetchedVoucher as any).service_id))?.name ||
@@ -138,7 +136,6 @@ const GiftVouchers: React.FC = () => {
               stripe_payment_intent_id: paymentIntent.id,
               service_name: serviceName,
             };
-            console.log('Setting voucher state:', voucherWithCorrectStatus);
             setCreatedVoucher(voucherWithCorrectStatus);
 
             // Clean up URL
