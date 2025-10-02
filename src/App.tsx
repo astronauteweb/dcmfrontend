@@ -17,6 +17,7 @@ import { BackofficeDashboard } from './pages/backoffice/Dashboard';
 import BookingsCalendar from './pages/backoffice/BookingsCalendar';
 import AvailabilityManager from './pages/backoffice/AvailabilityManager';
 import BackofficePayments from './pages/backoffice/Payments';
+import { ServiceManager } from './pages/backoffice/ServiceManager';
 import ScrollToTop from './components/ScrollToTop';
 import { useLocation } from 'react-router-dom';
 import { useEffect, useRef } from 'react';
@@ -79,9 +80,10 @@ function App() {
             </ProtectedRoute>
           }>
             <Route path="dashboard" element={<BackofficeDashboard />} />
-                        <Route path="bookings" element={<BookingsCalendar />} />
+            <Route path="bookings" element={<BookingsCalendar />} />
             <Route path="availabilities" element={<AvailabilityManager />} />
             <Route path="payments" element={<BackofficePayments />} />
+            <Route path="services" element={<ServiceManager />} />
             <Route index element={<BackofficeDashboard />} />
           </Route>
         </Routes>
