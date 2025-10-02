@@ -103,7 +103,6 @@ const QuestionnaireResult: React.FC<QuestionnaireResultProps> = ({
           {isEligible ? (
             <div className="space-y-2 text-blue-700 text-sm">
               <p>• Vous pouvez procéder à la réservation en toute sécurité</p>
-              <p>• Pensez à apporter les documents requis le jour du rendez-vous</p>
               <p>• En cas de changement de votre état de santé, prévenez-nous</p>
             </div>
           ) : (
