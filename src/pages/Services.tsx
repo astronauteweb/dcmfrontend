@@ -109,7 +109,7 @@ const Services: React.FC = () => {
                 <h2 className="font-playfair text-3xl md:text-4xl font-bold text-neutral-ink mb-4">
                   {displayTitle}
                 </h2>
-                <p className="font-nunito text-neutral-body max-w-xl mx-auto">
+                <p className="font-nunito text-neutral-body max-w-xl mx-auto whitespace-pre-line">
                   {category.description}
                 </p>
               </div>
@@ -129,20 +129,18 @@ const Services: React.FC = () => {
                         </div>
                       </div>
                     </div>
-
                     <div className="p-6">
                       <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-3">
                         {service.name}
                       </h3>
 
-                      <p className="font-nunito text-neutral-body mb-4 text-sm leading-relaxed">
-                        {service.detailed_description || service.description}
+                      <p className="font-nunito text-neutral-body mb-4 text-sm leading-relaxed whitespace-pre-line">
+                        {service.detailed_description ? service.detailed_description : service.description}
                       </p>
 
                       {service.target_audience && (
                         <div className="mb-4">
                           <span className="inline-block bg-accent-rose text-neutral-ink px-3 py-1 rounded-full text-xs font-medium">
-                            {service.target_audience}
                           </span>
                         </div>
                       )}
