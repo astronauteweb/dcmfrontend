@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useState } from 'react';
+import { NotificationBell } from './NotificationBell';
 
 interface NavItem {
   path: string;
@@ -85,18 +86,20 @@ export const BackofficeLayout: React.FC = () => {
             </div>
 
             {/* User Info */}
-            <div className="px-4 mb-6">
-              <div className="flex items-center">
-                <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-purple-600 rounded-full flex items-center justify-center">
-                  <User className="w-5 h-5 text-white" />
+            <div className="px-4 mb-6 overflow-visible">
+              <div className="flex items-center justify-between overflow-visible">
+                <div className="flex items-center">
+                  <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-purple-600 rounded-full flex items-center justify-center">
+                    <User className="w-5 h-5 text-white" />
+                  </div>
+                  <div className="ml-3">
+                    <p className="text-sm font-medium text-gray-900">
+                      {user?.practitioner.name}
+                    </p>
+                  </div>
                 </div>
-                <div className="ml-3">
-                  <p className="text-sm font-medium text-gray-900">
-                    {user?.practitioner.name}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {user?.email}
-                  </p>
+                <div className="overflow-visible">
+                  <NotificationBell />
                 </div>
               </div>
             </div>
@@ -174,9 +177,6 @@ export const BackofficeLayout: React.FC = () => {
                     <p className="text-sm font-medium text-gray-900">
                       {user?.practitioner.name}
                     </p>
-                    <p className="text-xs text-gray-500">
-                      {user?.email}
-                    </p>
                   </div>
                 </div>
               </div>
@@ -241,7 +241,7 @@ export const BackofficeLayout: React.FC = () => {
                 Back Office
               </span>
             </div>
-            <div className="w-6"></div> {/* Spacer for centering */}
+            <NotificationBell />
           </div>
         </div>
 

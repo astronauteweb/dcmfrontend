@@ -414,7 +414,7 @@ const GiftVouchers: React.FC = () => {
                               <Heart className={`mr-2 ${selectedCategorySlug === category.slug ? 'text-neutral-offwhite' : 'text-brand'}`} size={24} />
                               <h3 className={`font-playfair font-bold text-lg ${selectedCategorySlug === category.slug ? 'text-neutral-offwhite' : 'text-neutral-ink'}`}>{category.name}</h3>
                             </div>
-                            <p className={`font-nunito text-sm text-center ${selectedCategorySlug === category.slug ? 'text-neutral-offwhite/90' : 'text-neutral-body'}`}>{category.description}</p>
+                            <p className={`font-nunito text-sm text-center whitespace-pre-line ${selectedCategorySlug === category.slug ? 'text-neutral-offwhite/90' : 'text-neutral-body'}`}>{category.description}</p>
                           </div>
                         </button>
                       </motion.div>
@@ -475,7 +475,7 @@ const GiftVouchers: React.FC = () => {
                                 <span>{service.price ? (service.price / 100).toFixed(0) : '0'}€</span>
                               </div>
                             </div>
-                            <p className={`text-sm ${selectedServiceId === service.id.toString() ? 'text-neutral-offwhite/80' : 'text-neutral-body'}`}>{service.description}</p>
+                            <p className={`text-sm whitespace-pre-line ${selectedServiceId === service.id.toString() ? 'text-neutral-offwhite/80' : 'text-neutral-body'}`}>{service.description}</p>
                           </div>
                         </motion.label>
                       ))
