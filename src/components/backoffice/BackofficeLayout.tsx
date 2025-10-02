@@ -9,7 +9,8 @@ import {
   Menu,
   X,
   Clock,
-  CreditCard
+  CreditCard,
+  Settings
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useState } from 'react';
@@ -41,7 +42,11 @@ const navItems: NavItem[] = [
     label: 'Paiements',
     icon: <CreditCard className="w-5 h-5" />
   },
-  
+  {
+    path: '/backoffice/services',
+    label: 'Admin',
+    icon: <Settings className="w-5 h-5" />
+  },
 ];
 
 export const BackofficeLayout: React.FC = () => {
