@@ -900,7 +900,7 @@ const Reservation: React.FC = () => {
                                 </div>
                               )}
                             </div>
-                            <p className={`text-sm mb-4 ${watch('service') === service.id.toString() ? 'text-neutral-offwhite/80' : 'text-neutral-body'}`}>{service.description}</p>
+                            <p className={`text-sm mb-4 whitespace-pre-line ${watch('service') === service.id.toString() ? 'text-neutral-offwhite/80' : 'text-neutral-body'}`}>{service.description}</p>
                           </div>
                         </motion.label>
                       ))

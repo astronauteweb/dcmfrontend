@@ -102,13 +102,13 @@ const Home: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {categories.map((category) => (
                 <div key={category.id} className="bg-white rounded-2xl p-8 text-center shadow-soft hover:shadow-lg transition-shadow">
-                  <div className="text-6xl mb-4">
+                  <div className="text-5xl mb-4">
                     {categoryEmojis[category.slug] || '✨'}
                   </div>
                   <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-3">
                     {category.name}
                   </h3>
-                  <p className="font-nunito text-neutral-body text-sm mb-4">
+                  <p className="font-nunito text-neutral-body text-sm mb-4 whitespace-pre-line">
                     {category.description}
                   </p>
                   <Button variant="secondary" size="sm" to={`/services#${category.slug}`}>
