@@ -61,6 +61,7 @@ const Reservation: React.FC = () => {
   const [paymentClientSecret, setPaymentClientSecret] = useState<string | null>(null);
   const [paymentAmountCents, setPaymentAmountCents] = useState<number | null>(null);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [generalError, setGeneralError] = useState<string | null>(null);
   const [isProcessingBooking, setIsProcessingBooking] = useState(false);
   // Synchronously check for post-payment redirect to prevent UI flash
   const params = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
@@ -385,13 +386,12 @@ const Reservation: React.FC = () => {
         } catch (e: any) {
           const message = e?.message || "Erreur lors de l'initialisation du paiement";
           setPaymentError(message);
-          alert(message);
         }
       }
     } catch (error) {
       console.error('Erreur lors de la réservation:', error);
       const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
-      alert(`Une erreur est survenue : ${errorMessage}`);
+      setGeneralError(`Une erreur est survenue : ${errorMessage}`);
     } finally {
       setIsProcessingBooking(false);
     }
@@ -459,7 +459,6 @@ const Reservation: React.FC = () => {
     } catch (e: any) {
       const message = e?.message || "Erreur lors de l'initialisation du paiement";
       setPaymentError(message);
-      alert(message);
     } finally {
       setIsProcessingBooking(false);
     }
@@ -497,7 +496,7 @@ const Reservation: React.FC = () => {
         setPaymentError(message);
       }
 
-      alert(message);
+      setGeneralError(message);
       setCurrentStep(fallbackStep);
     } finally {
       setIsProcessingBooking(false);
@@ -531,7 +530,7 @@ const Reservation: React.FC = () => {
       setCurrentStep('questionnaire-result');
     } catch (error) {
       console.error('Erreur questionnaire:', error);
-      alert('Erreur lors de la validation du questionnaire');
+      setGeneralError('Erreur lors de la validation du questionnaire');
     }
   };
 
@@ -566,11 +565,10 @@ const Reservation: React.FC = () => {
         } catch (e: any) {
           const message = e?.message || "Erreur lors de l'initialisation du paiement";
           setPaymentError(message);
-          alert(message);
         }
       } catch (error) {
         console.error('Erreur lors de la finalisation:', error);
-        alert('Erreur lors de la finalisation de la réservation');
+        setGeneralError('Erreur lors de la finalisation de la réservation');
       } finally {
         setIsProcessingBooking(false);
       }
@@ -612,6 +610,40 @@ const Reservation: React.FC = () => {
 
   return (
     <div className="pt-24 pb-16 bg-neutral-offwhite">
+      {/* Error notification */}
+      <AnimatePresence>
+        {generalError && (
+          <motion.div
+            initial={{ opacity: 0, y: -50 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -50 }}
+            className="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 max-w-md w-full mx-4"
+          >
+            <div className="bg-red-50 border-l-4 border-red-500 rounded-lg shadow-lg p-4">
+              <div className="flex items-start justify-between">
+                <div className="flex items-start">
+                  <svg className="w-6 h-6 text-red-500 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <div>
+                    <h3 className="text-red-800 font-semibold mb-1">Erreur</h3>
+                    <p className="text-red-700 text-sm">{generalError}</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setGeneralError(null)}
+                  className="text-red-500 hover:text-red-700 transition-colors"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      
       <AnimatePresence>
         {isProcessingBooking && (
           <motion.div
@@ -1176,9 +1208,23 @@ const Reservation: React.FC = () => {
                 </div>
               )}
               {paymentError && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-md text-red-700 text-sm mb-4 text-center">
-                  {paymentError}
-                </div>
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="p-4 bg-red-50 border-l-4 border-red-500 rounded-lg mb-6"
+                  data-error="payment"
+                >
+                  <div className="flex items-start">
+                    <svg className="w-6 h-6 text-red-500 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <div>
+                      <h3 className="text-red-800 font-semibold mb-1">Erreur de paiement</h3>
+                      <p className="text-red-700 text-sm">{paymentError}</p>
+                      <p className="text-red-600 text-xs mt-2">Veuillez vérifier vos informations de paiement et réessayer.</p>
+                    </div>
+                  </div>
+                </motion.div>
               )}
               {paymentClientSecret && (
                 <PaymentSection
@@ -1198,7 +1244,13 @@ const Reservation: React.FC = () => {
                   }}
                   onError={(message) => {
                     setPaymentError(message);
-                    alert(`Erreur de paiement : ${message}`);
+                    // Scroll to error message
+                    setTimeout(() => {
+                      const errorElement = document.querySelector('[data-error="payment"]');
+                      if (errorElement) {
+                        errorElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      }
+                    }, 100);
                   }}
                   onBackToBooking={() => {
                     // Retour à l'étape de réservation - l'annulation sera gérée automatiquement par PaymentSection
