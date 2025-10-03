@@ -32,8 +32,8 @@ const FeatureHighlight: React.FC<FeatureHighlightProps> = ({ index, title, capti
       <div className="w-32 h-32 bg-brand/10 rounded-full flex items-center justify-center mx-auto mb-4">
         <img src={image} alt={alt} className="w-28 h-28 object-contain" />
       </div>
-      <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-3">{title}</h3>
-      <p className="font-nunito text-neutral-body text-sm leading-relaxed max-w-xs mx-auto">
+      <h3 className="font-playfair text-2xl font-bold text-neutral-ink mb-4">{title}</h3>
+      <p className="font-nunito text-neutral-body text-base md:text-lg leading-relaxed max-w-xs mx-auto">
         {caption}
       </p>
     </div>
@@ -64,10 +64,10 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ category, index }) => {
       <div className="w-32 h-32 flex items-center justify-center mx-auto mb-5">
         <img src={categoryImages[category.slug] || accueilBebeImage} alt={category.name} className="w-32 h-32 object-contain" />
       </div>
-      <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-3">
+      <h3 className="font-playfair text-2xl font-bold text-neutral-ink mb-4">
         {category.name}
       </h3>
-      <p className="font-nunito text-neutral-body text-sm mb-6 whitespace-pre-line leading-relaxed">
+      <p className="font-nunito text-neutral-body text-base md:text-lg mb-6 whitespace-pre-line leading-relaxed">
         {category.description}
       </p>
       <Button 
@@ -149,8 +149,8 @@ const Home: React.FC = () => {
             <h2 className="font-playfair text-3xl md:text-4xl font-bold text-neutral-ink mb-4">
               Pourquoi choisir Doux ce Moman ?
             </h2>
-            <p className="font-nunito text-neutral-body max-w-2xl mx-auto text-base md:text-lg">
-              Une expérience sensorielle pensée pour envelopper les futures mamans et leurs bébés d’une douceur infinie.
+            <p className="font-nunito text-neutral-body max-w-2xl mx-auto text-lg md:text-xl leading-relaxed">
+              Une expérience sensorielle pensée pour envelopper les futures mamans et leurs bébés d'une douceur infinie.
             </p>
           </div>
 
@@ -195,7 +195,7 @@ const Home: React.FC = () => {
             <h2 className="font-playfair text-3xl md:text-4xl font-bold text-neutral-ink mb-4">
               Nos Spécialités
             </h2>
-            <p className="font-nunito text-neutral-body max-w-2xl mx-auto text-base md:text-lg">
+            <p className="font-nunito text-neutral-body max-w-2xl mx-auto text-lg md:text-xl leading-relaxed">
               Des services adaptés à chaque étape de votre parcours
             </p>
           </div>
@@ -203,7 +203,7 @@ const Home: React.FC = () => {
           {loading ? (
             <div className="text-center">
               <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-brand"></div>
-              <p className="font-nunito text-neutral-body mt-2">Chargement des spécialités...</p>
+              <p className="font-nunito text-neutral-body text-base mt-2">Chargement des spécialités...</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -234,7 +234,7 @@ const Home: React.FC = () => {
                 <h2 className="font-playfair text-2xl md:text-3xl font-bold text-neutral-ink mb-4">
                   Offrez-vous un moment de bien-être
                 </h2>
-                <p className="font-nunito text-neutral-body mb-8">
+                <p className="font-nunito text-neutral-body text-base md:text-lg leading-relaxed mb-8">
                   Réservez dès maintenant votre séance et laissez-vous porter par nos soins experts. 
                   Votre bien-être et celui de votre bébé sont notre priorité.
                 </p>
