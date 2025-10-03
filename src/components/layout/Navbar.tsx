@@ -39,17 +39,32 @@ const Navbar: React.FC = () => {
             {/* Logo avec animation */}
             <Link
               to="/"
-              className="flex items-center text-neutral-ink font-playfair text-xl font-bold z-50 group"
+              className="flex items-center gap-3 text-neutral-ink font-playfair text-xl font-bold z-50 group"
               onClick={() => isOpen && setIsOpen(false)}
             >
               <div className="relative">
+                {/* Cercles décoratifs animés en arrière-plan */}
+                <div className="absolute -inset-2 rounded-full bg-gradient-to-br from-accent-rose/20 via-accent-sand/20 to-brand/10 blur-xl animate-pulse opacity-50"></div>
+                <div className="absolute -inset-1 rounded-full bg-accent-rose/20 blur-md animate-heartbeat opacity-60"></div>
+                
+                {/* Effet de brillance tournant */}
+                <div className="absolute inset-0 rounded-full overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/30 to-transparent animate-shine"></div>
+                </div>
+                
+                {/* Logo principal */}
                 <img 
                   src={logoImg} 
                   alt="Logo Doux ce Moman" 
-                  className="w-10 h-10 mr-3 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6" 
+                  className="relative z-10 w-10 h-10 animate-heartbeat transition-all duration-500 group-hover:scale-110 group-hover:rotate-6 drop-shadow-lg" 
                 />
-                {/* Halo au hover */}
-                <div className="absolute inset-0 rounded-full bg-accent-rose/20 blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                
+                {/* Halo au hover avec gradient */}
+                <div className="absolute inset-0 rounded-full bg-gradient-radial from-brand/30 via-accent-rose/20 to-transparent blur-lg opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                
+                {/* Particules flottantes */}
+                <div className="absolute top-0 -right-1 w-1 h-1 rounded-full bg-accent-rose animate-float opacity-0 group-hover:opacity-70 transition-opacity duration-500"></div>
+                <div className="absolute -top-1 right-1 w-1.5 h-1.5 rounded-full bg-brand/40 animate-float [animation-delay:0.5s] opacity-0 group-hover:opacity-60 transition-opacity duration-500"></div>
               </div>
               <span className="relative">
                 Doux ce Moman
