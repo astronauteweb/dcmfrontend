@@ -143,7 +143,7 @@ const Services: React.FC = () => {
         <div className="container mx-auto px-4">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand mx-auto" />
-            <p className="mt-4 text-neutral-body">Chargement des services...</p>
+            <p className="mt-4 text-neutral-body text-base">Chargement des services...</p>
           </div>
         </div>
       </div>
@@ -169,7 +169,7 @@ const Services: React.FC = () => {
           <h1 className="font-playfair text-4xl md:text-5xl font-bold text-neutral-ink mb-6">
             Nos Services
           </h1>
-          <p className="font-nunito text-neutral-body max-w-2xl mx-auto text-lg">
+          <p className="font-nunito text-neutral-body max-w-2xl mx-auto text-lg md:text-xl leading-relaxed">
             Découvrez notre gamme complète de services dédiés au bien-être des futures mamans et de leurs bébés.
           </p>
         </div>
@@ -186,7 +186,7 @@ const Services: React.FC = () => {
                 <h2 className="font-playfair text-3xl md:text-4xl font-bold text-neutral-ink mb-4">
                   {displayTitle}
                 </h2>
-                <p className="font-nunito text-neutral-body max-w-xl mx-auto whitespace-pre-line">
+                <p className="font-nunito text-neutral-body max-w-xl mx-auto text-base md:text-lg leading-relaxed whitespace-pre-line">
                   {category.description}
                 </p>
               </div>
@@ -222,7 +222,7 @@ const Services: React.FC = () => {
                       />
                     </div>
                     <div className="p-6">
-                      <h3 className="font-playfair text-xl font-bold text-neutral-ink mb-2">
+                      <h3 className="font-playfair text-2xl font-bold text-neutral-ink mb-3">
                         {service.name}
                       </h3>
 
@@ -239,7 +239,7 @@ const Services: React.FC = () => {
                         <div className={`relative overflow-hidden transition-all duration-500 ease-in-out ${
                           expandedServices.has(service.id) ? 'max-h-[2000px]' : 'max-h-[120px]'
                         }`}>
-                          <p className="font-nunito text-neutral-body text-sm leading-relaxed whitespace-pre-line">
+                          <p className="font-nunito text-neutral-body text-base leading-relaxed whitespace-pre-line">
                             {service.detailed_description || service.description}
                           </p>
                           {/* Dégradé de fondu en bas quand le texte est réduit */}
@@ -250,7 +250,7 @@ const Services: React.FC = () => {
                         {(service.detailed_description || service.description || '').length > 200 && (
                           <button
                             onClick={() => toggleServiceExpansion(service.id)}
-                            className="group mt-3 inline-flex items-center gap-1 text-brand text-xs font-semibold hover:gap-2 transition-all duration-300 focus:outline-none relative"
+                            className="group mt-3 inline-flex items-center gap-1 text-brand text-sm font-semibold hover:gap-2 transition-all duration-300 focus:outline-none relative"
                           >
                             <span className="relative">
                               {expandedServices.has(service.id) ? 'Réduire' : 'Lire la suite'}
@@ -267,8 +267,8 @@ const Services: React.FC = () => {
 
                       {service.benefits && (
                         <div className="mb-4">
-                          <h4 className="font-nunito font-semibold text-neutral-ink text-sm mb-2">Bienfaits :</h4>
-                          <ul className="text-xs text-neutral-body space-y-1">
+                          <h4 className="font-nunito font-semibold text-neutral-ink text-base mb-2">Bienfaits :</h4>
+                          <ul className="text-sm text-neutral-body space-y-1.5">
                             {service.benefits.split(', ').map((benefit, index) => (
                               <li key={index} className="flex items-start">
                                 <span className="text-brand mr-2">•</span>
@@ -282,11 +282,11 @@ const Services: React.FC = () => {
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center space-x-2">
                           <Clock className="text-brand" size={16} />
-                          <span className="font-nunito text-neutral-body text-sm">{service.duration_minutes} min</span>
+                          <span className="font-nunito text-neutral-body text-base">{service.duration_minutes} min</span>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Euro className="text-brand" size={16} />
-                          <span className="font-nunito text-neutral-body text-sm">
+                          <span className="font-nunito text-neutral-body text-base">
                             {service.price ? `${(service.price / 100).toFixed(0)}€` : 'Sur devis'}
                           </span>
                         </div>
@@ -327,7 +327,7 @@ const Services: React.FC = () => {
           <h2 className="font-playfair text-2xl md:text-3xl font-bold text-neutral-ink mb-4">
             Vous avez des questions ?
           </h2>
-          <p className="font-nunito text-neutral-body max-w-xl mx-auto mb-8">
+          <p className="font-nunito text-neutral-body max-w-xl mx-auto text-base md:text-lg leading-relaxed mb-8">
             Consultez notre page FAQ pour trouver des réponses détaillées sur nos services, les contre-indications et les informations pratiques.
           </p>
           <Button to="/faq" variant="primary" size="lg">
