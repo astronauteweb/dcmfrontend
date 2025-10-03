@@ -15,6 +15,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useState } from 'react';
 import { NotificationBell } from './NotificationBell';
+import logoImg from '../../assets/logo.png';
 
 interface NavItem {
   path: string;
@@ -77,9 +78,7 @@ export const BackofficeLayout: React.FC = () => {
           <div className="flex flex-col flex-grow bg-white border-r border-gray-200 pt-5 pb-4 overflow-y-auto">
             {/* Logo */}
             <div className="flex items-center flex-shrink-0 px-4 mb-8">
-              <div className="w-8 h-8 bg-gradient-to-r from-pink-500 to-purple-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">DC</span>
-              </div>
+              <img src={logoImg} alt="Logo Doux ce Moman" className="w-10 h-10 rounded-full bg-neutral-offwhite object-contain" />
               <span className="ml-3 text-xl font-semibold text-gray-900">
                 Back Office
               </span>
@@ -159,9 +158,7 @@ export const BackofficeLayout: React.FC = () => {
             <div className="flex-1 h-0 pt-5 pb-4 overflow-y-auto">
               {/* Mobile Logo */}
               <div className="flex items-center flex-shrink-0 px-4 mb-8">
-                <div className="w-8 h-8 bg-gradient-to-r from-pink-500 to-purple-600 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-sm">DC</span>
-                </div>
+                <img src={logoImg} alt="Logo Doux ce Moman" className="w-10 h-10 rounded-full bg-neutral-offwhite object-contain" />
                 <span className="ml-3 text-xl font-semibold text-gray-900">
                   Back Office
                 </span>
@@ -234,9 +231,7 @@ export const BackofficeLayout: React.FC = () => {
               <Menu className="h-6 w-6" />
             </button>
             <div className="flex items-center">
-              <div className="w-6 h-6 bg-gradient-to-r from-pink-500 to-purple-600 rounded flex items-center justify-center">
-                <span className="text-white font-bold text-xs">DC</span>
-              </div>
+              <img src={logoImg} alt="Logo Doux ce Moman" className="w-8 h-8 rounded-full bg-neutral-offwhite object-contain" />
               <span className="ml-2 text-lg font-semibold text-gray-900">
                 Back Office
               </span>

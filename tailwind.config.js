@@ -40,6 +40,90 @@ export default {
       boxShadow: {
         'soft': '0 4px 20px rgba(0, 0, 0, 0.05)',
       },
+      backgroundImage: {
+        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+      },
+      keyframes: {
+        breathe: {
+          '0%, 100%': { transform: 'scale(1)' },
+          '50%': { transform: 'scale(1.05)' },
+        },
+        float: {
+          '0%, 100%': { transform: 'translateY(0px) translateX(0px)', opacity: '0.3' },
+          '50%': { transform: 'translateY(-20px) translateX(10px)', opacity: '0.6' },
+        },
+        shine: {
+          '0%': { transform: 'translateX(-100%) translateY(-100%) rotate(45deg)' },
+          '100%': { transform: 'translateX(100%) translateY(100%) rotate(45deg)' },
+        },
+        heartbeat: {
+          '0%, 100%': { transform: 'scale(1)' },
+          '14%': { transform: 'scale(1.05)' },
+          '28%': { transform: 'scale(1)' },
+          '42%': { transform: 'scale(1.05)' },
+          '70%': { transform: 'scale(1)' },
+        },
+        'fade-in-up': {
+          '0%': { opacity: '0', transform: 'translateY(20px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        'underline-expand': {
+          '0%': { width: '0%' },
+          '100%': { width: '100%' },
+        },
+        'liquid-fill': {
+          '0%': { transform: 'translateY(100%) scaleY(1)' },
+          '50%': { transform: 'translateY(0%) scaleY(1.1)' },
+          '100%': { transform: 'translateY(0%) scaleY(1)' },
+        },
+        'wave-fill': {
+          '0%': { 
+            transform: 'translateY(100%)',
+            borderRadius: '40% 60% 70% 30% / 40% 50% 60% 50%'
+          },
+          '25%': { 
+            transform: 'translateY(50%)',
+            borderRadius: '70% 30% 50% 50% / 30% 60% 70% 40%'
+          },
+          '50%': { 
+            transform: 'translateY(0%)',
+            borderRadius: '50% 50% 60% 40% / 60% 40% 50% 50%'
+          },
+          '75%': { 
+            transform: 'translateY(0%)',
+            borderRadius: '40% 60% 50% 50% / 50% 50% 40% 60%'
+          },
+          '100%': { 
+            transform: 'translateY(0%)',
+            borderRadius: '60% 40% 70% 30% / 40% 60% 50% 50%'
+          },
+        },
+        'wave-continuous': {
+          '0%, 100%': { 
+            borderRadius: '40% 60% 70% 30% / 40% 50% 60% 50%'
+          },
+          '25%': { 
+            borderRadius: '70% 30% 50% 50% / 30% 60% 70% 40%'
+          },
+          '50%': { 
+            borderRadius: '50% 50% 60% 40% / 60% 40% 50% 50%'
+          },
+          '75%': { 
+            borderRadius: '60% 40% 50% 50% / 50% 50% 40% 60%'
+          },
+        },
+      },
+      animation: {
+        breathe: 'breathe 4s ease-in-out infinite',
+        float: 'float 6s ease-in-out infinite',
+        shine: 'shine 8s linear infinite',
+        heartbeat: 'heartbeat 4.5s ease-in-out infinite',
+        'fade-in-up': 'fade-in-up 0.8s ease-out forwards',
+        'underline-expand': 'underline-expand 1.5s ease-out 0.8s forwards',
+        'liquid-fill': 'liquid-fill 0.6s ease-out forwards',
+        'wave-fill': 'wave-fill 0.8s ease-out forwards',
+        'wave-continuous': 'wave-continuous 3s ease-in-out infinite',
+      },
     },
   },
 

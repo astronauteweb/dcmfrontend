@@ -30,7 +30,7 @@ const Button: React.FC<ButtonProps> = ({
   const variantClasses = {
     primary: 'bg-brand text-neutral-offwhite hover:bg-brand-dark focus:ring-2 focus:ring-brand-light shadow-sm',
     secondary: 'bg-accent-rose text-neutral-ink hover:bg-accent-sand focus:ring-2 focus:ring-accent-rose shadow-sm',
-    outline: 'bg-transparent border-2 border-brand text-brand hover:bg-brand/10 focus:ring-2 focus:ring-brand-light',
+    outline: 'bg-transparent border-2 border-brand text-brand focus:ring-2 focus:ring-brand-light',
     text: 'bg-transparent text-brand hover:bg-brand/5',
     ghost: 'bg-transparent text-brand hover:bg-brand/5 focus:ring-2 focus:ring-brand-light'
   } as const;
