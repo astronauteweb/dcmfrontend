@@ -10,6 +10,8 @@ import maincoeurImage from '../assets/maincoeur.png';
 import femmeenceinteImage from '../assets/femmeenceinteemoji.png';
 import fleurcerisierImage from '../assets/fleurcerisieremoticone.png';
 import accueilBebeImage from '../assets/accueil_bebe.png';
+import mamanIconeImage from '../assets/maman_icone.png';
+import bambinIconeImage from '../assets/bambin_icone.png';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 
 interface FeatureHighlightProps {
@@ -51,8 +53,8 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ category, index }) => {
   // Mapping des images par slug de catégorie
   const categoryImages: Record<string, string> = {
     'pour-bebe': accueilBebeImage,
-    'pour-moman': femmeenceinteImage,
-    'pour-bambin': fleurcerisierImage
+    'pour-moman': mamanIconeImage,
+    'pour-bambin': bambinIconeImage
   };
 
   return (
@@ -61,8 +63,8 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ category, index }) => {
       style={{ transitionDelay: `${index * 0.15}s` }}
       className={`bg-white rounded-2xl p-8 text-center shadow-soft transition-all duration-700 ease-out transform ${isVisible ? 'opacity-100 translate-y-0 rotate-0 shadow-lg' : 'opacity-0 translate-y-10 rotate-3'} hover:shadow-2xl hover:-translate-y-2 hover:scale-105`}
     >
-      <div className="w-32 h-32 flex items-center justify-center mx-auto mb-5">
-        <img src={categoryImages[category.slug] || accueilBebeImage} alt={category.name} className="w-32 h-32 object-contain" />
+      <div className="w-48 h-48 flex items-center justify-center mx-auto mb-5">
+        <img src={categoryImages[category.slug] || accueilBebeImage} alt={category.name} className="w-full h-full object-contain" />
       </div>
       <h3 className="font-playfair text-2xl font-bold text-neutral-ink mb-4">
         {category.name}
@@ -71,14 +73,19 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ category, index }) => {
         {category.description}
       </p>
       <Button 
-        variant="secondary" 
-        size="sm" 
+        variant="outline" 
+        size="md" 
         to={`/services#${category.slug}`}
-        className="group relative overflow-hidden transition-all duration-300 hover:scale-105 shadow-sm hover:shadow-md"
+        className="w-full group relative overflow-hidden border-2 border-brand hover:border-brand-dark transition-all duration-300 hover:scale-105 hover:shadow-lg active:scale-95 !bg-transparent hover:!bg-transparent"
       >
-        <span className="relative z-10 flex items-center justify-center gap-1">
+        {/* Effet de remplissage liquide */}
+        <span className="absolute inset-0 bg-brand opacity-0 translate-y-full group-hover:opacity-100 group-hover:animate-liquid-fill transition-opacity duration-300"></span>
+        
+        <span className="relative z-10 text-brand group-hover:text-white transition-colors duration-500 flex items-center justify-center gap-2 font-semibold">
           <span>Voir les services</span>
-          <span className="text-sm group-hover:translate-x-1 transition-transform duration-300">→</span>
+          <svg className="w-4 h-4 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
         </span>
       </Button>
     </div>
