@@ -29,27 +29,36 @@ const Payments: React.FC = () => {
   const [loading, setLoading] = React.useState(false);
   const [items, setItems] = React.useState<PaymentOverviewItem[]>([]);
   const [count, setCount] = React.useState(0);
+  const [totalBookings, setTotalBookings] = React.useState(0);
+  const [totalVouchers, setTotalVouchers] = React.useState(0);
+  const [page, setPage] = React.useState(0);
+  const [limit] = React.useState(20);
   const [filters, setFilters] = React.useState({
     p_type: 'all' as 'booking' | 'voucher' | 'all',
     status: '' as '' | 'pending' | 'paid' | 'failed',
     q: '',
-    include_stripe: true,
+    include_stripe: false,
   });
   const [stripeModal, setStripeModal] = React.useState<{ open: boolean; data: any | null }>({ open: false, data: null });
 
-  const fetchData = async () => {
+  const fetchData = async (resetPage = false) => {
     setLoading(true);
+    const currentPage = resetPage ? 0 : page;
+    if (resetPage) setPage(0);
+    
     try {
       const res = await paymentService.getOverview({
         p_type: filters.p_type,
         status: filters.status || undefined,
         q: filters.q || undefined,
         include_stripe: filters.include_stripe,
-        limit: 100,
-        offset: 0,
+        limit,
+        offset: currentPage * limit,
       });
       setItems(res.items);
       setCount(res.count);
+      setTotalBookings(res.total_bookings || 0);
+      setTotalVouchers(res.total_vouchers || 0);
     } catch (e) {
       console.error(e);
       alert('Erreur lors du chargement des paiements');
@@ -61,7 +70,15 @@ const Payments: React.FC = () => {
   React.useEffect(() => {
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [page]);
+
+  const handleFilterChange = () => {
+    fetchData(true);
+  };
+
+  const totalPages = Math.ceil(count / limit);
+  const hasNextPage = (page + 1) * limit < count;
+  const hasPrevPage = page > 0;
 
   const viewStripe = async (piId?: string | null) => {
     if (!piId) return;
@@ -89,13 +106,23 @@ const Payments: React.FC = () => {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold text-gray-900">
-          Supervision des paiements
-          <span className="ml-2 text-sm text-gray-500 font-normal">{loading ? '' : `(${count})`}</span>
-        </h1>
+        <div>
+          <h1 className="text-2xl font-semibold text-gray-900">
+            Supervision des paiements
+          </h1>
+          <div className="mt-1 text-sm text-gray-500">
+            {!loading && (
+              <span>
+                {totalBookings} réservation{totalBookings > 1 ? 's' : ''} · {totalVouchers} bon{totalVouchers > 1 ? 's' : ''} cadeau{totalVouchers > 1 ? 'x' : ''}
+                {count > 0 && ` · Affichage ${page * limit + 1}-${Math.min((page + 1) * limit, count)} sur ${count}`}
+              </span>
+            )}
+          </div>
+        </div>
         <button
-          onClick={fetchData}
-          className="inline-flex items-center px-3 py-2 rounded-md bg-white border border-gray-300 shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50"
+          onClick={() => fetchData()}
+          disabled={loading}
+          className="inline-flex items-center px-3 py-2 rounded-md bg-white border border-gray-300 shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
         >
           {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <RefreshCw className="w-4 h-4 mr-2" />}
           Actualiser
@@ -155,10 +182,18 @@ const Payments: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex justify-end mb-4">
+      <div className="flex justify-between items-center mb-4">
+        <div className="text-sm text-gray-600">
+          {filters.include_stripe && (
+            <span className="inline-flex items-center px-2 py-1 rounded-md bg-yellow-50 border border-yellow-200 text-yellow-800">
+              ⚠️ Comparaison Stripe activée (peut être lent)
+            </span>
+          )}
+        </div>
         <Button
-          onClick={fetchData}
+          onClick={handleFilterChange}
           variant="primary"
+          disabled={loading}
         >
           Appliquer les filtres
         </Button>
@@ -258,6 +293,74 @@ const Payments: React.FC = () => {
           </tbody>
         </table>
       </div>
+
+      {/* Pagination */}
+      {count > limit && (
+        <div className="mt-4 flex items-center justify-between bg-white px-4 py-3 rounded-lg shadow">
+          <div className="flex-1 flex justify-between sm:hidden">
+            <button
+              onClick={() => setPage(p => p - 1)}
+              disabled={!hasPrevPage || loading}
+              className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Précédent
+            </button>
+            <button
+              onClick={() => setPage(p => p + 1)}
+              disabled={!hasNextPage || loading}
+              className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Suivant
+            </button>
+          </div>
+          <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm text-gray-700">
+                Page <span className="font-medium">{page + 1}</span> sur <span className="font-medium">{totalPages}</span>
+              </p>
+            </div>
+            <div>
+              <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                <button
+                  onClick={() => setPage(0)}
+                  disabled={!hasPrevPage || loading}
+                  className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <span className="sr-only">Première page</span>
+                  ««
+                </button>
+                <button
+                  onClick={() => setPage(p => p - 1)}
+                  disabled={!hasPrevPage || loading}
+                  className="relative inline-flex items-center px-2 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <span className="sr-only">Précédent</span>
+                  «
+                </button>
+                <span className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700">
+                  {page + 1} / {totalPages}
+                </span>
+                <button
+                  onClick={() => setPage(p => p + 1)}
+                  disabled={!hasNextPage || loading}
+                  className="relative inline-flex items-center px-2 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <span className="sr-only">Suivant</span>
+                  »
+                </button>
+                <button
+                  onClick={() => setPage(totalPages - 1)}
+                  disabled={!hasNextPage || loading}
+                  className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <span className="sr-only">Dernière page</span>
+                  »»
+                </button>
+              </nav>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Stripe modal */}
       {stripeModal.open && (
