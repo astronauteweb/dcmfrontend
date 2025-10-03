@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Mail, Phone, MapPin, Instagram, Facebook } from 'lucide-react';
+import { Mail, Phone, MapPin, Instagram, Facebook } from 'lucide-react';
+import logoImg from '../../assets/logo.png';
 
 const Footer: React.FC = () => {
   return (
@@ -10,7 +11,7 @@ const Footer: React.FC = () => {
           {/* Company Info */}
           <div>
             <Link to="/" className="flex items-center text-neutral-ink font-playfair text-xl font-bold mb-4">
-              <Heart className="text-accent-sage mr-2" size={24} />
+              <img src={logoImg} alt="Logo Doux ce Moman" className="w-10 h-10 mr-3" />
               <span>Doux ce Moman</span>
             </Link>
             <p className="text-neutral-body font-nunito mb-6">
