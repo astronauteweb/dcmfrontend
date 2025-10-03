@@ -141,6 +141,7 @@ const Services: React.FC = () => {
                       {service.target_audience && (
                         <div className="mb-4">
                           <span className="inline-block bg-accent-rose text-neutral-ink px-3 py-1 rounded-full text-xs font-medium">
+                            {service.target_audience}
                           </span>
                         </div>
                       )}
