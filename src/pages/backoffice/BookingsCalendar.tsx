@@ -143,9 +143,12 @@ const BookingsCalendar: React.FC = () => {
       
       // Recharger les données depuis le serveur
       await loadBookings();
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error canceling booking:', err);
-      alert('❌ Erreur lors de l\'annulation de la réservation');
+      
+      // Afficher le message d'erreur détaillé du serveur
+      const errorMessage = err?.response?.data?.detail || err?.message || 'Erreur inconnue';
+      alert(`❌ Erreur lors de l'annulation de la réservation\n\n${errorMessage}`);
     }
   };
 
