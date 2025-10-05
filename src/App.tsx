@@ -19,9 +19,10 @@ import AvailabilityManager from './pages/backoffice/AvailabilityManager';
 import BackofficePayments from './pages/backoffice/Payments';
 import { ServiceManager } from './pages/backoffice/ServiceManager';
 import ScrollToTop from './components/ScrollToTop';
+import { CookieBanner } from './components/CookieBanner';
 import { useLocation } from 'react-router-dom';
 import { useEffect, useRef } from 'react';
-import { initGA, logPageView } from './utils/GA';
+import { initCookieConsent, trackPageView } from './utils/cookieConsent';
 import PaymentStatus from './pages/PaymentStatus';
 
 function AnalyticsTracker() {
@@ -29,10 +30,10 @@ function AnalyticsTracker() {
   const didInitRef = useRef(false);
   const lastPathRef = useRef<string>('');
 
-  // Initialize GA once
+  // Initialize Cookie Consent once
   useEffect(() => {
     if (!didInitRef.current) {
-      initGA();
+      initCookieConsent();
       didInitRef.current = true;
     }
   }, []);
@@ -45,7 +46,7 @@ function AnalyticsTracker() {
       return;
     }
     lastPathRef.current = path;
-    logPageView(path, typeof document !== 'undefined' ? document.title : undefined);
+    trackPageView(path, typeof document !== 'undefined' ? document.title : undefined);
   }, [location.pathname, location.search]);
 
   return null;
@@ -58,6 +59,7 @@ function App() {
       <BrowserRouter>
         <AnalyticsTracker />
         <ScrollToTop />
+        <CookieBanner />
         <Routes>
           {/* Public routes */}
           <Route path="/" element={<Layout />}>
