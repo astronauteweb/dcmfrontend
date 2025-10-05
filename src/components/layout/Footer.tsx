@@ -4,6 +4,13 @@ import { Mail, Phone, MapPin, Instagram, Facebook } from 'lucide-react';
 import logoImg from '../../assets/logo.png';
 
 const Footer: React.FC = () => {
+  const handleCookieSettings = () => {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('cookie_consent');
+      window.location.reload();
+    }
+  };
+
   return (
     <footer className="bg-neutral-offwhite pt-16 pb-8">
       <div className="container mx-auto px-4">
@@ -90,9 +97,18 @@ const Footer: React.FC = () => {
         </div>
         
         <div className="border-t border-neutral-line mt-12 pt-8">
-          <p className="text-center text-neutral-body/80 font-nunito text-sm">
-            {new Date().getFullYear()} Doux ce Moman. Tous droits réservés.
-          </p>
+          <div className="flex flex-col items-center space-y-3">
+            <p className="text-center text-neutral-body/80 font-nunito text-sm">
+              {new Date().getFullYear()} Doux ce Moman. Tous droits réservés.
+            </p>
+            <button
+              onClick={handleCookieSettings}
+              className="text-xs font-semibold text-brand hover:text-brand-dark transition-colors duration-200 underline"
+              type="button"
+            >
+              Gérer mes préférences cookies
+            </button>
+          </div>
         </div>
       </div>
     </footer>
